@@ -180,6 +180,25 @@ Casual 65%, Fleet 83% (the first map where a second ball clearly pays), Safe
 Hands 42%; walled-off bricks 62% of losses, the clock the rest; about 56h.
 Meets the checklist.
 
+The tree dealt per run (2026-12-02, BALL_TREE_PLAN.md section 11). Practice
+through maps 1-6, par +60, 30 runs each, the run's deal against the whole tree
+open (`ARCHETYPE_OPEN_TREE=1`):
+
+| Player | Maps won, dealt | Maps won, open | Balls at the end, dealt | Balls, open |
+|---|---|---|---|---|
+| Fleet | 6.0 | 5.6 | 1.2 | 2.1 |
+| Super Ball | 5.9 | 5.9 | 1.0 | 1.0 |
+| Fence Engineer | 6.0 | 5.9 | 1.0 | 1.0 |
+| Overtime Earner | 5.7 | 5.6 | 1.0 | 1.0 |
+| Safe Hands | 5.2 | 5.0 | 1.0 | 1.0 |
+| Casual | 5.5 | 5.5 | 1.0 | 1.0 |
+
+The deal is felt most by Fleet: the fleet family is never among the first
+four, so in six maps it reaches a second ball in about one run in five, against
+every run with the tree open. It wins as many maps or more, because on this
+bot a second ball is more fences drawn into a ball. Every map still meets the
+checklist it met before (map 3 too easy, map 6 one knob, as before).
+
 The bosses: archive 10 is lost almost only to the boss being left outside,
 which is how boss maps place their own balls. The new setting, where the boss
 is a structure to break, is in BOSS_PLAN.md.
