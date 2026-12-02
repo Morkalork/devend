@@ -11,6 +11,7 @@ import {
   getForcedSprintOffer, setForcedSprintOffer, getForcedJackpot, setForcedJackpot,
   isSprintAlwaysOn, setSprintAlwaysOn, getForcedTenureDepth, setForcedTenureDepth,
   isLauncherHandAlwaysEnabled, setLauncherHandAlwaysEnabled,
+  isTreeOpenAll, setTreeOpenAll,
 } from '@/lib/devFlags';
 import { allOffers } from '@/lib/sprintOffers';
 import { CARD_SLOTS, preferredRuleSet, setPreferredRuleSet, type RuleSet } from '@/lib/cardRules';
@@ -51,6 +52,7 @@ export function AdminScreen({ onBack, onMapBuilder, onAnimationTest, onUpgradeAt
   const [sprintOffer, setSprintOfferState] = useState<string | null>(getForcedSprintOffer);
   const [jackpot, setJackpotState] = useState(getForcedJackpot);
   const [sprintAlways, setSprintAlwaysState] = useState(isSprintAlwaysOn);
+  const [treeAll, setTreeAllState] = useState(isTreeOpenAll);
   const [storeRules, setStoreRulesState] = useState<RuleSet>(() => preferredRuleSet());
   const [tenureDepth, setTenureDepthState] = useState<number | null>(getForcedTenureDepth);
   const [launcherHand, setLauncherHandState] = useState(isLauncherHandAlwaysEnabled);
@@ -306,6 +308,11 @@ export function AdminScreen({ onBack, onMapBuilder, onAnimationTest, onUpgradeAt
                 <option value="draft">Card draft (one card free a map, the shop after a boss, a build of {CARD_SLOTS})</option>
                 <option value="classic">Classic store (upgrades.yml, every card bought)</option>
               </select>
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" id="tree-open-all" checked={treeAll}
+                onChange={e => { setTreeOpenAll(e.target.checked); setTreeAllState(e.target.checked); }} />
+              Ball tree: open every family (ignore the run's deal)
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" id="sprint-always-on" checked={sprintAlways}

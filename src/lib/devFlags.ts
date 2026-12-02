@@ -218,6 +218,14 @@ export function getForcedTenureDepth(): number | null { return tenureDepthOverri
 export function setSprintAlwaysOn(on: boolean): void { sprintAlwaysOn = on; }
 export function isSprintAlwaysOn(): boolean { return sprintAlwaysOn; }
 
+/**
+ * Open every family of the ball tree (lib/treeDeal.ts) instead of the run's
+ * deal, so a tester can buy any node without finishing families to reach it.
+ */
+let treeOpenAll = false;
+export function setTreeOpenAll(on: boolean): void { treeOpenAll = on; }
+export function isTreeOpenAll(): boolean { return treeOpenAll; }
+
 /** Test seam: drop the memoised values so a test can flip the flag. */
 export function resetDevFlagCache(): void {
   infiniteLives = null;

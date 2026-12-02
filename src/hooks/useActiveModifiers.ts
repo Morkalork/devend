@@ -252,6 +252,10 @@ export interface GameModifiers {
   // Additive (sum) — Senior: drive-rate ceiling as a multiple of the mover's own
   // speed (0 = cannot drive it, 1 = up to exactly as fast as it patrols).
   moverDrive: number;
+  // Additive (sum) — Moving Pad: >0 = every map gets the player's own pad, a
+  // bar patrolling a free row near the bottom that balls bounce off. It never
+  // costs a life on a growing fence. With moverDrive the player can drag it.
+  movingPads: number;
   // Additive (sum) — Principal A: derails allowed per map, refilled each map
   // (0 = upgrade not owned). Held against its own end stop, the mover breaks.
   moverDerailPerMap: number;
@@ -488,6 +492,7 @@ export const DEFAULT_MODIFIERS: GameModifiers = {
   autoFreezeDuration: 0,
   moverBrake: 0,
   moverDrive: 0,
+  movingPads: 0,
   moverDerailPerMap: 0,
   moverBandPerMap: 0,
   openingSlowSeconds: 0,

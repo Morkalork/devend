@@ -70,8 +70,10 @@ import { MAX_ABILITY_SLOTS } from '@/lib/abilities';
 import { mapContextOf, type RunContext } from '@/lib/upgradeConditions';
 import { liveUpgradeIds } from '@/lib/upgradeMigration';
 import { getActiveRuleSet, setActiveRuleSet, preferredRuleSet, storeKindAfter, withPlus } from '@/lib/cardRules';
-import { defaultRoster, parseRoster, setActiveRoster, type Roster, type RungId, type RungRank } from '@/lib/roster';
+import { ROSTER_MAX, defaultRoster, parseRoster, setActiveRoster, type Roster, type RungId, type RungRank } from '@/lib/roster';
 import { startTraitOffer } from '@/lib/tree';
+import { advanceDeal, dealTree, dealUnlocked, familiesOf, openDeal, ownsWith, parseDeal, type TreeDeal } from '@/lib/treeDeal';
+import { isTreeOpenAll } from '@/lib/devFlags';
 
 /**
  * Drop one debug query param, keeping the rest. Replacing the whole search
@@ -214,6 +216,10 @@ export function useGameSession(nav: ReturnType<typeof useScreenNavigation>) {
   // The run start under the tree: the three rank-one rungs offered for the
   // first ball, until one is picked (TreeScreen `start`).
   const [treeStart, setTreeStart] = useState<{ offer: RungId[] } | null>(null);
+  // The tree's deal (lib/treeDeal.ts): which families this run has open, and
+  // the order the rest will open in. Null until the catalogue is in, then
+  // dealt from the run seed; saved with the run.
+  const [treeDeal, setTreeDeal] = useState<TreeDeal | null>(null);
   const spentThisShopVisitRef = useRef(0);
 
   // Free-store-item pickups (issue #48): each claimed token makes the next
@@ -819,6 +825,7 @@ export function useGameSession(nav: ReturnType<typeof useScreenNavigation>) {
     takenOfferId,
     ruleSet: getActiveRuleSet(),
     roster,
+    treeDeal,
     contractId: activeContractId,
     contractReward,
     runTrajectory: runTrajectoryRef.current,
@@ -1007,6 +1014,47 @@ export function useGameSession(nav: ReturnType<typeof useScreenNavigation>) {
     analytics.upgradePurchased({ upgradeId: `rung:${rung}`, price, level: currentLevelIndex + 1 });
   }, [roster, setRoster, currentLevelIndex]);
 
+  // ── The tree's deal ───────────────────────────────────────────────────────
+  const treeFamilies = useMemo(
+    () => (getActiveRuleSet() === 'tree' ? familiesOf(upgrades, ROSTER_MAX) : []),
+    // The rule set is fixed per run and the catalogue reloads with it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [upgrades],
+  );
+  // Dealt once the catalogue is in, from the run seed, so a Daily deals
+  // everyone the same tree and a pair's phones deal the same one.
+  useEffect(() => {
+    // Only from the tree's own catalogue: one with no cheap family is another
+    // rule set's, still loaded while the tree's is on its way.
+    if (treeDeal === null && treeFamilies.some(f => f.cheap)) {
+      setTreeDeal(dealTree(treeFamilies, getRunRng('treeDeal')));
+    }
+  }, [treeDeal, treeFamilies]);
+  // After every purchase: a family whose end is now owned opens the next one.
+  useEffect(() => {
+    if (treeDeal === null) {
+      return;
+    }
+    const next = advanceDeal(treeDeal, treeFamilies, ownsWith(ownedUpgradeIds, roster.length));
+    if (next !== treeDeal) {
+      setTreeDeal(next);
+    }
+  }, [treeDeal, treeFamilies, ownedUpgradeIds, roster.length]);
+  /** The deal the tree stage shows: Admin's "open every family", or the run's. */
+  const shownTreeDeal = useMemo(
+    () => (isTreeOpenAll() ? openDeal(treeFamilies) : treeDeal),
+    // isTreeOpenAll is a dev flag read at render, like the others.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [treeDeal, treeFamilies, nav.currentScreen],
+  );
+  /** A tree node is locked while its family is closed or its parents are not owned. */
+  const isTreeNodeLocked = useCallback((id: string, owned: string[]): boolean => {
+    if (shownTreeDeal === null) {
+      return true;
+    }
+    return !dealUnlocked(shownTreeDeal, treeFamilies, id, ownsWith(owned, roster.length));
+  }, [shownTreeDeal, treeFamilies, roster.length]);
+
   /** A ball bought (TreeScreen): the roster grows by one plain ball. */
   const handleBuyBall = useCallback((price: number) => {
     setTotalScore(prev => Math.max(0, prev - price));
@@ -1036,6 +1084,8 @@ export function useGameSession(nav: ReturnType<typeof useScreenNavigation>) {
     setActiveRuleSet(pairRunRef.current ? 'tree' : preferredRuleSet());
     // A new run's roster: one plain ball; the run start gives it a trait.
     setRoster(defaultRoster());
+    // And a new deal of the tree, once the catalogue is in (the effect below).
+    setTreeDeal(null);
     // The offer catalogue backs the run-start draft, but a load failure
     // should not hard-gate starting a run.
     // Held across the WHOLE fetch, not just until the first pair land.
@@ -1297,6 +1347,8 @@ export function useGameSession(nav: ReturnType<typeof useScreenNavigation>) {
     // A save from before the draft existed is a classic run.
     setActiveRuleSet(save.ruleSet ?? 'classic');
     setRoster(parseRoster(save.roster));
+    // A save from before the deal has none: a fresh one is dealt.
+    setTreeDeal(parseDeal(save.treeDeal));
 
     // Held across the WHOLE fetch, not just until the first pair land.
     setBootingRun(true);
@@ -2411,6 +2463,10 @@ export function useGameSession(nav: ReturnType<typeof useScreenNavigation>) {
     handleTreeStartPick,
     handleBuyRung,
     handleBuyBall,
+    /** The tree's families and this run's deal of them (lib/treeDeal.ts). */
+    treeFamilies,
+    treeDeal: shownTreeDeal,
+    isTreeNodeLocked,
     handlePurchaseAbility,
     retainedAbilityIds,
     freeAbilityGrant,

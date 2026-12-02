@@ -20,7 +20,8 @@ import { seededRandom } from "@/lib/bot/policy";
 import { computeGameModifiers } from "@/hooks/useActiveModifiers";
 import { mergePricing } from "@/lib/upgradePricing";
 import { parseTreeConfig } from "@/lib/tree";
-import { RUNG_IDS, type Roster } from "@/lib/roster";
+import { ROSTER_MAX, RUNG_IDS, type Roster } from "@/lib/roster";
+import { familiesOf } from "@/lib/treeDeal";
 import { loadScoringConfig } from "@/lib/scoring";
 import { getAllFenceTypes } from "@/lib/fences";
 import { LADDER } from "./fixtures/maps";
@@ -114,13 +115,29 @@ describe("at the tree stage", () => {
     expect(rich.bought.some(b => b.offer.kind !== "node" || lookup.get(b.offer.id)?.branch !== "office")).toBe(true);
   });
 
-  it("Safe Hands goes for freezes, shields and lives, walking the office path to them", () => {
+  it("Safe Hands goes for freezes, shields and lives", () => {
     const v = shop("guardian", 120);
     const labels = v.bought.map(b => b.label);
     expect(labels[0]).toBe("feature_freeze");
-    // Defensive Programming hangs off Performance Bonus, so that is bought on the way.
-    expect(labels).toContain("performance_bonus");
     expect(labels).toContain("defensive_programming");
+  });
+
+  it("under a deal, buys only what is dealt, and works toward a family it wants that is not", () => {
+    const families = familiesOf(catalogue.nodes, ROSTER_MAX);
+    const start = ["compile", "foresight", "ship", "bonus"];
+    const deal = { order: [...start, "fleet", ...families.map(f => f.id).filter(f => f !== "fleet" && !start.includes(f))], opened: start.map(family => ({ family, from: null, after: null })) };
+    const roster: Roster = [{ slot: 1, rungs: { weight: 1 } }];
+    const v = shopVisit(archetypeById("fleet")!, { hours: 60, roster, owned: new Set(), tree: { deal, families } }, catalogue, 1, seededRandom(1), modifiersFor);
+    const dealt = new Set(families.filter(f => start.includes(f.id)).flatMap(f => f.nodes.map(n => n.id)));
+    for (const b of v.bought) {
+      if (b.offer.kind === "node") {
+        expect(dealt.has(b.offer.id), b.label).toBe(true);
+      }
+      expect(b.offer.kind).not.toBe("ball");
+    }
+    // Scrum Master is a family of one: buying it opens the next family, the fleet.
+    expect(v.bought.map(b => b.label)).toContain("scrum_master");
+    expect(v.deal!.opened.map(o => o.family)).toContain("fleet");
   });
 
   it("Casual buys something whenever it can", () => {

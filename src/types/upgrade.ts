@@ -83,6 +83,12 @@ export interface UpgradeConfig {
   grantsAbility?: string;
   /** The ball tree (tree.yml): which branch this node is filed under. */
   branch?: import('@/lib/tree').TreeBranch;
+  /**
+   * The ball tree (tree.yml): the family this node belongs to. A run deals the
+   * families in its own order (lib/treeDeal.ts); a node's prerequisites are
+   * always inside its family.
+   */
+  family?: string;
   /** Ability retainer card: the ability's own colour, for the inverted card. */
   abilityColor?: string;
   /** Ability retainer card: the effect kind, so the card draws the same glyph

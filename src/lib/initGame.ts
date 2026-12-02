@@ -12,10 +12,11 @@ import { bombExposeAt, entityHasBomb } from "@/lib/bombCore";
 import { normalizeAreaKind } from "@/lib/coloredAreas";
 import { entityRise } from "@/lib/objectRise";
 import { BendShapeFields, LevelConfig, LevelEntity, LevelMoverEntity, MoverCircleEntity, MoverRectEntity, WallEntity, type GravityWell, type ColoredArea } from "@/types/level";
-import { MoverState, buildMoverPolygon, buildRotorOutline } from "@/lib/physics/moverState";
+import { MoverState, buildMoverPolygon, buildRotorOutline, moverBoundRadius } from "@/lib/physics/moverState";
 import { GameModifiers, MAX_STARTING_CAPTURE_PERCENT } from "@/hooks/useActiveModifiers";
 import { Ball, Region, Vector2, DestructibleState, StackObject, ChainState, PhasingObjectState } from "@/types/game";
 import { Polygon } from "@/lib/polygon";
+import { placePad, polygonBox, type PadBox } from "@/lib/physics/movingPad";
 import { Wall } from "@/lib/wallGeometry";
 import { SpaceGrid, GridRegion, resetGridRegionIds } from "@/lib/spaceGrid";
 import { resetBugCounters } from "@/lib/physics/bugs";
@@ -1497,6 +1498,31 @@ export function createInitialGameData(
       destroyed: false,
       moverId: mover.id,
     });
+  }
+
+  // Moving Pad (physics/movingPad.ts): the player's own bar, placed on the
+  // lowest free row once everything else stands. Not a breakable.
+  if ((activeModifiers.movingPads ?? 0) > 0) {
+    const blockers: PadBox[] = obstaclePolygons.map(polygonBox);
+    for (const m of movers) {
+      const box = polygonBox(m.polygon);
+      if (m.motion === "rotate") {
+        const r = moverBoundRadius(m);
+        blockers.push({ minX: m.homeX - r, minY: m.homeY - r, maxX: m.homeX + r, maxY: m.homeY + r });
+      } else {
+        const reach = m.range / 2;
+        const dx = m.axis === "horizontal" ? reach : 0;
+        const dy = m.axis === "vertical" ? reach : 0;
+        blockers.push({ minX: box.minX - dx, minY: box.minY - dy, maxX: box.maxX + dx, maxY: box.maxY + dy });
+      }
+    }
+    for (const b of balls) {
+      blockers.push({ minX: b.position.x - b.radius, minY: b.position.y - b.radius, maxX: b.position.x + b.radius, maxY: b.position.y + b.radius });
+    }
+    const pad = placePad({ left, top, right, bottom }, blockers);
+    if (pad) {
+      movers.push(pad);
+    }
   }
 
   // ── Stack / support graph (issue #38) ────────────────────────────────────

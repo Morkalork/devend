@@ -83,23 +83,26 @@ describe("tree.yml", () => {
     }
   });
 
-  it("grows in steps: one root a branch, every other node behind a parent, some behind two", () => {
-    // The owner's rule: X1 before X2, and X1 and Z1 before Y1, so an early,
-    // modest buy opens a family and the branches meet further out.
-    for (const branch of ["fences", "hands", "office"] as const) {
-      const mine = nodesOf(branch, nodes);
-      const roots = mine.filter(n => (n.prerequisites ?? []).length === 0 && !n.upgradeOf);
-      expect(roots.map(r => r.id), branch).toHaveLength(1);
-      expect(roots[0].tier).toBe("Junior");
-      for (const n of mine) {
-        for (const p of n.prerequisites ?? []) {
-          expect(byId.get(p)!.branch, `${n.id} reaches across to ${p}`).toBe(branch);
-        }
+  it("comes in families: one root each, every edge inside its family, deeper is dearer", () => {
+    // The dealt tree (lib/treeDeal.ts) shuffles whole families, so a family
+    // may never need a node of another one.
+    const families = new Map<string, UpgradeConfig[]>();
+    for (const n of nodes) {
+      expect(n.family, `${n.id} has no family`).toBeTruthy();
+      families.set(n.family!, [...(families.get(n.family!) ?? []), n]);
+      for (const p of [...(n.prerequisites ?? []), ...(n.upgradeOf ? [n.upgradeOf] : [])]) {
+        expect(byId.get(p)!.family, `${n.id} reaches across to ${p}`).toBe(n.family);
       }
     }
-    const twoParents = nodes.filter(n => (n.prerequisites ?? []).length >= 2);
-    expect(twoParents.length).toBeGreaterThanOrEqual(6);
-    // Deeper is dearer: a child's tier never falls below a parent's.
+    for (const [id, mine] of families) {
+      const roots = mine.filter(n => (n.prerequisites ?? []).length === 0 && !n.upgradeOf);
+      expect(roots.map(r => r.id), id).toHaveLength(1);
+    }
+    // Enough cheap families that the first four differ from run to run, and
+    // some that are never among them (they arrive by finishing another).
+    const cheap = [...families.values()].filter(m => m.some(n => !n.prerequisites?.length && !n.upgradeOf && n.tier === "Junior"));
+    expect(cheap.length).toBeGreaterThanOrEqual(8);
+    expect(families.size - cheap.length).toBeGreaterThanOrEqual(3);
     const rank = { Junior: 0, Senior: 1, Principal: 2, Architect: 3, Wizard: 4 } as Record<string, number>;
     for (const n of nodes) {
       for (const p of [...(n.prerequisites ?? []), ...(n.upgradeOf ? [n.upgradeOf] : [])]) {

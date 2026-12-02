@@ -15,6 +15,8 @@
  *   ARCHETYPE_ENDLESS=1           practice: three tries a map, a lost map
  *                                 skipped, lives never end the run, so every
  *                                 build grows over the whole ladder
+ *   ARCHETYPE_OPEN_TREE=1         shop from the whole tree, not the run's deal
+ *                                 (lib/treeDeal.ts), as Admin's toggle does
  *   ARCHETYPE_PAR=<n>             add n to every map's par, to read what a
  *                                 tidier player than the bot would be paid
  */
@@ -91,6 +93,7 @@ describe.skipIf(!ENABLED)("archetype sweep", () => {
     const maxMaps = process.env.ARCHETYPE_MAPS ? Number(process.env.ARCHETYPE_MAPS) : undefined;
     const seeds = Array.from({ length: Number(process.env.ARCHETYPE_SEEDS ?? 20) }, (_, i) => 1 + i);
     const only = process.env.ARCHETYPE_ONLY?.split(",");
+    const openTree = process.env.ARCHETYPE_OPEN_TREE === "1";
     const players = ARCHETYPES.filter(a => !only || only.includes(a.id));
 
     // See upgradeSweep.test.ts: a won map's results timer holds the board.
@@ -101,7 +104,7 @@ describe.skipIf(!ENABLED)("archetype sweep", () => {
       results[a.id] = [];
       for (const seed of seeds) {
         results[a.id].push(runCampaign(a, ladder, catalogue, seed, {
-          maxMaps, endless, extraModifiers: parBonus > 0 ? { parBonus } : undefined,
+          maxMaps, endless, openTree, extraModifiers: parBonus > 0 ? { parBonus } : undefined,
         }));
         vi.clearAllTimers();
       }

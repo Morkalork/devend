@@ -334,6 +334,39 @@ Decided 2026-11-22, from the owner's first play of the tree stage:
   maps of pay saved whole, so it arrives for map 5 at the earliest; the
   third 150h. They were 30 and 45, a ball after map 2.
 
+Decided 2026-12-02, on the owner's word: **the tree is dealt, every run its
+own** (`lib/treeDeal.ts`). The fixed tree made every run start the same way
+(Fast Compile, then a second and third ball), so:
+
+- The nodes come in **families**, short chains such as Fast Compile then Fast
+  Compile+ (`family` in `tree.yml`), fourteen of them with the fleet. A
+  family's edges never leave it; the cross-links of the "grows in steps" rule
+  above (Afterburner needing Multithreading, Stash needing Scrum Master) are
+  gone, and `tree.test.ts` now holds one root a family and every edge inside.
+- A run **shuffles the families** from its seed (`getRunRng('treeDeal')`, so a
+  Daily and a pair deal everyone the same tree). The first four whose root is
+  a Junior node are open at the start, one in each direction from the root.
+  Ten families have a Junior root; seven roots that were Senior became Junior
+  for it (Hot Start, Scaffolding, Scrum Master, Rate Limiter, Defensive
+  Programming, Ship Early, and Moving Pad new), which halves their price.
+- Buying **any end** of an open family (a node nothing else in it requires)
+  opens the next family in the run's order, once per family, hanging off that
+  end and continuing its lane. Four families are never among the first four:
+  Multithreading, the Guardrail, the Ice fence and **the fleet** (the second
+  ball, then the third, at the same 100h and 150h). So a run cannot always
+  start with faster fences or more balls.
+- The deal is per RUN, not per map, since what a finished family opens has to
+  carry forward. It is saved with the run (`RunSave.treeDeal`).
+- The rungs stay on the balls, always for sale: the balls are the player's.
+- The roster moved to a strip above the map; the map is the dealt families.
+- Admin > "Ball tree: open every family" ignores the deal, for testing any
+  node; the bot sweep's `ARCHETYPE_OPEN_TREE=1` does the same.
+- **Moving Pad** is a new family (Junior), with Control Freak moved behind it
+  as its Principal end: the player's own mover, a bar on a free row near the
+  bottom of every map (`physics/movingPad.ts`) that balls bounce off, never
+  costs a life on a fence, and with Control Freak is held and dragged like a
+  paddle. Playground knob `movingPads`.
+
 Still open:
 - The names: "rung", "trait", "roster" are the plan's words; the game's
   words come with the tree stage's copy.

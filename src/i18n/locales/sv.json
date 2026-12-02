@@ -2879,9 +2879,14 @@
         "description": "Två vanliga bollar som krockar blir en stor, långsam boll.",
         "detail": "Den är värd bådas låsbonus. Bossar och specialbollar smälter inte samman."
       },
+      "moving_pad": {
+        "name": "Rörlig platta",
+        "description": "Din egen platta patrullerar botten av varje karta.",
+        "detail": "Bollar studsar på den, och den kostar aldrig ett liv när ett staket möter den. Med Kontrollfreak kan du hålla och dra den som en racket."
+      },
       "control_freak": {
         "name": "Kontrollfreak",
-        "description": "Håll in på ett rörligt objekt för att stoppa och dra det."
+        "description": "Håll in på vilket rörligt objekt som helst, din platta också, för att stoppa och dra det."
       },
       "scrum_master": {
         "name": "Scrum Master",
@@ -3389,6 +3394,9 @@
     "legendLocked": "Låst",
     "dragHint": "Dra för att se dig om.",
     "nextBall": "Nästa boll",
-    "nextBallBrief": "En boll till på varje bana."
+    "nextBallBrief": "En boll till på varje bana.",
+    "familyHint": "Gör klart en familj för att öppna en ny.",
+    "familyOpened": "Öppnar en ny familj",
+    "nextBallN": "Boll {{n}}"
   }
 }

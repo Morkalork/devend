@@ -2879,9 +2879,14 @@
         "description": "Dos bolas normales que chocan se funden en una grande y lenta.",
         "detail": "Vale las bonificaciones de bloqueo de ambas. Los jefes y las bolas especiales no se funden."
       },
+      "moving_pad": {
+        "name": "Plataforma móvil",
+        "description": "Tu propia plataforma patrulla el fondo de cada mapa.",
+        "detail": "Las bolas rebotan en ella y nunca cuesta una vida cuando una valla la toca. Con Maniático del control puedes sujetarla y arrastrarla como una pala."
+      },
       "control_freak": {
         "name": "Maniático del control",
-        "description": "Mantén pulsado un objeto móvil para pararlo y arrastrarlo por su carril."
+        "description": "Mantén pulsado cualquier objeto móvil, tu plataforma también, para pararlo y arrastrarlo."
       },
       "scrum_master": {
         "name": "Scrum Master",
@@ -3389,6 +3394,9 @@
     "legendLocked": "Bloqueado",
     "dragHint": "Arrastra para moverte.",
     "nextBall": "Siguiente bola",
-    "nextBallBrief": "Una bola más en cada mapa."
+    "nextBallBrief": "Una bola más en cada mapa.",
+    "familyHint": "Termina una familia para abrir otra nueva.",
+    "familyOpened": "Abre una familia nueva",
+    "nextBallN": "Bola {{n}}"
   }
 }

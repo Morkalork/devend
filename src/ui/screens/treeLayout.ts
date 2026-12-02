@@ -2,27 +2,32 @@
  * Where the ball tree's nodes stand (BALL_TREE_PLAN.md phase 4): a map the
  * player pans about, not a list.
  *
- * The root is the run. Four branches leave it in four directions: the balls
- * up, the fences left, the hands right, the office down. Within a branch a
- * node stands one ring further out per prerequisite it has to pass through,
- * fanned about the branch's direction, and a ring widens when its nodes
- * would otherwise touch. Every edge is a prerequisite (or the node a "+"
- * rides on), so a locked node hangs visibly off the node that unlocks it.
+ * The root is the run. Four LANES leave it in four directions, up, left,
+ * right and down: the run's dealt tree puts one starting family in each, and
+ * every family that opens later continues the lane of the family that opened
+ * it (lib/treeDeal.ts). Within a lane a node stands one ring further out per
+ * node it has to pass through, fanned about the lane's direction, and a ring
+ * widens when its nodes would otherwise touch. Every edge is a prerequisite,
+ * the node a "+" rides on, or the end that opened a family, so a locked node
+ * hangs visibly off the node that unlocks it.
  *
  * Pure: positions in content px, the root at (0, 0), nothing drawn here.
  */
-import type { TreeBranch } from "@/lib/tree";
+import type { TreeDeal, TreeFamily } from "@/lib/treeDeal";
+
+export type TreeLane = "up" | "left" | "right" | "down";
+export const TREE_LANES: readonly TreeLane[] = ["up", "left", "right", "down"];
 
 export interface LayoutNode {
   id: string;
-  branch: TreeBranch;
+  lane: TreeLane;
   /** What this node hangs off: its prerequisites, and the node a "+" rides on. */
   requires: readonly string[];
 }
 
 export interface PlacedNode {
   id: string;
-  branch: TreeBranch;
+  lane: TreeLane;
   depth: number;
   /** Centre, in content px, the root at the origin. */
   x: number;
@@ -66,14 +71,14 @@ const ARC = NODE_W + 10;
 /** Nodes a ring holds before the next ones go a ring further out. */
 export const PER_RING = 3;
 
-const BRANCH_ANGLE: Record<TreeBranch, number> = {
-  balls: -Math.PI / 2,
-  fences: Math.PI,
-  hands: 0,
-  office: Math.PI / 2,
+const LANE_ANGLE: Record<TreeLane, number> = {
+  up: -Math.PI / 2,
+  left: Math.PI,
+  right: 0,
+  down: Math.PI / 2,
 };
 
-/** How many prerequisites deep a node stands, within its branch's catalogue. */
+/** How many nodes deep a node stands, through what it hangs off. */
 export function depthOf(id: string, byId: Map<string, LayoutNode>, seen: Set<string> = new Set()): number {
   const node = byId.get(id);
   if (!node || seen.has(id)) {
@@ -95,13 +100,13 @@ export function layoutTree(input: readonly LayoutNode[]): TreeLayout {
   const placed: PlacedNode[] = [];
   const angles = new Map<string, number>();
 
-  for (const branch of Object.keys(BRANCH_ANGLE) as TreeBranch[]) {
-    const mine = input.filter(n => n.branch === branch);
+  for (const lane of TREE_LANES) {
+    const mine = input.filter(n => n.lane === lane);
     if (mine.length === 0) {
       continue;
     }
-    const base = BRANCH_ANGLE[branch];
-    const step = branch === "fences" || branch === "hands" ? RING_STEP_ACROSS : RING_STEP_ALONG;
+    const base = LANE_ANGLE[lane];
+    const step = lane === "left" || lane === "right" ? RING_STEP_ACROSS : RING_STEP_ALONG;
     const depths = new Map(mine.map(n => [n.id, depthOf(n.id, byId)]));
     const maxDepth = Math.max(...depths.values());
     let radius = RING_0;
@@ -132,7 +137,7 @@ export function layoutTree(input: readonly LayoutNode[]): TreeLayout {
         chunk.forEach(({ n }, k) => {
           const angle = count > 1 ? base - span / 2 + (span * k) / (count - 1) : base;
           angles.set(n.id, angle);
-          placed.push({ id: n.id, branch, depth: d, x: Math.cos(angle) * radius, y: Math.sin(angle) * radius });
+          placed.push({ id: n.id, lane, depth: d, x: Math.cos(angle) * radius, y: Math.sin(angle) * radius });
         });
         radius += step;
       }
@@ -161,4 +166,36 @@ export function layoutTree(input: readonly LayoutNode[]): TreeLayout {
 /** Two placed nodes' boxes overlap. The layout test holds this at zero. */
 export function overlaps(a: PlacedNode, b: PlacedNode): boolean {
   return Math.abs(a.x - b.x) < NODE_W && Math.abs(a.y - b.y) < NODE_H;
+}
+
+/**
+ * The dealt tree as layout input: the open families, each in its lane. The
+ * first four take the four lanes in the order they were dealt; a family that
+ * opened later takes the lane of the family that opened it, and its root
+ * hangs off the end that opened it.
+ */
+export function dealLayoutNodes(deal: TreeDeal, families: readonly TreeFamily[]): LayoutNode[] {
+  const byId = new Map(families.map(f => [f.id, f]));
+  const laneOf = new Map<string, TreeLane>();
+  let starts = 0;
+  const out: LayoutNode[] = [];
+  for (const open of deal.opened) {
+    const fam = byId.get(open.family);
+    if (!fam) {
+      continue;
+    }
+    let lane: TreeLane;
+    if (open.from !== null && laneOf.has(open.from)) {
+      lane = laneOf.get(open.from)!;
+    } else {
+      lane = TREE_LANES[starts % TREE_LANES.length];
+      starts += 1;
+    }
+    laneOf.set(fam.id, lane);
+    for (const n of fam.nodes) {
+      const requires = n.requires.length === 0 && open.after !== null ? [open.after] : n.requires;
+      out.push({ id: n.id, lane, requires });
+    }
+  }
+  return out;
 }

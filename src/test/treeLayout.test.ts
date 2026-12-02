@@ -1,77 +1,127 @@
 /**
  * The ball tree's map (BALL_TREE_PLAN.md phase 4; ui/screens/treeLayout.ts):
- * every node placed, hanging off what it requires, none on top of another.
+ * the run's dealt families placed by lane, every node hanging off what it
+ * requires, none on top of another.
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
 import type { UpgradeData } from "@/types/upgrade";
-import { NODE_W, depthOf, layoutTree, overlaps, type LayoutNode } from "@/ui/screens/treeLayout";
+import { ROSTER_MAX } from "@/lib/roster";
+import { advanceDeal, dealTree, familiesOf, openDeal, ownsWith, type TreeDeal } from "@/lib/treeDeal";
+import { NODE_W, dealLayoutNodes, depthOf, layoutTree, overlaps, type LayoutNode } from "@/ui/screens/treeLayout";
 
 const data = yaml.load(readFileSync(resolve(__dirname, "../../public/tree.yml"), "utf8")) as UpgradeData;
-const catalogue: LayoutNode[] = data.upgrades
-  .filter(n => n.branch && n.branch !== "balls")
-  .map(n => ({ id: n.id, branch: n.branch!, requires: [...(n.prerequisites ?? []), ...(n.upgradeOf ? [n.upgradeOf] : [])] }));
-const balls: LayoutNode[] = [
-  { id: "ball:1", branch: "balls", requires: [] },
-  { id: "ball:2", branch: "balls", requires: ["ball:1"] },
-  { id: "ball:add", branch: "balls", requires: ["ball:2"] },
-];
+const families = familiesOf(data.upgrades, ROSTER_MAX);
 
-describe("the tree's map", () => {
-  const layout = layoutTree([...balls, ...catalogue]);
+/** mulberry32: a small seed still gives a well-spread first draw. */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-  it("places every node once, each branch leaving the root its own way", () => {
-    expect(layout.nodes.length).toBe(balls.length + catalogue.length);
-    expect(new Set(layout.nodes.map(n => n.id)).size).toBe(layout.nodes.length);
-    const centre = (branch: string) => {
-      const mine = layout.nodes.filter(n => n.branch === branch);
-      return { x: mine.reduce((s, n) => s + n.x, 0) / mine.length, y: mine.reduce((s, n) => s + n.y, 0) / mine.length };
-    };
-    expect(centre("balls").y).toBeLessThan(0);
-    expect(centre("office").y).toBeGreaterThan(0);
-    expect(centre("fences").x).toBeLessThan(0);
-    expect(centre("hands").x).toBeGreaterThan(0);
-  });
-
-  it("never stands one node on another", () => {
-    const hits: string[] = [];
-    for (let i = 0; i < layout.nodes.length; i++) {
-      for (let j = i + 1; j < layout.nodes.length; j++) {
-        if (overlaps(layout.nodes[i], layout.nodes[j])) hits.push(`${layout.nodes[i].id} / ${layout.nodes[j].id}`);
+/** A deal played forward: every node of every open family bought, until all are open. */
+function playedOut(seed: number): TreeDeal {
+  let deal = dealTree(families, seeded(seed));
+  const owned = new Set<string>();
+  for (let guard = 0; guard < 50; guard++) {
+    for (const o of deal.opened) {
+      for (const n of families.find(f => f.id === o.family)!.nodes) {
+        owned.add(n.id);
       }
     }
-    expect(hits).toEqual([]);
+    const next = advanceDeal(deal, families, ownsWith(owned, ROSTER_MAX));
+    if (next === deal) {
+      break;
+    }
+    deal = next;
+  }
+  return deal;
+}
+
+function noOverlaps(nodes: ReturnType<typeof layoutTree>["nodes"]): string[] {
+  const hits: string[] = [];
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      if (overlaps(nodes[i], nodes[j])) {
+        hits.push(`${nodes[i].id} / ${nodes[j].id}`);
+      }
+    }
+  }
+  return hits;
+}
+
+describe("the tree's map", () => {
+  it("puts the four starting families one in each lane", () => {
+    const deal = dealTree(families, seeded(3));
+    const layout = layoutTree(dealLayoutNodes(deal, families));
+    const roots = deal.opened.map(o => families.find(f => f.id === o.family)!.nodes.find(n => n.requires.length === 0)!.id);
+    const at = new Map(layout.nodes.map(n => [n.id, n]));
+    expect(new Set(roots.map(r => at.get(r)!.lane)).size).toBe(4);
+    expect(at.get(roots[0])!.y).toBeLessThan(0);
+    expect(at.get(roots[1])!.x).toBeLessThan(0);
+    expect(at.get(roots[2])!.x).toBeGreaterThan(0);
+    expect(at.get(roots[3])!.y).toBeGreaterThan(0);
+  });
+
+  it.each([1, 2, 3, 4, 5])("a played-out deal (seed %i) places every node once, none on another", (seed) => {
+    const deal = playedOut(seed);
+    const input = dealLayoutNodes(deal, families);
+    const layout = layoutTree(input);
+    const total = families.reduce((n, f) => n + f.nodes.length, 0);
+    expect(deal.opened.length).toBe(families.length);
+    expect(layout.nodes.length).toBe(total);
+    expect(new Set(layout.nodes.map(n => n.id)).size).toBe(total);
+    expect(noOverlaps(layout.nodes)).toEqual([]);
+  });
+
+  it("hangs a family that opened later off the end that opened it, in the same lane", () => {
+    const deal = playedOut(2);
+    const layout = layoutTree(dealLayoutNodes(deal, families));
+    const at = new Map(layout.nodes.map(n => [n.id, n]));
+    const later = deal.opened.filter(o => o.from !== null);
+    expect(later.length).toBeGreaterThan(0);
+    for (const o of later) {
+      const root = families.find(f => f.id === o.family)!.nodes.find(n => n.requires.length === 0)!.id;
+      expect(layout.edges).toContainEqual({ from: o.after, to: root });
+      expect(at.get(root)!.lane).toBe(at.get(o.after!)!.lane);
+    }
   });
 
   it("hangs a node one ring further out than what it requires, with an edge between", () => {
+    const layout = layoutTree(dealLayoutNodes(openDeal(families), families));
     const byId = new Map(layout.nodes.map(n => [n.id, n]));
     for (const e of layout.edges) {
       const from = byId.get(e.from)!, to = byId.get(e.to)!;
       expect(to.depth).toBeGreaterThan(from.depth);
       expect(Math.hypot(to.x, to.y)).toBeGreaterThan(Math.hypot(from.x, from.y) + NODE_W / 4);
     }
-    // A family chains: the Ice fence hangs off Fast Compile+, a payoff off its fence.
     expect(layout.edges).toContainEqual({ from: "fast_compile", to: "fast_compile_plus" });
-    expect(layout.edges).toContainEqual({ from: "fast_compile_plus", to: "cold_storage_ice" });
     expect(layout.edges).toContainEqual({ from: "add_guardrails", to: "crash_barrier" });
-    expect(layout.edges).toContainEqual({ from: "ball:2", to: "ball:add" });
+    expect(layout.edges).toContainEqual({ from: "moving_pad", to: "control_freak" });
+    expect(layout.edges).toContainEqual({ from: "fleet:2", to: "fleet:3" });
+    expect(noOverlaps(layout.nodes)).toEqual([]);
   });
 
   it("reads depth through the chain and survives a cycle", () => {
-    const byId = new Map(catalogue.map(n => [n.id, n]));
+    const input = dealLayoutNodes(openDeal(families), families);
+    const byId = new Map(input.map(n => [n.id, n]));
     expect(depthOf("fast_compile", byId)).toBe(0);
     expect(depthOf("fast_compile_plus", byId)).toBe(1);
-    expect(depthOf("cold_storage_ice", byId)).toBe(2);
-    expect(depthOf("crash_barrier", byId)).toBe(2);
-    // Two parents: the deeper one decides the ring.
-    expect(depthOf("afterburner", byId)).toBe(4);
-    const loop = new Map<string, LayoutNode>([["a", { id: "a", branch: "hands", requires: ["b"] }], ["b", { id: "b", branch: "hands", requires: ["a"] }]]);
+    expect(depthOf("tensioned_wire", byId)).toBe(2);
+    const loop = new Map<string, LayoutNode>([["a", { id: "a", lane: "right", requires: ["b"] }], ["b", { id: "b", lane: "right", requires: ["a"] }]]);
     expect(depthOf("a", loop)).toBeLessThanOrEqual(2);
   });
 
   it("bounds the content around every node with its own size", () => {
+    const layout = layoutTree(dealLayoutNodes(playedOut(4), families));
     for (const n of layout.nodes) {
       expect(n.x - NODE_W / 2).toBeGreaterThanOrEqual(layout.minX);
       expect(n.x + NODE_W / 2).toBeLessThanOrEqual(layout.maxX);

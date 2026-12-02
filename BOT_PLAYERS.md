@@ -27,9 +27,16 @@ freeze). What differs is the build.
 | Casual | `casual` | No plan: buys something affordable at random every visit. The baseline the other five are read against. |
 
 A player names only the nodes it wants; the path to a locked node is bought on
-the way (Safe Hands buys Performance Bonus because Defensive Programming hangs
-off it). Adding a player is one entry in `ARCHETYPES`: a score for each offer,
-a trait order, a fence order, and whether it saves up.
+the way (a player who wants Stash buys Feature Freeze+ and Breakpoint first). Adding a
+player is one entry in `ARCHETYPES`: a score for each offer, a trait order, a
+fence order, and whether it saves up.
+
+Each run has its own deal of the tree (BALL_TREE_PLAN.md section 11,
+`lib/treeDeal.ts`), drawn from the run's seed, and the players shop from it.
+When the thing a player wants most is in a family not dealt yet (Fleet's
+second ball, say), it works toward opening one: a node of an open family that
+has not opened its follow-up is wanted at nine tenths of that want, the
+cheaper the more, so it finishes the shortest family first.
 
 ## What a run is
 
@@ -61,6 +68,7 @@ ARCHETYPE_SWEEP=1 ARCHETYPE_OUT=/tmp/players npx vitest run src/test/archetypeSw
 | `ARCHETYPE_MAPS` | Stop each run after this many maps |
 | `ARCHETYPE_ENDLESS=1` | Practice mode |
 | `ARCHETYPE_ONLY` | Only these players, e.g. `fleet,fencer` |
+| `ARCHETYPE_OPEN_TREE=1` | Shop from the whole tree instead of the run's deal |
 | `ARCHETYPE_PAR` | Added to every map's par: `60` takes the over-par cut off the base, so the pay reads as a tidy player's |
 
 The report has a table per player (maps won, lives spent, hours earned,

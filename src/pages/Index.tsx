@@ -659,7 +659,9 @@ function IndexContent({ navigation, session }: { navigation: Navigation; session
                   roster={session.roster}
                   nodes={session.upgrades}
                   ownedIds={session.ownedUpgradeIds}
-                  isLocked={session.isUpgradeLocked}
+                  families={session.treeFamilies}
+                  deal={session.treeDeal}
+                  isLocked={session.isTreeNodeLocked}
                   completedLevel={session.currentLevelIndex + 1}
                   nextMap={nextMapInfo(session.nextLevel, session.currentLevelIndex + 2, t)}
                   discount={session.activeModifiers.shopDiscountMultiplier}
