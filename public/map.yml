@@ -639,3 +639,270 @@ levels:
         height: 58
         brittle: true
     balls: []
+
+  # 6 "Load Test" - MEET the bomb.
+  #
+  # Three clusters of nine bricks, and the middle brick of each is a bomb. A
+  # bomb goes up when it breaks: it breaks every brick round it (the whole
+  # cluster: its reach is 100, game-config.yml shard_bombs), blows a hole in
+  # any fence and claimed ground in that reach, and throws the ball outward,
+  # faster for a moment. So the map is two lessons in one object: break in and
+  # hit the bomb, and one hit clears nine; fence a ball tight round a bomb and
+  # the bomb undoes the fence.
+  #
+  # Bombs are pinned here (`bomb: true`) and the roll is off for the rest
+  # (shardBombChance 0), so every deal is this map. From here on the 1-in-10
+  # roll from game-config.yml applies to ordinary bricks, as it already did on
+  # the Monolith's Shell.
+  #
+  # Win: 15 of the 27 bricks, one cluster and most of a second, with twelve
+  # spare. The clusters are far enough apart that one blast never reaches the
+  # next.
+  #
+  # Tests a build: balls. A second ball (affordable after map 4) works two
+  # clusters at once, and this is the first map where Fleet is clearly ahead.
+  #
+  # Measured (BOT_PLAYERS.md, practice through maps 1-6, par +60, 30 runs):
+  # Casual wins 65% of attempts, Fleet 83%, Safe Hands 42%; walled-off bricks
+  # take 62% of losses and the clock the rest, the best spread on the ladder;
+  # pays about 56h, as the Monolith does. Drawn first at 18 of 27 and 45
+  # seconds: Casual 37%, too hard.
+  - id: level-6
+    name: Load Test
+    level: 6
+    premise: "The one where the middle brick of every cluster is a bomb, so one good hit clears nine."
+    sizeThreshold: 15
+    timeLimit: 55
+    expectedCuts: 5
+    points: 40
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    shardBombChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 15
+          of: shards
+    entities:
+      - id: a-11
+        kind: wall
+        shape: rect
+        x: 120
+        'y': 220
+        width: 60
+        height: 22
+        brittle: true
+      - id: a-12
+        kind: wall
+        shape: rect
+        x: 184
+        'y': 220
+        width: 60
+        height: 22
+        brittle: true
+      - id: a-13
+        kind: wall
+        shape: rect
+        x: 248
+        'y': 220
+        width: 60
+        height: 22
+        brittle: true
+      - id: a-21
+        kind: wall
+        shape: rect
+        x: 120
+        'y': 246
+        width: 60
+        height: 22
+        brittle: true
+      - id: a-22
+        kind: wall
+        shape: rect
+        x: 184
+        'y': 246
+        width: 60
+        height: 22
+        brittle: true
+        bomb: true
+      - id: a-23
+        kind: wall
+        shape: rect
+        x: 248
+        'y': 246
+        width: 60
+        height: 22
+        brittle: true
+      - id: a-31
+        kind: wall
+        shape: rect
+        x: 120
+        'y': 272
+        width: 60
+        height: 22
+        brittle: true
+      - id: a-32
+        kind: wall
+        shape: rect
+        x: 184
+        'y': 272
+        width: 60
+        height: 22
+        brittle: true
+      - id: a-33
+        kind: wall
+        shape: rect
+        x: 248
+        'y': 272
+        width: 60
+        height: 22
+        brittle: true
+      - id: b-11
+        kind: wall
+        shape: rect
+        x: 592
+        'y': 220
+        width: 60
+        height: 22
+        brittle: true
+      - id: b-12
+        kind: wall
+        shape: rect
+        x: 656
+        'y': 220
+        width: 60
+        height: 22
+        brittle: true
+      - id: b-13
+        kind: wall
+        shape: rect
+        x: 720
+        'y': 220
+        width: 60
+        height: 22
+        brittle: true
+      - id: b-21
+        kind: wall
+        shape: rect
+        x: 592
+        'y': 246
+        width: 60
+        height: 22
+        brittle: true
+      - id: b-22
+        kind: wall
+        shape: rect
+        x: 656
+        'y': 246
+        width: 60
+        height: 22
+        brittle: true
+        bomb: true
+      - id: b-23
+        kind: wall
+        shape: rect
+        x: 720
+        'y': 246
+        width: 60
+        height: 22
+        brittle: true
+      - id: b-31
+        kind: wall
+        shape: rect
+        x: 592
+        'y': 272
+        width: 60
+        height: 22
+        brittle: true
+      - id: b-32
+        kind: wall
+        shape: rect
+        x: 656
+        'y': 272
+        width: 60
+        height: 22
+        brittle: true
+      - id: b-33
+        kind: wall
+        shape: rect
+        x: 720
+        'y': 272
+        width: 60
+        height: 22
+        brittle: true
+      - id: c-11
+        kind: wall
+        shape: rect
+        x: 356
+        'y': 600
+        width: 60
+        height: 22
+        brittle: true
+      - id: c-12
+        kind: wall
+        shape: rect
+        x: 420
+        'y': 600
+        width: 60
+        height: 22
+        brittle: true
+      - id: c-13
+        kind: wall
+        shape: rect
+        x: 484
+        'y': 600
+        width: 60
+        height: 22
+        brittle: true
+      - id: c-21
+        kind: wall
+        shape: rect
+        x: 356
+        'y': 626
+        width: 60
+        height: 22
+        brittle: true
+      - id: c-22
+        kind: wall
+        shape: rect
+        x: 420
+        'y': 626
+        width: 60
+        height: 22
+        brittle: true
+        bomb: true
+      - id: c-23
+        kind: wall
+        shape: rect
+        x: 484
+        'y': 626
+        width: 60
+        height: 22
+        brittle: true
+      - id: c-31
+        kind: wall
+        shape: rect
+        x: 356
+        'y': 652
+        width: 60
+        height: 22
+        brittle: true
+      - id: c-32
+        kind: wall
+        shape: rect
+        x: 420
+        'y': 652
+        width: 60
+        height: 22
+        brittle: true
+      - id: c-33
+        kind: wall
+        shape: rect
+        x: 484
+        'y': 652
+        width: 60
+        height: 22
+        brittle: true
+    balls: []

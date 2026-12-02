@@ -166,6 +166,12 @@ fences hitting its ball (ballHitFence), which carry from map to map. A person
 draws fewer fences into a ball, but whether five maps on three lives is the
 right length is worth watching once people play it.
 
+Map 6, "Load Test" (2026-12-02), meets the bomb: three clusters of nine
+bricks with a bomb at each heart. Practice through maps 1-6, par +60, 30 runs:
+Casual 65%, Fleet 83% (the first map where a second ball clearly pays), Safe
+Hands 42%; walled-off bricks 62% of losses, the clock the rest; about 56h.
+Meets the checklist.
+
 The bosses: archive 10 is lost almost only to the boss being left outside,
 which is how boss maps place their own balls. The new setting, where the boss
 is a structure to break, is in BOSS_PLAN.md.
