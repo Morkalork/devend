@@ -516,7 +516,7 @@ levels:
       - id: rollback
         atHitsOn:
           id: core
-          hits: 14
+          hits: 10
         announce: game.beatRollback
         leadMs: 1600
         rollback:
@@ -531,7 +531,7 @@ levels:
         width: 95
         height: 60
         breakable: true
-        hitsToBreak: 28
+        hitsToBreak: 21
         objective: true
         rise: 1.5
       - id: shell-top-1

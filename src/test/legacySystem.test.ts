@@ -209,14 +209,14 @@ describe("the nameplate", () => {
   it("shows the Core's hits left, and says so only when they change", () => {
     const { game } = deal();
     expect(game.bossActive).toBe(true);
-    expect(game.bossHp).toBe(28);
-    expect(game.bossMaxHp).toBe(28);
+    expect(game.bossHp).toBe(21);
+    expect(game.bossMaxHp).toBe(21);
     expect(followCoreHealth(game, MONOLITH)).toBeNull();
     brick(game, "core").hits = 5.4;
-    expect(followCoreHealth(game, MONOLITH)).toEqual({ hp: 23, maxHp: 28 });
+    expect(followCoreHealth(game, MONOLITH)).toEqual({ hp: 16, maxHp: 21 });
     expect(followCoreHealth(game, MONOLITH)).toBeNull();
     brick(game, "core").destroyed = true;
-    expect(followCoreHealth(game, MONOLITH)).toEqual({ hp: 0, maxHp: 28 });
+    expect(followCoreHealth(game, MONOLITH)).toEqual({ hp: 0, maxHp: 21 });
     expect(game.bossDefeated).toBe(true);
   });
 

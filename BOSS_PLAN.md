@@ -85,13 +85,13 @@ beat Casual by 15 points, each a different way.
 Map 5, closing the brick ladder's first act. It holds one Core, one Shell and
 two incidents, so it teaches the setting on its own. As built:
 
-- **Core:** a 95x60 slab of 28 hits, in the middle (first drawn at 16).
+- **Core:** a 95x60 slab of 21 hits, in the middle (first drawn at 16, shipped at 28, cut by a quarter on 2026-12-05).
 - **Shell:** thirteen one-touch bricks round it, with one 68-wide gap, on the
   right as authored and on another side on each of the four deals. (The plan
   said 2-hit bricks; a brick breaks on one touch whatever its count, and that
   is the brick the player already knows.)
 - **Patch** every 15 seconds, rebuilding the Shell.
-- **Rollback** once, at 14 of the Core's 28 hits: a blast of radius 160 from
+- **Rollback** once, at 10 of the Core's 21 hits: a blast of radius 160 from
   the Core.
 - **Clock:** 70 seconds (first drawn at 75).
 - **Spawn:** no ball starts inside the fortress (the box round the Core and
@@ -192,6 +192,12 @@ blind spot (it never walls the Core off; a person will), recorded on the map.
 Fleet, arriving with the second ball it saved 100h for, wins about 36%: two
 balls are more fences hit, not more hits on the Core. Safe Hands, without
 weight, about 19%. Tests: `legacySystem.test.ts`.
+
+2026-12-05, on the owner's word that the boss was too hard: the Core went
+from 28 hits to 21 (a quarter less) and the Rollback from 14 hits to 10, so
+it still fires about halfway. Practice through maps 1-5 under the dealt tree,
+par +60, 30 runs: Casual wins 50% of its attempts on the boss (35% at 28
+hits), Super Ball 86%; the clock is 54% of losses; meets the checklist.
 
 Still open from the plan: the Code freeze incident (`shieldSeconds`), the
 three later systems, and the owner's questions above.
