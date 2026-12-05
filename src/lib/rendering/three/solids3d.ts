@@ -21,6 +21,11 @@ import type { CanvasGameState } from "@/types/gameState";
 import type { Polygon, Vector2 } from "@/lib/polygon";
 import { anyObstacleImpactsActive, obstacleBulgeAt } from "@/lib/wallImpactEffects";
 import { simNow } from "@/lib/simClock";
+import { carveContour } from "@/lib/rendering/carve";
+import type { ImpactDent } from "@/types/game";
+
+/** World to world: the solids are built in untilted world units. */
+const WORLD = (x: number, y: number) => ({ x, y });
 import { HEIGHTS } from "./heights3d";
 import { ROLE_RISE } from "@/lib/objectRise";
 import { filledGround, touchesFill } from "@/lib/rendering/filledGround";
@@ -38,8 +43,11 @@ const SIDE_INSET = 2.2;
 const DISC_SEGMENTS = 28;
 
 /** A slab's outline, dented where balls have struck it (entityLayer.dentedContour). */
-function dented(vertices: Vector2[]): Vector2[] {
-  if (!anyObstacleImpactsActive()) return vertices;
+function dented(vertices: Vector2[], scars?: ImpactDent[]): Vector2[] {
+  const scarred = (scars?.length ?? 0) > 0;
+  if (!anyObstacleImpactsActive() && !scarred) {
+    return vertices;
+  }
   const out: Vector2[] = [];
   for (let i = 0; i < vertices.length; i++) {
     const a = vertices[i];
@@ -53,7 +61,8 @@ function dented(vertices: Vector2[]): Vector2[] {
       out.push({ x: wx + d.dx, y: wy + d.dy });
     }
   }
-  return out;
+  // A breakable's scars bite into the slab it extrudes, as they do the 2D hull.
+  return scarred ? carveContour(out, WORLD, scars) : out;
 }
 
 function disc(cx: number, cy: number, r: number): Vector2[] {
@@ -111,12 +120,18 @@ export function collectSolids(game: CanvasGameState, heightScale: number, now = 
   const onFill = (vertices: Vector2[], height: number) =>
     touchesFill(game, ground, vertices) ? Math.max(height, proud) : height;
 
+  const scarsOf = new Map<Polygon, ImpactDent[]>();
+  for (const d of game.destructibles ?? []) {
+    if (d.obstaclePolygon && !d.destroyed && (d.dents?.length ?? 0) > 0) {
+      scarsOf.set(d.obstaclePolygon, d.dents!);
+    }
+  }
   for (const poly of game.obstaclePolygons) {
     if (portals.has(poly)) continue;
     const presence = phasing.get(poly) ?? 1;
     if (presence < 0.03) continue;
     const rise = obstacleRiseOf(game, poly, roles);
-    out.push({ vertices: dented(poly.vertices), height: onFill(poly.vertices, HEIGHTS.slab * rise * heightScale * presence) });
+    out.push({ vertices: dented(poly.vertices, scarsOf.get(poly)), height: onFill(poly.vertices, HEIGHTS.slab * rise * heightScale * presence) });
   }
 
   // A launcher shell standing in for its slabs until each section lets go.

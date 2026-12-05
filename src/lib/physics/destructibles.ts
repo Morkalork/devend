@@ -101,6 +101,17 @@ export const BREAK_MULTIPLIER_PER = 1.15;
  * six sixths of its own integrity.
  */
 const MAX_DENTS = 6;
+/**
+ * A big slab shows more steps: one per hit of its integrity, between MAX_DENTS
+ * and MAX_WEAR_STEPS. Six steps on a 21-hit boss Core cut a scar every three
+ * and a half hits and the last one about hit 18, so the end of the fight
+ * looked like no damage at all (reported 2026-12-05). An ordinary slab of up
+ * to six hits is unchanged.
+ */
+export const MAX_WEAR_STEPS = 24;
+export function wearSteps(maxHits: number): number {
+  return Math.max(MAX_DENTS, Math.min(MAX_WEAR_STEPS, Math.round(maxHits)));
+}
 
 // ── Physics-based impact damage (issue #38 force model) ──────────────────────
 // damage = k · mass · vₙ^EXP, with mass = density · (radius/BASE)² and vₙ the
@@ -356,12 +367,16 @@ export function registerObjectHit(
     // A slab always shows its first hit (ceil pins the first scar to any damage
     // at all), and can never show more scars than steps it has crossed.
     const fraction = d.maxHits > 0 ? d.hits / d.maxHits : 1;
-    const want = Math.min(MAX_DENTS, Math.max(1, Math.ceil(fraction * MAX_DENTS)));
+    const steps = wearSteps(d.maxHits);
+    const want = Math.min(steps, Math.max(1, Math.ceil(fraction * steps)));
+    // Many steps, smaller bites each, so a Core's silhouette is not gone by
+    // half health; late scars still cut deeper (wearDepth).
+    const perStep = Math.pow(MAX_DENTS / steps, 0.3);
     d.dents ??= [];
     if (d.dents.length < want) {
       d.dents.push({
         x: impact.x, y: impact.y,
-        s: dentStrength(amount) * wearDepth(fraction),
+        s: dentStrength(amount) * wearDepth(fraction) * perStep,
       });
       newScar = true;
     }
