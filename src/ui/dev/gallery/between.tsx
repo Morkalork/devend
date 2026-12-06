@@ -143,7 +143,7 @@ const galleryDeal = (() => {
   };
   // Every cheap family the sample owns opens first, so the picture shows follow-ups.
   const dealt = dealTree(treeFamilies, rng);
-  const start = ["compile", "foresight", "freeze", "pad"];
+  const start = ["compile", "foresight", "freeze", "bonus"];
   const deal = { order: [...start, ...dealt.order.filter(f => !start.includes(f))], opened: start.map(family => ({ family, from: null, after: null })) };
   return advanceDeal(deal, treeFamilies, ownsWith(galleryOwned, 2));
 })();

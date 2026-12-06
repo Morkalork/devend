@@ -1,5 +1,5 @@
 /**
- * Moving Pad (tree.yml `moving_pad`, physics/movingPad.ts): the player's own
+ * Moving Pad (physics/movingPad.ts): the player's own
  * mover, on a free row near the bottom of every ladder map.
  */
 import { describe, it, expect } from "vitest";

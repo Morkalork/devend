@@ -1,5 +1,9 @@
 /**
- * Moving Pad (tree.yml `moving_pad`): the player's own mover.
+ * Moving Pad: the player's own mover.
+ *
+ * OUT OF THE TREE since 2026-12-06 (the owner: "not a very useful upgrade,
+ * cancel it for the time being"). The engine stays, reachable from the
+ * Playground's `movingPads` knob, so it can come back as one tree.yml node.
  *
  * A short bar that patrols a free row near the bottom of the board, so a ball
  * has one more thing to bounce off on its way back to the bricks. It is an

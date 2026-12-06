@@ -348,7 +348,7 @@ own** (`lib/treeDeal.ts`). The fixed tree made every run start the same way
   a Junior node are open at the start, one in each direction from the root.
   Ten families have a Junior root; seven roots that were Senior became Junior
   for it (Hot Start, Scaffolding, Scrum Master, Rate Limiter, Defensive
-  Programming, Ship Early, and Moving Pad new), which halves their price.
+  Programming and Ship Early), which halves their price.
 - Buying **any end** of an open family (a node nothing else in it requires)
   opens the next family in the run's order, once per family, hanging off that
   end and continuing its lane. Four families are never among the first four:
@@ -366,6 +366,10 @@ own** (`lib/treeDeal.ts`). The fixed tree made every run start the same way
   bottom of every map (`physics/movingPad.ts`) that balls bounce off, never
   costs a life on a fence, and with Control Freak is held and dragged like a
   paddle. Playground knob `movingPads`.
+  **Taken out of the tree on 2026-12-06** ("not a very useful upgrade"):
+  the node is gone and Control Freak is back behind Refactor in the Rate
+  Limiter family, at Architect. The pad's engine and its Playground knob
+  remain, so it can return as one node.
 
 Still open:
 - The names: "rung", "trait", "roster" are the plan's words; the game's

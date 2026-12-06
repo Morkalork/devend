@@ -32,7 +32,7 @@ function seeded(seed: number): () => number {
 describe("the tree's families", () => {
   it("are the catalogue's, plus the fleet: the second ball, then the third", () => {
     expect(fam("compile").nodes.map(n => n.id)).toEqual(["fast_compile", "fast_compile_plus"]);
-    expect(fam("pad").nodes.map(n => n.id)).toEqual(["moving_pad", "control_freak"]);
+    expect(fam("throttle").nodes.map(n => n.id)).toEqual(["rate_limiter", "refactor", "merge_conflict", "control_freak"]);
     expect(fam(FLEET_FAMILY).nodes).toEqual([
       { id: fleetNodeId(2), requires: [] },
       { id: fleetNodeId(3), requires: [fleetNodeId(2)] },

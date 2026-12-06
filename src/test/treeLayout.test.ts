@@ -105,7 +105,7 @@ describe("the tree's map", () => {
     }
     expect(layout.edges).toContainEqual({ from: "fast_compile", to: "fast_compile_plus" });
     expect(layout.edges).toContainEqual({ from: "add_guardrails", to: "crash_barrier" });
-    expect(layout.edges).toContainEqual({ from: "moving_pad", to: "control_freak" });
+    expect(layout.edges).toContainEqual({ from: "refactor", to: "control_freak" });
     expect(layout.edges).toContainEqual({ from: "fleet:2", to: "fleet:3" });
     expect(noOverlaps(layout.nodes)).toEqual([]);
   });

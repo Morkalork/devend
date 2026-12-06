@@ -317,25 +317,15 @@ upgrades:
   description: 'Once a map: save every ball''s spot, restore on a lost life.'
   detail: An ability button. The next ball that would cost you a life puts them all back instead.
   modifiers: {stashPerMap: 1}
-- id: moving_pad
-  branch: hands
-  family: pad
-  name: Moving Pad
-  tier: Junior
-  icon: move-horizontal
-  tags: [safety]
-  description: Your own pad patrols the bottom of each map.
-  detail: Balls bounce off it, and it never costs a life when a fence meets it. With Control Freak you can hold it and drag it like a paddle.
-  modifiers: {movingPads: 1}
 - id: control_freak
   branch: hands
-  family: pad
+  family: throttle
   name: Control Freak
-  tier: Principal
+  tier: Architect
   icon: grab
   tags: [safety]
-  prerequisites: [moving_pad]
-  description: Hold any mover, your pad too, to stop it and drag it.
+  prerequisites: [refactor]
+  description: Hold a moving object to stop it and drag it on its track.
   modifiers: {moverBrake: 1, moverDrive: 1}
 - id: performance_bonus
   branch: office
