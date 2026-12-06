@@ -55,26 +55,42 @@ last map.
 **1. Hello World.** The old first map, kept exactly: one ball, one doorway,
 the corner nook that ends the map early.
 
-**2. Unit Tests.** Nine one-touch bricks in a 3x3 block in the middle of an
-open board, two balls, thirty seconds. The win is all nine bricks and nothing
-else; space is not asked for. The clock is authored, so it runs although map 2
-is in the band that has no default clock (`getMapTimeLimit` now honours an
-authored `timeLimit` on any map).
+**2. Unit Tests.** The tutorial on bricks and blocks, redesigned at the
+owner's word after the first version (nine bricks in a block, thirty seconds)
+had been played. The balls start INSIDE a closed box of fourteen glass bricks
+whose two side walls have an amber block (five hits, no bomb) in the middle;
+a solid lip in the top-right corner makes the one-fence nook. The win is
+eight of the fourteen bricks and one of the two blocks, forty seconds. The
+lessons, in the order they land:
 
-Measured with the headless bot, 16 seeds, 30 seconds each:
+1. glass goes on a touch (the balls break out of the box before the player
+   has done anything: the first contact is safe and plays itself);
+2. a fence runs through glass and stops at amber (the box stands across every
+   line that halves the board);
+3. fencing the board down is how the block gets its five hits inside the
+   clock;
+4. amber takes several hits and cracks (it is hit from inside first);
+5. solid never breaks (the lip).
+
+The glass slack is the width of one mistake: a fence through the box with
+both balls on one side buries six bricks (rule 4 below), and eight of
+fourteen survives that once. The Breaking Things card now shows on the first
+map with anything breakable on it (it waited for an `objective` wall, which
+the ladder never sets, so it had never shown here), and holding a brick says
+what a brick is, apart from a block.
+
+Measured with the headless bot, 16 seeds, the authored clock:
 
 | Play | Cleared | Notes |
 |---|---|---|
-| No fences at all | 0 of 16 | 3 to 8 of the 9 bricks broken when the clock ran out |
-| The bot's own plain fences | 4 of 16 | wins at 13, 14, 17 and 24 seconds; one loss to locking both balls away from the bricks |
-| No fences, board shrunk to 60% of its area | 5 of 12 | most of the rest stopped at 8 of 9 |
+| Every spawn inside the box | 16 of 16 | first brick gone within 0.8 s with no play |
+| No fences at all | 9 of 16 | wins at 12 to 40 s; the rest ran out of time with the block standing |
+| Four fences around the box (the taught play) | 13 of 16 | wins at 12 to 37 s |
+| The bot's own blind fences | 11 of 16 | three buried the box's far side with both balls on one side |
 
-So the lesson holds (the open board never gets there, fencing does), and the
-map is **hard**: the centre brick is the bottleneck, since nothing reaches it
-until a neighbour has gone. The bot does not aim its fences at the bricks, so
-a player should do better than 4 in 16, but running out of time loses the map
-whatever lives remain. If it plays too hard: ask for 8 of the 9 (the design
-card's "every counted clause has a spare"), or give it 40 seconds.
+The first version measured 0 of 16 without fences and 4 of 16 with; a
+tutorial is allowed to be won by waiting about half the time, and the clock
+still pays for the fence (Ship Early) on the other half.
 
 ## The balls are the player's
 

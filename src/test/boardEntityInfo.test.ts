@@ -52,12 +52,15 @@ describe("board entity hit-testing", () => {
         { kind: "breakable", objective: true, obstaclePolygon: rect(300, 100, 60, 60) },
         { kind: "breakable", obstaclePolygon: rect(500, 100, 60, 60) },
         { kind: "mirror", mirrorPolygon: rect(700, 100, 60, 60) },
+        { kind: "breakable", brittle: true, obstaclePolygon: rect(100, 300, 60, 22) },
       ] as never,
     });
     expect(boardEntityAt(g, 130, 130)?.kind).toBe("chest");
     expect(boardEntityAt(g, 330, 130)?.kind).toBe("objective");
     expect(boardEntityAt(g, 530, 130)?.kind).toBe("breakable");
     expect(boardEntityAt(g, 730, 130)?.kind).toBe("mirror");
+    // A glass brick is told apart from a block: one touch, and a fence runs through it.
+    expect(boardEntityAt(g, 130, 311)?.kind).toBe("brick");
   });
 
   it("skips a destroyed breakable and reports what is underneath", () => {

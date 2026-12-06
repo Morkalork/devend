@@ -65,3 +65,31 @@ export function byId(levels: LevelConfig[], id: string): LevelConfig {
   if (!found) throw new Error(`no map "${id}" in this set (${levels.length} maps)`);
   return found;
 }
+
+/**
+ * The nine-brick block: the brick ladder's map 2 as it first shipped (a 3x3
+ * block of one-touch bricks in the middle of an open board, two balls), kept
+ * as an engine fixture after the map was redesigned into the tutorial on
+ * bricks and blocks. The brick RULES (brickHeldLock, brickBurial,
+ * brickNeverAWall) were written against this board: a brick is a brick on any
+ * map, and these tests ask about physics, not about what a player is dealt.
+ */
+export const BRICK_BLOCK: LevelConfig = {
+  id: "brick-block",
+  name: "Brick Block",
+  level: 2,
+  premise: "The one where nine bricks sit in the middle and thirty seconds is only enough if you fence the balls in around them.",
+  sizeThreshold: 15,
+  timeLimit: 30,
+  expectedCuts: 4,
+  points: 5,
+  variety: 0,
+  randomShapes: 0,
+  maxBalls: 2,
+  pickupChance: 0,
+  win: { require: [{ kind: "smashed", count: 9, of: "shards" }] },
+  entities: [352, 420, 488].flatMap((x, col) => [409, 439, 469].map((y, row) => ({
+    id: `brick-${"abc"[row]}${col + 1}`, kind: "wall", shape: "rect", x, y, width: 60, height: 22, brittle: true,
+  }))),
+  balls: [],
+} as unknown as LevelConfig;

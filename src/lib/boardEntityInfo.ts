@@ -30,6 +30,7 @@ export type BoardEntityKind =
   | "bombShard"
   | "objective"
   | "bugShard"
+  | "brick"
   | "breakable"
   | "mirror"
   | "mover"
@@ -105,6 +106,10 @@ export function boardEntityAt(game: CanvasGameState, x: number, y: number): Boar
     if (d.chest) return d.bomb ? { kind: "bombChest", detail: quiet } : { kind: "chest" };
     if (d.objective) return { kind: "objective" };
     if (d.bomb) return { kind: "bombBox", detail: quiet };
+    // A plain glass brick is not a block: it goes on one touch and a fence
+    // runs through it (BRICKS_PLAN.md rule 7), which is the opposite of what
+    // the block's card says, and map 2 teaches the two side by side.
+    if (d.brittle && d.kind === "breakable") return { kind: "brick" };
     return { kind: d.kind === "mirror" ? "mirror" : "breakable" };
   }
 

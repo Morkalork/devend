@@ -245,7 +245,7 @@
     "moverTutorialTitle": "⚠ Moving Obstacles",
     "moverTutorialBody": "Orange obstacles patrol a track. Balls bounce off them; a fence that touches one costs a life.",
     "breakTutorialTitle": "✦ Breaking Things",
-    "breakTutorialBody": "Glass breaks on one touch, amber needs a few. Steer balls in; you cannot fence against them.",
+    "breakTutorialBody": "Glass bricks break on one touch, amber blocks take a few hits. Fences run through glass and stop at amber. Bricks fenced away from every ball are lost, so keep a ball on their side.",
     "circuitTutorialTitle": "✦ Wire the Integration",
     "circuitTutorialBody": "Draw a fence past a teal node to wake its sleeping ball, then trap it. Sleepers hold their space shut until woken.",
     "boxIntroTitle": "✦ The Done Column",
@@ -736,7 +736,7 @@
       },
       "breakObstacles": {
         "title": "Breaking Obstacles",
-        "description": "Glass bricks go on one touch, amber blocks take a few; stacks fall when their support breaks. Breaking is extra, shrinking the board still wins. You cannot fence against either."
+        "description": "Glass bricks go on one touch, amber blocks take a few; stacks fall when their support breaks. A fence runs through glass and stops at amber. Bricks fenced away from every ball are lost."
       },
       "fenceTypes": {
         "title": "Fence Types",
@@ -1126,6 +1126,10 @@
     "objective": {
       "title": "Objective crate",
       "body": "This map asks you to break it. Send a ball into it."
+    },
+    "brick": {
+      "title": "Glass brick",
+      "body": "Breaks on one touch, however soft. A fence runs straight through it. Fenced away from every ball it is lost, so keep a ball on its side."
     },
     "breakable": {
       "title": "Breakable block",

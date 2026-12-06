@@ -19,9 +19,9 @@ import { findGridRegions, buildGridRegionMap, findGridRegionForBall } from "@/li
 import { setRunSeedText } from "@/lib/runRng";
 import type { LevelConfig } from "@/types/level";
 import type { CanvasGameState } from "@/types/gameState";
-import { LADDER, byLevel } from "./fixtures/maps";
+import { BRICK_BLOCK } from "./fixtures/maps";
 
-const MAP2 = byLevel(LADDER, 2) as LevelConfig;
+const MAP2 = BRICK_BLOCK;
 /** Map 2's board with a win that is NOT the bricks, so a lock can outlive them. */
 const LOCK_WIN: LevelConfig = { ...MAP2, id: "brick-held-lock", timeLimit: 120, win: { require: [{ kind: "locks", count: 1 }] } } as LevelConfig;
 

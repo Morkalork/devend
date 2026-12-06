@@ -317,18 +317,22 @@ export function GameScreen({
   const [moverTutorialDismissed, setMoverTutorialDismissed] = useState(false);
   const showMoverOverlay = showMoverTutorial && levelHasMovers && !moverTutorialDismissed;
 
-  // Breaking-obstacles intro — shown the first time a break-objective level loads
-  // (issue #38). Persisted in localStorage; self-contained (no session wiring).
-  const levelHasBreakObjective = (level.entities ?? []).some(
-    e => e.kind === 'wall' && e.breakable === true && e.objective === true,
+  // Breaking-things intro, shown the first time a map with anything breakable
+  // on it loads (issue #38). It used to wait for a wall flagged `objective`,
+  // which the brick ladder never sets: map 2 is the game's tutorial on bricks
+  // and the card that explains them never showed there. Any breakable counts
+  // now, a brittle brick included (brittle implies breakable, see
+  // types/level.ts). Persisted in localStorage; self-contained (no session wiring).
+  const levelHasBreakables = (level.entities ?? []).some(
+    e => e.kind === 'wall' && (e.breakable === true || e.brittle === true || e.chest === true),
   );
   const [showBreakIntro, setShowBreakIntro] = useState(false);
   useEffect(() => {
-    if (!levelHasBreakObjective) { setShowBreakIntro(false); return; }
+    if (!levelHasBreakables) { setShowBreakIntro(false); return; }
     let seen = false;
     try { seen = !!localStorage.getItem('devend_break_tutorial_seen'); } catch { /* ignore */ }
     setShowBreakIntro(!seen);
-  }, [levelHasBreakObjective, level.id]);
+  }, [levelHasBreakables, level.id]);
 
   // The delivery box: a genuinely new rule (a door that only opens inward, and
   // holds space hostage until fed), so it earns a real modal rather than being

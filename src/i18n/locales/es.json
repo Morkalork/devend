@@ -245,7 +245,7 @@
     "moverTutorialTitle": "⚠ Obstáculos móviles",
     "moverTutorialBody": "Los obstáculos naranjas patrullan un carril. Las bolas rebotan en ellos; una valla que los toque cuesta una vida.",
     "breakTutorialTitle": "✦ Romper cosas",
-    "breakTutorialBody": "El cristal se rompe al primer toque, el ámbar necesita varios. Lleva bolas hasta ellos; no puedes vallar contra ellos.",
+    "breakTutorialBody": "Los ladrillos de cristal se rompen al primer toque, los bloques de ámbar necesitan varios golpes. Las vallas atraviesan el cristal y se detienen en el ámbar. Los ladrillos vallados lejos de toda bola se pierden, así que deja una bola de su lado.",
     "chargeTutorialTitle": "✦ Desplegar Carga",
     "chargeTutorialBody": "Traza una valla junto a una mecha para armarla. Vuela su losa y abre espacio, pero también libera bolas cercanas y rompe tus vallas en el radio.",
     "streamTutorialTitle": "✦ Flujo de Datos",
@@ -736,7 +736,7 @@
       },
       "breakObstacles": {
         "title": "Romper obstáculos",
-        "description": "Los ladrillos de cristal caen al primer toque, los bloques ámbar tardan varios; las pilas se derrumban cuando cede su soporte. Romper es extra, reducir el tablero sigue bastando para ganar. No puedes vallar contra ninguno."
+        "description": "Los ladrillos de cristal caen al primer toque, los bloques de ámbar necesitan varios; las pilas caen cuando se rompe su apoyo. Una valla atraviesa el cristal y se detiene en el ámbar. Los ladrillos vallados lejos de toda bola se pierden."
       },
       "fenceTypes": {
         "title": "Tipos de valla",
@@ -3033,6 +3033,10 @@
     "objective": {
       "title": "Caja objetivo",
       "body": "Este mapa te pide romperla. Lanza una bola contra ella."
+    },
+    "brick": {
+      "title": "Ladrillo de cristal",
+      "body": "Se rompe al primer toque, por suave que sea. Una valla lo atraviesa sin más. Vallado lejos de toda bola se pierde, así que deja una bola de su lado."
     },
     "breakable": {
       "title": "Bloque rompible",

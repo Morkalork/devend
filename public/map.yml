@@ -69,25 +69,53 @@ levels:
         height: 24
     balls: []
 
-  # 2 "Unit Tests" - MEET the brick, and the clock.
+  # 2 "Unit Tests" - MEET the brick, and the block it is not.
   #
-  # Nine bricks in a block in the middle of an open board, two balls, thirty
-  # seconds. Nothing else. A brick breaks on one touch, so the only question is
-  # how often a ball gets to the block, and that is the lesson: on the open
-  # board two balls wander and the clock runs out, and every fence that takes
-  # empty board away sends them back to the block sooner. Locking the board
-  # down is how the bricks get broken.
+  # A tutorial on breaking, in the order a player meets it, on one board:
   #
-  # The win is the bricks alone. Space is not asked for: here a fence is a tool
-  # for breaking, not the goal.
+  #   1. GLASS GOES ON A TOUCH. The balls start INSIDE a closed box of glass
+  #      bricks, so the first thing that happens on the map, before the player
+  #      has done anything, is a ball breaking out of it. The lesson plays
+  #      itself, and the first contact is safe: wrong costs nothing here.
+  #   2. A FENCE RUNS THROUGH GLASS. The box stands across every line that
+  #      halves the board, so the first fence a player draws goes through it,
+  #      and lands on the far wall as if the bricks were not there. A brick is
+  #      never a wall to a fence (BRICKS_PLAN.md rule 7); a fence is a tool for
+  #      bringing the balls back to the bricks, not a thing the bricks stop.
+  #   3. FENCING THE BOARD DOWN IS HOW THE BRICKS GET BROKEN. Once out, two
+  #      balls wander an open board and come back to the box too seldom to
+  #      finish inside the clock; every fence that takes empty board away sends
+  #      them back sooner. The clock is what makes this a lesson and not a wait.
+  #   4. AMBER TAKES A FEW. The middle of each side of the box is an amber
+  #      block, five hits, and the win asks for ONE of them: the other class of
+  #      breakable, met in the same wall as the brick so the two never read the
+  #      same. The balls hit it from inside first, so it cracks before the
+  #      player has done anything. Plain blocks (no bomb in the hull), so the
+  #      block is taught before the crater. A fence drawn at the amber stops
+  #      there, which is the counter-lesson to 2 in one object.
+  #   5. SOLID NEVER BREAKS. The lip in the top-right corner is the third
+  #      material, and the nook behind it is the map's one greed hook: a
+  #      superior lock for one fence, paid for with one hammer fewer.
   #
-  # Measured: see BRICKS_PLAN.md (the bot's clears with and without fences).
+  # The win names both classes it shows, each with a spare: eight of the
+  # fourteen bricks, one of the two blocks. The glass slack is the width of a
+  # mistake: a fence straight through the box with both balls on one side
+  # buries six bricks (BRICKS_PLAN.md rule 4), and the map survives one of
+  # those. The block is the bottleneck the clock leans on: five hits come
+  # slowly on an open board and quickly in a fenced one. Space is not asked
+  # for. The Breaking Things card (GameScreen) shows on the first map with
+  # anything breakable on it, and holding a brick or a block says what it is.
+  #
+  # Measured (BRICKS_PLAN.md): sixteen seeds, every spawn inside the box, the
+  # first brick gone within 0.8 s untouched; no fences at all clears 9 of 16
+  # inside the clock, four fences around the box 13 of 16, the bot's blind
+  # fences 11 of 16.
   - id: level-2
     name: Unit Tests
     level: 2
-    premise: "The one where nine bricks sit in the middle and thirty seconds is only enough if you fence the balls in around them."
+    premise: "The one where the balls start inside a glass box and break out on their own, and the clock asks you to fence them back in."
     sizeThreshold: 15
-    timeLimit: 30
+    timeLimit: 40
     expectedCuts: 4
     points: 5
     variety: 0
@@ -97,79 +125,160 @@ levels:
     win:
       require:
         - kind: smashed
-          count: 9
+          count: 8
           of: shards
+        - kind: smashed
+          count: 1
+          of: monoliths
     entities:
-      - id: brick-a1
+      # The glass box: a closed ring, every gap 8 or 12, so no ball leaves it
+      # without breaking a brick. Inner clearance 306..594 both ways, which
+      # holds every spawn the roll can deal (the centre +/- 15% of the board).
+      - id: box-top-1
+        kind: wall
+        shape: rect
+        x: 284
+        'y': 284
+        width: 60
+        height: 22
+        brittle: true
+      - id: box-top-2
         kind: wall
         shape: rect
         x: 352
-        y: 409
+        'y': 284
         width: 60
         height: 22
         brittle: true
-      - id: brick-a2
+      - id: box-top-3
         kind: wall
         shape: rect
         x: 420
-        y: 409
+        'y': 284
         width: 60
         height: 22
         brittle: true
-      - id: brick-a3
+      - id: box-top-4
         kind: wall
         shape: rect
         x: 488
-        y: 409
+        'y': 284
         width: 60
         height: 22
         brittle: true
-      - id: brick-b1
+      - id: box-top-5
+        kind: wall
+        shape: rect
+        x: 556
+        'y': 284
+        width: 60
+        height: 22
+        brittle: true
+      - id: box-bottom-1
+        kind: wall
+        shape: rect
+        x: 284
+        'y': 594
+        width: 60
+        height: 22
+        brittle: true
+      - id: box-bottom-2
         kind: wall
         shape: rect
         x: 352
-        y: 439
+        'y': 594
         width: 60
         height: 22
         brittle: true
-      - id: brick-b2
+      - id: box-bottom-3
         kind: wall
         shape: rect
         x: 420
-        y: 439
+        'y': 594
         width: 60
         height: 22
         brittle: true
-      - id: brick-b3
+      - id: box-bottom-4
         kind: wall
         shape: rect
         x: 488
-        y: 439
+        'y': 594
         width: 60
         height: 22
         brittle: true
-      - id: brick-c1
+      - id: box-bottom-5
         kind: wall
         shape: rect
-        x: 352
-        y: 469
+        x: 556
+        'y': 594
         width: 60
         height: 22
         brittle: true
-      - id: brick-c2
+      # Each side column is glass, AMBER, glass: the amber block is the middle
+      # of the wall, so a fence drawn at it stops there while one drawn at the
+      # glass runs through, and the balls hit it from inside the box first.
+      - id: box-left-top
         kind: wall
         shape: rect
-        x: 420
-        y: 469
-        width: 60
-        height: 22
+        x: 284
+        'y': 318
+        width: 22
+        height: 60
         brittle: true
-      - id: brick-c3
+      - id: block-left
         kind: wall
         shape: rect
-        x: 488
-        y: 469
-        width: 60
-        height: 22
+        x: 284
+        'y': 386
+        width: 22
+        height: 128
+        breakable: true
+        hitsToBreak: 5
+        bomb: false
+      - id: box-left-bottom
+        kind: wall
+        shape: rect
+        x: 284
+        'y': 522
+        width: 22
+        height: 60
         brittle: true
+      - id: box-right-top
+        kind: wall
+        shape: rect
+        x: 594
+        'y': 318
+        width: 22
+        height: 60
+        brittle: true
+      - id: block-right
+        kind: wall
+        shape: rect
+        x: 594
+        'y': 386
+        width: 22
+        height: 128
+        breakable: true
+        hitsToBreak: 5
+        bomb: false
+      - id: box-right-bottom
+        kind: wall
+        shape: rect
+        x: 594
+        'y': 522
+        width: 22
+        height: 60
+        brittle: true
+      # The nook: a solid lip in the top-right corner, the third material on
+      # the board and the one a ball never breaks. The corner behind it is
+      # 155x150, 3.5% of the board, a superior lock for one fence; the price is
+      # one hammer fewer for the bricks, which is the map's one greed hook.
+      - id: nook-lip
+        rise: 0.75
+        kind: wall
+        shape: rect
+        x: 700
+        'y': 195
+        width: 155
+        height: 24
     balls: []

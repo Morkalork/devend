@@ -22,9 +22,9 @@ import { castRayWithReflections, cuttableWalls } from "@/lib/wallGeometry";
 import { setRunSeedText } from "@/lib/runRng";
 import type { LevelConfig } from "@/types/level";
 import type { CanvasGameState } from "@/types/gameState";
-import { LADDER, byLevel } from "./fixtures/maps";
+import { BRICK_BLOCK } from "./fixtures/maps";
 
-const MAP2 = byLevel(LADDER, 2) as LevelConfig;
+const MAP2 = BRICK_BLOCK;
 
 const standing = (g: CanvasGameState) => (g.destructibles ?? []).filter(d => !d.destroyed && !d.buried);
 const buried = (g: CanvasGameState) => (g.destructibles ?? []).filter(d => d.buried);

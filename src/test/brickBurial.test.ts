@@ -17,9 +17,9 @@ import { setRunSeedText } from "@/lib/runRng";
 import { CellState } from "@/lib/spaceGrid";
 import type { LevelConfig } from "@/types/level";
 import type { CanvasGameState } from "@/types/gameState";
-import { LADDER, byLevel } from "./fixtures/maps";
+import { BRICK_BLOCK } from "./fixtures/maps";
 
-const MAP2 = byLevel(LADDER, 2) as LevelConfig;
+const MAP2 = BRICK_BLOCK;
 
 const brick = (id: string, x: number, y: number) =>
   ({ id, kind: "wall", shape: "rect", x, y, width: 60, height: 22, brittle: true });
