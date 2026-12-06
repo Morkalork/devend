@@ -401,8 +401,9 @@ export interface CanvasGameState {
   iceFreezeSeconds?: number;
   /**
    * A lock is waiting on bricks: some pocket is the right size to lock its
-   * ball but still holds a standing brick (checkBallWonState). Read when a
-   * brick breaks, to run the lock pass again without a cut.
+   * ball but still holds a standing brick, or a slab the win still needs
+   * (checkBallWonState). Read when a breakable breaks, to run the lock pass
+   * again without a cut.
    */
   brickHeldLocks?: boolean;
   /** A brick broke while a lock was waiting: run the lock pass this frame. */

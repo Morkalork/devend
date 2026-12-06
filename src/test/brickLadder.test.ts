@@ -11,7 +11,8 @@ import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { LADDER, ARCHIVE, byLevel } from "./fixtures/maps";
 import { runBot } from "@/lib/bot/runBot";
-import { plainModifiers, createBotGame, stepBot, installClock, releaseClock } from "@/lib/bot/headlessGame";
+import { plainModifiers, createBotGame, stepBot, tryCut, installClock, releaseClock } from "@/lib/bot/headlessGame";
+import { canStillStrike } from "@/lib/physics/smashReach";
 import { setRunSeedText } from "@/lib/runRng";
 import { getMapTimeLimit } from "@/lib/mapTiming";
 import { resolveWinSpec, NO_RUN_RULES } from "@/lib/winSpec";
@@ -198,6 +199,102 @@ describe("map 2 as the tutorial on bricks", () => {
     expect(en.game.breakTutorialBody).toMatch(/Fences run through glass/);
     expect(en.game.breakTutorialBody).toMatch(/fenced away from every ball are lost/);
     expect(en.tutorial.steps.breakObstacles.description).not.toMatch(/cannot fence against/);
+  });
+});
+
+describe("map 3: the slab Meets in an alcove", () => {
+  const map = byLevel(LADDER, 3) as LevelConfig;
+  type Rect = { id: string; x: number; y: number; width: number; height: number; breakable?: boolean; hitsToBreak?: number; bomb?: boolean };
+  const entities = (map.entities ?? []) as Rect[];
+  const slabs = entities.filter(e => e.breakable === true);
+  const teeth = entities.filter(e => !e.breakable);
+
+  it("is three alcoves a side, each with a slab for its back wall", () => {
+    expect(slabs).toHaveLength(6);
+    expect(teeth).toHaveLength(4);
+    for (const slab of slabs) {
+      expect(slab.hitsToBreak).toBe(3);
+      expect(slab.bomb).toBe(false);
+      // On a side wall, the full height of its alcove.
+      expect([45, 855 - slab.width]).toContain(slab.x);
+      expect(slab.height).toBe(254);
+    }
+    // An alcove closed at the mouth is lock-sized: under 10% of the board.
+    const depth = teeth[0].width;
+    expect((depth * 254) / (810 * 810)).toBeLessThanOrEqual(0.1);
+    // Both sides, so a cut down the corridor never buries every slab.
+    expect(slabs.filter(e => e.x === 45)).toHaveLength(3);
+    expect(slabs.filter(e => e.x === 855 - e.width)).toHaveLength(3);
+    // Gaps between a tooth and the slabs beside it are 0: nothing slips behind.
+    for (const t of teeth) {
+      expect(slabs.some(sl => sl.y + sl.height === t.y && (sl.x === t.x || sl.x + sl.width === t.x + t.width))).toBe(true);
+    }
+  });
+
+  it("is won by one slab and a lock, or by three slabs, on a sixty-second clock", () => {
+    expect(map.win?.require).toEqual([{ kind: "smashed", count: 1, of: "monoliths" }, { kind: "locks", count: 1 }]);
+    expect(map.win?.alsoWinIf).toEqual([{ kind: "smashed", count: 3, of: "monoliths" }]);
+    expect(map.timeLimit).toBe(60);
+    expect(getMapTimeLimit(map, 3)).toBe(60);
+  });
+
+  it("locks on its own when the slab the ball was shut in with breaks", () => {
+    // The alcove play: the ball deep in a left alcove and heading for the
+    // slab, one fence across the mouth. The slab goes, the pocket locks, the
+    // map is won, and no second fence is drawn.
+    const rules = getActiveRuleSet();
+    const roster = getActiveRoster();
+    setActiveRuleSet("tree");
+    setActiveRoster([{ slot: 1, rungs: { weight: 1 } }]);
+    installClock();
+    setRunSeedText("bot-1");
+    try {
+      const ctx = createBotGame(map, 3, plainModifiers(), { mutator: "roll", lives: 3 });
+      const g = ctx.game;
+      const ball = g.balls[0];
+      let cuts = 0;
+      for (let f = 0; f < Math.ceil(60 / PHYSICS_STEP) && !g.levelComplete && !g.gameOver; f++) {
+        if (cuts === 0 && f % 3 === 0 && ball.position.x < 130 && ball.velocity.x < 0 && g.activeWalls.length === 0) {
+          if (tryCut(ctx, { x: 290, y: ball.position.y }, { x: 0, y: 1 })) {
+            cuts++;
+          }
+        }
+        stepBot(ctx);
+      }
+      expect(cuts).toBe(1);
+      expect(g.levelComplete).toBe(true);
+      expect(g.lockedBallsCount).toBe(1);
+      expect(ctx.events.livesLost).toBe(0);
+    } finally {
+      releaseClock();
+      setActiveRuleSet(rules);
+      setActiveRoster(roster);
+    }
+  });
+
+  it("is not ended by a cut down the corridor: the ball's side keeps its slabs", () => {
+    const rules = getActiveRuleSet();
+    const roster = getActiveRoster();
+    setActiveRuleSet("tree");
+    setActiveRoster([{ slot: 1, rungs: { weight: 1 } }]);
+    installClock();
+    setRunSeedText("corridor");
+    try {
+      const ctx = createBotGame(map, 3, plainModifiers({ spawnFreezeSeconds: 9999 }), { lives: 3 });
+      const g = ctx.game;
+      expect(g.balls).toHaveLength(1);
+      g.balls[0].position = { x: 520, y: 450 };
+      expect(tryCut(ctx, { x: 450, y: 450 }, { x: 0, y: 1 })).toBe(true);
+      for (let n = 0; g.activeWalls.length > 0 && n < 2000; n++) {
+        stepBot(ctx);
+      }
+      expect(g.failure ?? null).toBeNull();
+      expect(g.destructibles.filter(d => canStillStrike(g, d))).toHaveLength(3);
+    } finally {
+      releaseClock();
+      setActiveRuleSet(rules);
+      setActiveRoster(roster);
+    }
   });
 });
 

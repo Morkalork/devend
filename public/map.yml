@@ -227,31 +227,57 @@ levels:
 
   # 3 "Code Review" - MEET the slab.
   #
-  # Four slabs, one in each quarter of an open board. A slab is a brick that
-  # takes about three solid hits, and the force of a hit is the ball's weight
-  # times its speed, so weight is the shorter way through a slab.
+  # Rebuilt at the owner's word (2026-12-06, "too open and unguided for such
+  # an early map" of the four slabs in the quarters of an open board). The
+  # board now says what to do with a slab: two solid teeth from each side wall
+  # make three alcoves a side, and the back of every alcove is a slab the full
+  # height of the alcove. A slab is a brick that takes about three solid hits,
+  # and the force of a hit is the ball's weight times its speed, so weight is
+  # the shorter way through one.
   #
-  # Two ways to win, on the owner's word (2026-11-25, "way too hard" when it
-  # asked for three of four): break ONE slab and lock the ball, or break THREE.
-  # The ball cannot be locked before its one slab is down (the last ball stays
-  # free while bricks are owed, BRICKS_PLAN.md), so locking early never costs
-  # the map. A slab is solid ground (sealed into the grid), so a fence can stop
-  # against one: box the ball in beside a slab and every bounce is a hit.
+  # Two ways to win, as before: break ONE slab and lock the ball, or break
+  # THREE. The alcove is both at once. Shut the ball in with a fence across
+  # the mouth (254 wide, drawn in a third of a second) and every crossing is a
+  # hit on the slab; when it breaks, the pocket (250x254, 9.7% of the board)
+  # locks on its own, with no further fence: a pocket refused for a slab the
+  # win still needs is re-checked when that slab goes, the same as a brick's
+  # (BRICKS_PLAN.md, "Locks and bricks" rule 2). That was the map's own
+  # premise and it did not hold before: the ball broke its slab and bounced in
+  # a lock-sized pocket until the clock. Left alone, a ball in a corridor 310
+  # wide between two rows of slabs hits one on most crossings of the board,
+  # and three go inside the clock on most deals.
   #
-  # Points 10 (were 26): a lock pays well, and at 26 this map paid 57h, more
-  # than the harder maps 4 and 5. Now about 41h.
+  # Slabs on BOTH sides so that no one fence ends the map: a cut down the
+  # corridor buries one side's three and leaves the other's. One row of
+  # alcoves was built first, and a vertical fence in the open room with the
+  # ball on the far side buried every slab at once.
   #
-  # Measured (BOT_PLAYERS.md, practice, par +60, 30 runs): Casual wins 91% of
-  # attempts in about 16 seconds, and no build stands out (Super Ball 94%).
-  # The checklist calls that too easy; it is the owner's call. At three of
-  # four it was Casual 53%, Super Ball 91%, Safe Hands 12%.
+  # Tests a build: weight (the slab goes in two crossings instead of six on
+  # glancing hits), fence speed (the mouth fence is drawn with the ball coming
+  # back) and grace (fences drawn close to a ball that is always near a wall).
+  #
+  # Points 10: a lock pays well, about 35h here, under map 4's 38h, so pay
+  # follows difficulty. Clock 60 (was 45): the ball left alone needs the time,
+  # and the alcove play is over in 3 to 24 s, so finishing early is what the
+  # fence buys.
+  #
+  # Measured (16 seeds, the tree's one ball): the alcove play (fence the mouth
+  # once the ball is deep in an alcove and heading for the slab) wins 11 to 16
+  # of 16 between 3 and 24 s; no fences at all 11 of 16, all past 11 s; the
+  # bot's own blind fences 10 of 16. The six players (BOT_PLAYERS.md,
+  # practice, par +60, 20 runs): Casual wins 35% of attempts and 85% of maps,
+  # Super Ball 66% of attempts (31 points over Casual: weight), the clock is
+  # 60% of losses. Casual is under the 50% band, and the reason is the bot,
+  # not the board: it cuts where the ball is not and never reads where the
+  # ball is going, and a corridor brings the ball straight back into a fence
+  # it has just started. That is the one thing this map asks a player to read.
   - id: level-3
     name: Code Review
     level: 3
-    premise: "The one where every slab takes three solid hits, so you break one and lock up, or break three."
+    premise: "The one where every alcove has a slab for a back wall, so you shut your ball in with one and let it do the hitting, or let it roam and break three."
     sizeThreshold: 15
-    timeLimit: 45
-    expectedCuts: 4
+    timeLimit: 60
+    expectedCuts: 2
     points: 10
     variety: 0
     randomShapes: 0
@@ -269,42 +295,104 @@ levels:
           count: 3
           of: monoliths
     entities:
-      - id: slab-nw
+      # Two solid teeth from each side wall make three alcoves a side, 250 deep
+      # and 254 tall, with a corridor 310 wide between the two rows. Each
+      # alcove's back is a slab the full height of the alcove: a ball shut in
+      # by a fence across the mouth hits it on every crossing, and the pocket
+      # (9.7% of the board) is lock-sized. Slabs on both sides so that no one
+      # fence can bury them all: a cut down the corridor takes one side's.
+      - id: tooth-left-1
         kind: wall
         shape: rect
-        x: 180
-        'y': 270
-        width: 90
-        height: 40
-        breakable: true
-        hitsToBreak: 3
-      - id: slab-ne
+        x: 45
+        'y': 299
+        width: 250
+        height: 24
+        rise: 1.5
+      - id: tooth-left-2
         kind: wall
         shape: rect
-        x: 630
-        'y': 270
-        width: 90
-        height: 40
-        breakable: true
-        hitsToBreak: 3
-      - id: slab-sw
+        x: 45
+        'y': 577
+        width: 250
+        height: 24
+        rise: 1.5
+      - id: tooth-right-1
         kind: wall
         shape: rect
-        x: 180
-        'y': 590
-        width: 90
-        height: 40
-        breakable: true
-        hitsToBreak: 3
-      - id: slab-se
+        x: 605
+        'y': 299
+        width: 250
+        height: 24
+        rise: 1.5
+      - id: tooth-right-2
         kind: wall
         shape: rect
-        x: 630
-        'y': 590
-        width: 90
-        height: 40
+        x: 605
+        'y': 577
+        width: 250
+        height: 24
+        rise: 1.5
+      - id: slab-left-1
+        kind: wall
+        shape: rect
+        x: 45
+        'y': 45
+        width: 26
+        height: 254
         breakable: true
         hitsToBreak: 3
+        bomb: false
+      - id: slab-left-2
+        kind: wall
+        shape: rect
+        x: 45
+        'y': 323
+        width: 26
+        height: 254
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+      - id: slab-left-3
+        kind: wall
+        shape: rect
+        x: 45
+        'y': 601
+        width: 26
+        height: 254
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+      - id: slab-right-1
+        kind: wall
+        shape: rect
+        x: 829
+        'y': 45
+        width: 26
+        height: 254
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+      - id: slab-right-2
+        kind: wall
+        shape: rect
+        x: 829
+        'y': 323
+        width: 26
+        height: 254
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+      - id: slab-right-3
+        kind: wall
+        shape: rect
+        x: 829
+        'y': 601
+        width: 26
+        height: 254
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
     balls: []
 
   # 4 "Firewall" - USE the brick and the slab together.

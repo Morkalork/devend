@@ -165,3 +165,63 @@ describe("fencing a ball off from the bricks", () => {
     }
   });
 });
+
+describe("a pocket with a ball and a slab the win still needs", () => {
+  /** An open board with one slab in it; the win is that slab and a lock. */
+  const SLAB_WIN: LevelConfig = {
+    ...BRICK_BLOCK, id: "slab-held-lock", timeLimit: 120,
+    win: { require: [{ kind: "smashed", count: 1, of: "monoliths" }, { kind: "locks", count: 1 }] },
+    entities: [{ id: "slab", kind: "wall", shape: "rect", x: 437, y: 430, width: 26, height: 40, breakable: true, hitsToBreak: 3, bomb: false }],
+  } as unknown as LevelConfig;
+
+  it("does not lock while the slab stands, and locks when it breaks with no further fence", () => {
+    // The play map 3 is built around: shut the ball in beside the slab, let
+    // every bounce be a hit. The refusal is the old rule; the lock afterwards
+    // is the fix, since before it the ball bounced in a lock-sized pocket
+    // until the clock.
+    installClock();
+    setRunSeedText("slab-held");
+    try {
+      const ctx = createBotGame(SLAB_WIN, 2, plainModifiers({ lockThresholdBonus: 20, spawnFreezeSeconds: 9999 }), { lives: 9 });
+      const g = ctx.game;
+      const [inside, outside] = g.balls;
+      inside.position = { x: 380, y: 450 };
+      outside.position = { x: 150, y: 150 };
+      for (const cut of [
+        { o: { x: 300, y: 450 }, d: { x: 0, y: 1 } }, { o: { x: 600, y: 450 }, d: { x: 0, y: 1 } },
+        { o: { x: 450, y: 330 }, d: { x: 1, y: 0 } }, { o: { x: 450, y: 570 }, d: { x: 1, y: 0 } },
+      ]) {
+        expect(tryCut(ctx, cut.o, cut.d)).toBe(true);
+        for (let n = 0; g.activeWalls.length > 0 && n < 2000; n++) {
+          stepBot(ctx);
+        }
+      }
+      const slab = g.destructibles.find(d => d.id === "slab")!;
+      expect(slab.destroyed).toBe(false);
+      expect(g.lockedBallsCount).toBe(0);
+      expect(inside.state).toBe("active");
+      expect(g.brickHeldLocks).toBe(true);
+      // Let the boxed ball loose on the slab, straight at it.
+      inside.frozenUntil = 0;
+      inside.velocity = { x: 220, y: 40 };
+      inside.speed = 224;
+      let fencesGrowingAtLock = -1;
+      for (let f = 0; f < 120 * 60 && g.lockedBallsCount === 0; f++) {
+        const growing = g.activeWalls.length;
+        stepBot(ctx);
+        if (g.lockedBallsCount > 0) {
+          fencesGrowingAtLock = growing;
+        }
+        if (!slab.destroyed) {
+          expect(g.lockedBallsCount).toBe(0);
+        }
+      }
+      expect(slab.destroyed).toBe(true);
+      expect(g.lockedBallsCount).toBe(1);
+      expect(inside.state).toBe("won");
+      expect(fencesGrowingAtLock).toBe(0);
+    } finally {
+      releaseClock();
+    }
+  });
+});

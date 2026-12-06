@@ -15,7 +15,7 @@ import { setActiveRuleSet } from "@/lib/cardRules";
 import { setActiveRoster } from "@/lib/roster";
 import { CellState, worldToGridIndex, captureUnreachableCells, type SpaceGrid } from "@/lib/spaceGrid";
 import type { LevelConfig } from "@/types/level";
-import { LADDER, byLevel } from "./fixtures/maps";
+import { SLAB_QUARTERS } from "./fixtures/maps";
 
 afterEach(() => {
   releaseClock();
@@ -23,12 +23,12 @@ afterEach(() => {
 });
 
 describe("the strip between a fence and a slab", () => {
-  it("stays live when it is too thin for a ball (map 3, as reported)", () => {
+  it("stays live when it is too thin for a ball (map 3 as it first shipped, as reported)", () => {
     setActiveRuleSet("tree");
     setActiveRoster([{ slot: 1, rungs: { weight: 1 } }]);
     installClock();
     setRunSeedText("crack");
-    const level = { ...(byLevel(LADDER, 3) as LevelConfig), timeLimit: 300 } as LevelConfig;
+    const level = { ...SLAB_QUARTERS, timeLimit: 300 } as LevelConfig;
     const ctx = createBotGame(level, 3, plainModifiers({ spawnFreezeSeconds: 9999 }), { lives: 3 });
     const g = ctx.game;
     g.balls[0].position = { x: 220, y: 110 };

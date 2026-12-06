@@ -486,7 +486,14 @@ export function checkAndUpdateBallWonStates(
     //
     // Lifted once the clause is satisfied: past that the slabs stop being
     // objectives and a pocket around one is an ordinary lock again.
+    //
+    // And armed like the brick pocket below: when the slab in here breaks, the
+    // lock pass runs again with no further cut (applyCut's
+    // settleBrickHeldLocks). Without that a ball shut in beside a slab broke it
+    // and then bounced in a lock-sized pocket until the clock, which is the
+    // play map 3 is built around ("break one and lock up").
     if (!stranded && winSpec && regionHoldsNeededSlab(game, winSpec, ballRegion.cellIndices)) {
+      game.brickHeldLocks = true;
       diagnose('below-gate', null);
       continue;
     }

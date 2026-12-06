@@ -93,3 +93,32 @@ export const BRICK_BLOCK: LevelConfig = {
   }))),
   balls: [],
 } as unknown as LevelConfig;
+
+/**
+ * Four slabs, one in each quarter of an open board: the brick ladder's map 3
+ * as it first shipped, kept as an engine fixture after the map was rebuilt
+ * around alcoves. captureCracks.test was written against this board (a fence
+ * drawn just under the top-left slab), and asks about the grid, not the map.
+ */
+export const SLAB_QUARTERS: LevelConfig = {
+  id: "slab-quarters",
+  name: "Slab Quarters",
+  level: 3,
+  premise: "The one where every slab takes three solid hits, so you break one and lock up, or break three.",
+  sizeThreshold: 15,
+  timeLimit: 45,
+  expectedCuts: 4,
+  points: 10,
+  variety: 0,
+  randomShapes: 0,
+  maxBalls: 2,
+  pickupChance: 0,
+  win: {
+    require: [{ kind: "smashed", count: 1, of: "monoliths" }, { kind: "locks", count: 1 }],
+    alsoWinIf: [{ kind: "smashed", count: 3, of: "monoliths" }],
+  },
+  entities: [["nw", 180, 270], ["ne", 630, 270], ["sw", 180, 590], ["se", 630, 590]].map(([k, x, y]) => ({
+    id: `slab-${k}`, kind: "wall", shape: "rect", x, y, width: 90, height: 40, breakable: true, hitsToBreak: 3,
+  })),
+  balls: [],
+} as unknown as LevelConfig;

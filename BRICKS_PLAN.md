@@ -102,6 +102,43 @@ Measured with the headless bot on the first version (nine of nine, two
 balls, 16 seeds, 30 seconds): no fences 0 of 16, the bot's own fences 4 of
 16. The one-ball retune and the six players' numbers are in the map's notes.
 
+**3. Code Review.** The slab's Meet, rebuilt at the owner's word ("too open
+and unguided for such an early map" of four slabs in the quarters of an open
+board). Two solid teeth from each side wall make three alcoves a side, 250
+deep and 254 tall, and the back of every alcove is a slab the full height of
+the alcove; a corridor 310 wide runs between the rows. The win is unchanged:
+one slab and a lock, or three slabs; sixty seconds (was 45); points 10.
+
+The board says what to do with a slab. Shut the ball in with one fence across
+the alcove's mouth and every crossing is a hit; when the slab breaks the
+pocket (9.7% of the board) locks on its own, which needed rule 2 above
+extended to slabs. Left alone, a ball between two rows of slabs breaks three
+inside the clock on most deals.
+
+Two shapes were tried and dropped on the way. One row of alcoves on the left
+wall: a vertical fence in the open room with the ball on the far side buried
+every slab at once, a one-fence loss the board did not show (and the bot
+found it 5 times in 16). Three alcoves 180 deep: the bot's cuts near a ball
+coming back down a corridor cost it 27 lives in 16 runs. Mirroring the
+alcoves took the fatal fence away; the deaths are the bot's reading, below.
+
+Measured, 16 seeds, the tree's one ball:
+
+| Play | Cleared | Notes |
+|---|---|---|
+| The alcove play (fence the mouth once the ball is deep and heading in) | 11 to 16 of 16 | wins between 3 and 24 s |
+| No fences at all | 11 of 16 | three slabs broken by the roaming ball, all past 11 s |
+| The bot's own blind fences | 10 of 16 | the rest to the clock, one burial, one locked out |
+
+The six players (BOT_PLAYERS.md, practice, par +60, 20 runs): Casual wins
+35% of attempts and 85% of maps, Super Ball 66% of attempts (31 points over
+Casual, so weight is tested), Fence Engineer 80% of maps, the clock is 60% of
+losses, pay about 35h. Casual misses the 50% band, and the board is not why:
+the bot cuts where the ball is not and never reads where it is going, and a
+corridor brings the ball straight back into a fence it has just started.
+Reading that is the one thing this map asks. The checklist's targets were set
+on open boards; a guided one needs a player that looks.
+
 ## The balls are the player's
 
 Decided 2026-11-22 (BALL_TREE_PLAN.md, the upgrade tree that replaces the
@@ -129,6 +166,11 @@ Reported from play on map 2. The rule is about what is IN the pocket
    pocket is lock-sized, it locks there and then, with no further fence
    (`settleBrickHeldLocksFn`, run after the frame's destroys; the lock pass was
    lifted out of the cut so both paths pay, capture and tint the same way).
+   The same for a SLAB the win still needs: a pocket refused for one is
+   re-checked when it breaks. Found on map 3's rebuild, whose premise ("shut
+   the ball in beside a slab, break it, lock") assumed it: the slab broke and
+   the ball bounced in a lock-sized pocket until the clock
+   (`brickHeldLock.test.ts`, "a slab the win still needs").
 3. **Any fence may be drawn.** No fence is turned away for the bricks. Both
    refusals that once did (one predicting the lock a fence would cause, and
    the older one for a fence leaving owed bricks out of reach) were taken out
