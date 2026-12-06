@@ -1023,3 +1023,424 @@ levels:
         height: 22
         brittle: true
     balls: []
+
+  # 7 "Race Condition" - MEET the mover.
+  #
+  # A solid wall splits the board, with one doorway, and a patrol slides across
+  # the doorway: a block 110 long sweeping a gap of 230, so the way in is open
+  # about half the time and never where it was a second ago. Behind the door, a
+  # vault of nine bricks; the win is six of them. Nothing else is new: the
+  # doorway is map 1's, the bricks map 2's.
+  #
+  # The one lesson is the patrol: a ball bounces off it, and a FENCE that
+  # touches it costs a life (fenceStrike.moverStruckFence), so the door is the
+  # one line on the board you cannot draw across. Fence the ball into the vault
+  # once it is through, drawing behind the door line, and the bricks go. Wait
+  # instead and the ball wanders in and out on its own, which takes most of the
+  # clock.
+  #
+  # Tests a build: control. Feature Freeze, Breakpoint and the Rate Limiter
+  # hold the ball where you want it (in the vault, or short of the door while
+  # the patrol passes); Frost and Pace make it readable; Scrum Master draws
+  # where it goes next; Weight 3 shoves the patrol off its track; Control Freak
+  # holds it. A fence drawn close to the door is the risk Safe Hands buys out of.
+  #
+  # Dealt in four rotations from map 4, so the vault is on a different side
+  # each time; nothing here depends on which.
+  #
+  # The vault is the map's precision reward in place of a one-fence nook: a
+  # ball shut in with the bricks does the rest. Measured (16 seeds, the tree's
+  # one ball, and BOT_PLAYERS.md): see BRICKS_PLAN.md.
+  - id: level-7
+    name: Race Condition
+    level: 7
+    premise: "The one where a patrol slides across the only door to the vault, so you fence the ball in behind it or wait for the gap."
+    sizeThreshold: 15
+    timeLimit: 60
+    expectedCuts: 4
+    points: 40
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 6
+          of: shards
+    entities:
+      # The wall and its doorway (y 335..565, 230 tall).
+      - id: jamb-top
+        kind: wall
+        shape: rect
+        x: 555
+        'y': 45
+        width: 26
+        height: 290
+        rise: 1.5
+      - id: jamb-bottom
+        kind: wall
+        shape: rect
+        x: 555
+        'y': 565
+        width: 26
+        height: 290
+        rise: 1.5
+      # The patrol: 110 long, sweeping the whole doorway (range 120 about its
+      # home at the doorway's middle), 80 units a second.
+      - id: door
+        rise: 1.5
+        kind: mover
+        shape: rect
+        x: 555
+        'y': 395
+        width: 26
+        height: 110
+        axis: vertical
+        range: 120
+        speed: 80
+      # The vault: nine bricks in a block, 196 wide, in the room behind the door.
+      - id: vault-a1
+        kind: wall
+        shape: rect
+        x: 620
+        'y': 409
+        width: 60
+        height: 22
+        brittle: true
+      - id: vault-b1
+        kind: wall
+        shape: rect
+        x: 620
+        'y': 439
+        width: 60
+        height: 22
+        brittle: true
+      - id: vault-c1
+        kind: wall
+        shape: rect
+        x: 620
+        'y': 469
+        width: 60
+        height: 22
+        brittle: true
+      - id: vault-a2
+        kind: wall
+        shape: rect
+        x: 688
+        'y': 409
+        width: 60
+        height: 22
+        brittle: true
+      - id: vault-b2
+        kind: wall
+        shape: rect
+        x: 688
+        'y': 439
+        width: 60
+        height: 22
+        brittle: true
+      - id: vault-c2
+        kind: wall
+        shape: rect
+        x: 688
+        'y': 469
+        width: 60
+        height: 22
+        brittle: true
+      - id: vault-a3
+        kind: wall
+        shape: rect
+        x: 756
+        'y': 409
+        width: 60
+        height: 22
+        brittle: true
+      - id: vault-b3
+        kind: wall
+        shape: rect
+        x: 756
+        'y': 439
+        width: 60
+        height: 22
+        brittle: true
+      - id: vault-c3
+        kind: wall
+        shape: rect
+        x: 756
+        'y': 469
+        width: 60
+        height: 22
+        brittle: true
+    balls: []
+
+  # 8 "Hot Path" - MEET the bumper.
+  #
+  # A bumper in each corner of an open board, and four slabs in a diamond round
+  # the middle. A bumper kicks a ball away from its own middle, faster than it
+  # arrived (BOUNCER_KICK, capped at 2.2x the ball's base), and pays an hour a
+  # bump from a bank of five; in a corner that is always a kick back into the
+  # board. So the ball is fast and erratic here, and a fast ball is a better
+  # hammer (damage is weight times speed to the 1.6) and a worse neighbour: a
+  # fence drawn near it is the risk. Win: three of the four slabs.
+  #
+  # Tests a build: speed against safety. Ice fences take the bumpers' speed
+  # back (Cold Storage), Guardrail and shields and Grace pay for the fence the
+  # ball runs into, Fast Compile finishes the fence before it gets there, and
+  # Afterburner pays triple for locking a ball above its normal speed. Weight
+  # matters less than on map 3: the bumpers give any ball the speed a slab
+  # wants. The bumpers' banks are 20 hours for the Earner who lets them ring.
+  #
+  # Nothing else is new: the slab is map 3's. The corner bumpers stand 12 from
+  # each wall (the gap rule), so no ball slips behind one.
+  - id: level-8
+    name: Hot Path
+    level: 8
+    premise: "The one where every corner kicks the ball back faster, so the slabs crack sooner and so do your fences."
+    sizeThreshold: 15
+    timeLimit: 60
+    expectedCuts: 4
+    points: 45
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 3
+          of: monoliths
+    entities:
+      - id: bumper-nw
+        kind: wall
+        shape: circle
+        cx: 105
+        cy: 105
+        radius: 48
+        bouncer: true
+      - id: bumper-ne
+        kind: wall
+        shape: circle
+        cx: 795
+        cy: 105
+        radius: 48
+        bouncer: true
+      - id: bumper-sw
+        kind: wall
+        shape: circle
+        cx: 105
+        cy: 795
+        radius: 48
+        bouncer: true
+      - id: bumper-se
+        kind: wall
+        shape: circle
+        cx: 795
+        cy: 795
+        radius: 48
+        bouncer: true
+      # The diamond: four slabs round the middle, three hits each.
+      - id: slab-n
+        kind: wall
+        shape: rect
+        x: 405
+        'y': 290
+        width: 90
+        height: 40
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+      - id: slab-s
+        kind: wall
+        shape: rect
+        x: 405
+        'y': 570
+        width: 90
+        height: 40
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+      - id: slab-w
+        kind: wall
+        shape: rect
+        x: 290
+        'y': 405
+        width: 40
+        height: 90
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+      - id: slab-e
+        kind: wall
+        shape: rect
+        x: 570
+        'y': 405
+        width: 40
+        height: 90
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+    balls: []
+
+  # 9 "Merge Window" - the combination: bricks, a bomb, slabs and a patrol.
+  #
+  # Nothing new. The wall and the patrolled door are map 7's, down the middle
+  # of the board this time, and the patrol is faster. On one side, a cluster of
+  # nine bricks with a bomb at its heart (map 6); on the other, two slabs (map
+  # 3). The win needs BOTH sides: six of the nine bricks and one of the two
+  # slabs, so a ball has to get through the door, or a ball has to be on each
+  # side.
+  #
+  # Tests a build: the fleet against the super ball. Two balls take a side
+  # each and never cross the door; one ball crosses it, and crosses back if
+  # the bomb goes before the slab is done, so control (freezes, Frost, the
+  # Rate Limiter) and weight (the slab in two hits) are the one ball's answer.
+  # Fence speed and Multithreading pay on both sides at once.
+  #
+  # The bomb is pinned and the roll is off, so every deal is this map. Dealt in
+  # four rotations.
+  - id: level-9
+    name: Merge Window
+    level: 9
+    premise: "The one where the bricks are on one side of the door and the slabs on the other, so you cross it or you bring two balls."
+    sizeThreshold: 15
+    timeLimit: 75
+    expectedCuts: 5
+    points: 50
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    shardBombChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 6
+          of: shards
+        - kind: smashed
+          count: 1
+          of: monoliths
+    entities:
+      - id: jamb-top
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 45
+        width: 26
+        height: 290
+        rise: 1.5
+      - id: jamb-bottom
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 565
+        width: 26
+        height: 290
+        rise: 1.5
+      - id: door
+        rise: 1.5
+        kind: mover
+        shape: rect
+        x: 437
+        'y': 395
+        width: 26
+        height: 110
+        axis: vertical
+        range: 120
+        speed: 100
+      # The cluster: nine bricks, the middle one a bomb (reach 100 covers the cluster).
+      - id: cluster-11
+        kind: wall
+        shape: rect
+        x: 142
+        'y': 409
+        width: 60
+        height: 22
+        brittle: true
+      - id: cluster-21
+        kind: wall
+        shape: rect
+        x: 142
+        'y': 439
+        width: 60
+        height: 22
+        brittle: true
+      - id: cluster-31
+        kind: wall
+        shape: rect
+        x: 142
+        'y': 469
+        width: 60
+        height: 22
+        brittle: true
+      - id: cluster-12
+        kind: wall
+        shape: rect
+        x: 210
+        'y': 409
+        width: 60
+        height: 22
+        brittle: true
+      - id: cluster-22
+        kind: wall
+        shape: rect
+        x: 210
+        'y': 439
+        width: 60
+        height: 22
+        brittle: true
+        bomb: true
+      - id: cluster-32
+        kind: wall
+        shape: rect
+        x: 210
+        'y': 469
+        width: 60
+        height: 22
+        brittle: true
+      - id: cluster-13
+        kind: wall
+        shape: rect
+        x: 278
+        'y': 409
+        width: 60
+        height: 22
+        brittle: true
+      - id: cluster-23
+        kind: wall
+        shape: rect
+        x: 278
+        'y': 439
+        width: 60
+        height: 22
+        brittle: true
+      - id: cluster-33
+        kind: wall
+        shape: rect
+        x: 278
+        'y': 469
+        width: 60
+        height: 22
+        brittle: true
+      # The slabs, one high and one low on the far side.
+      - id: slab-high
+        kind: wall
+        shape: rect
+        x: 615
+        'y': 260
+        width: 90
+        height: 40
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+      - id: slab-low
+        kind: wall
+        shape: rect
+        x: 615
+        'y': 600
+        width: 90
+        height: 40
+        breakable: true
+        hitsToBreak: 3
+        bomb: false
+    balls: []

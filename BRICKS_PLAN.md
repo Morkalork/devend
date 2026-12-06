@@ -1,7 +1,7 @@
 # BRICKS_PLAN.md
 
 The brick pivot: breaking bricks moves to the centre of the game. Status:
-**started** (the ladder is restarted, two maps in).
+**started** (the ladder is restarted, nine maps in).
 
 ## Why
 
@@ -138,6 +138,47 @@ the bot cuts where the ball is not and never reads where it is going, and a
 corridor brings the ball straight back into a fence it has just started.
 Reading that is the one thing this map asks. The checklist's targets were set
 on open boards; a guided one needs a player that looks.
+
+**7. Race Condition.** MEET the mover. A solid wall splits the board with one
+doorway, and a patrol 110 long sweeps the 230 gap at 80 a second, so the way
+in is open about half the time and never where it was. Behind it a vault of
+nine bricks; the win is six. A fence that touches the patrol costs a life, so
+the door is the one line that cannot be drawn across: fence the ball into the
+vault behind the door line, or wait for it to wander in. Tests control
+(Feature Freeze, Breakpoint, Rate Limiter, Frost, Pace, Scrum Master), Weight
+3's shove and Control Freak; Safe Hands buys out of the fence drawn too close.
+Sixty seconds, points 40.
+
+**8. Hot Path.** MEET the bumper. A bumper in each corner, 12 from the walls,
+and four slabs in a diamond round the middle; three of the four to win. A
+corner bumper kicks the ball back into the board faster than it came, and the
+fast ball is a better hammer and a worse neighbour. Tests speed against
+safety: Ice fences slow it, Guardrail, shields and Grace pay for the fence it
+runs into, Fast Compile finishes the fence first, Afterburner pays triple for
+locking it fast; the bumpers' banks are 20 hours for a player who lets them
+ring. Sixty seconds, points 45.
+
+**9. Merge Window.** The combination, nothing new: the wall and the patrolled
+door down the middle (faster than 7's), a cluster of nine bricks with a bomb
+at its heart on one side, two slabs on the other, and the win needs six
+bricks and one slab. One ball crosses the door (control, weight); two balls
+take a side each (Fleet). Seventy-five seconds, points 50. The bomb is
+pinned and the roll is off.
+
+Measured on the six players (BOT_PLAYERS.md, practice, par +60, every player
+through maps 1-9, 20 runs; map 7 again at 30):
+
+| Map | Casual | Best | Top loss | Pay | Checklist |
+|---|---|---|---|---|---|
+| 7 Race Condition | 62% (65% at 30 runs) | Earner 76% (81%) | walled-off bricks 71% (60%) | 95h | meets all at 30 runs; the 20-run read sat a point off two targets |
+| 8 Hot Path | 72% | Super Ball 95% | clock 63% | 87h | meets all |
+| 9 Merge Window | 68% | Earner 91% | walled-off bricks 63% | 118h | meets all |
+
+With the tree's one ball and no build, 16 seeds: map 7 is cleared without a
+fence 4 of 16 and with the bot's fences 7 of 16; map 8, 8 and 15; map 9, 3
+and 6. The vault, the diamond and the two sides are each reached by a loose
+ball on some deals and not others, which is where the fence and the build
+come in.
 
 ## The balls are the player's
 
