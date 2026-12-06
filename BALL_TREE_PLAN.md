@@ -281,7 +281,7 @@ In the same commit as each piece, as CLAUDE.md requires:
 | 1 | The roster: type, save, spawn from it under `ruleSet: "tree"`, slot badge and the rung marks on the ball; the Playground roster editor | **built** (2026-11-22): `lib/roster.ts`, the `tree` rule set (Admin > Store rules), the roster on the run save, `initGame` spawning it with `maxBalls` as the cap, the fx layer's badge and ticks, Playground > Roster. No store stage yet: the next map follows the debrief. |
 | 2 | The per-ball rungs: weight, worth, frost, pace, sight, grace, each a rule in physics with a test; second and third ball | **built** (2026-11-22): `physics/rungs.ts`, applied at spawn and read at the mass, the black ball's wear sites, the mover hit, the fence touch, the ball collision, the fence grace and the life-loss path; `rungs.test.ts`. The words in `lib/roster.ts` match what is built (worth two is a plain triple; pace three is frozen 5s, not a 70% window; sight three is five bounces). |
 | 3 | The tree data (`public/tree.yml`): nodes, prices, requirements, the stack factor; the general branches mapped onto existing modifiers | **built** (2026-11-22): 36 general nodes in the catalogue shape filed by branch, the `tree:` block for the roster's prices (`lib/tree.ts`: rung base 12/20/32, stack 1.35, balls 30 then 50), no inflation, the content namespace `tree`; `tree.test.ts`. |
-| 4 | The tree stage on the canvas: roster first, branches below, the next map's line; the run-start choice of one trait | **built** (2026-11-22): `TreeScreen` in the store stage (the ball ticket with its next rungs priced, the node ticket with its words, price and requirements, the buy on the ticket), the run-start pick of one trait of three (weight always among them, seeded), the tree the default rule set for new runs and the pair's and the Daily's; gallery `TreeScreen` and `TreeScreen-start`. The owner's first look asked for a tree rather than lists, so the stage is a MAP (`treeLayout.ts`, `kit/pan.tsx`): the root at the centre, the balls up, the fences left, the hands right, the office down, a node one ring out per prerequisite and an edge to what it requires, panned by dragging; owned nodes filled, affordable ones outlined bright, locked ones greyed, with a legend. |
+| 4 | The tree stage on the canvas: roster first, branches below, the next map's line; the run-start choice of one trait | **built** (2026-11-22): `TreeScreen` in the store stage (the ball ticket with its next rungs priced, the node ticket with its words, price and requirements, the buy on the ticket), the run-start pick of one trait of three (weight always among them, seeded), the tree the default rule set for new runs and the pair's and the Daily's; gallery `TreeScreen` and `TreeScreen-start`. The owner's first look asked for a tree rather than lists, so the stage is a MAP (`treeLayout.ts`, `kit/pan.tsx`): the root at the centre, the balls up, the fences left, the hands right, the office down, a node one ring out per prerequisite and an edge to what it requires, panned by dragging; owned nodes filled, affordable ones outlined bright, locked ones greyed, with a legend. Every node draws its description under its name (asked for 2026-11-23), so `description` in `tree.yml` is one short line, 60 characters at most and pinned by `tree.test.ts`; what only a buyer needs is `detail`, shown on the ticket. |
 | 5 | Maps 1 to 10 retuned for one ball and for three; bosses on option 2; the lock goals | the bot and a person clear act I with one ball and with three |
 | 6 | The sweep plays rosters; prices and the stack factor read from it and from play | the two tactics win about as often, by different routes |
 | 7 | Maps 11 to 45, act by act; bosses toward option 1 | the ladder is one-ball fair throughout |
@@ -327,9 +327,49 @@ Decided 2026-11-22, from the owner's first play of the tree stage:
   those steps: a Junior root is 15h (an ordinary map buys one), a Senior
   30h (a great map), a Principal 44h (a flawless map, or two ordinary), an
   Architect 58h (saved up). The roster's rungs follow the same three steps
-  (15, 30, 45 before stacking, 1.25 a rung held), and the second and third
-  ball are a great map each (30, 45). "A good map buys one cheap thing, a
-  great map one expensive thing" is the rule the numbers are held to.
+  (15, 30, 45 before stacking, 1.25 a rung held). "A good map buys one cheap
+  thing, a great map one expensive thing" is the rule the numbers are held
+  to. The balls are the exception, priced as goals rather than purchases
+  (2026-11-24, on the owner's word): the second is 100h, about four early
+  maps of pay saved whole, so it arrives for map 5 at the earliest; the
+  third 150h. They were 30 and 45, a ball after map 2.
+
+Decided 2026-12-02, on the owner's word: **the tree is dealt, every run its
+own** (`lib/treeDeal.ts`). The fixed tree made every run start the same way
+(Fast Compile, then a second and third ball), so:
+
+- The nodes come in **families**, short chains such as Fast Compile then Fast
+  Compile+ (`family` in `tree.yml`), fourteen of them with the fleet. A
+  family's edges never leave it; the cross-links of the "grows in steps" rule
+  above (Afterburner needing Multithreading, Stash needing Scrum Master) are
+  gone, and `tree.test.ts` now holds one root a family and every edge inside.
+- A run **shuffles the families** from its seed (`getRunRng('treeDeal')`, so a
+  Daily and a pair deal everyone the same tree). The first four whose root is
+  a Junior node are open at the start, one in each direction from the root.
+  Ten families have a Junior root; seven roots that were Senior became Junior
+  for it (Hot Start, Scaffolding, Scrum Master, Rate Limiter, Defensive
+  Programming and Ship Early), which halves their price.
+- Buying **any end** of an open family (a node nothing else in it requires)
+  opens the next family in the run's order, once per family, hanging off that
+  end and continuing its lane. Four families are never among the first four:
+  Multithreading, the Guardrail, the Ice fence and **the fleet** (the second
+  ball, then the third, at the same 100h and 150h). So a run cannot always
+  start with faster fences or more balls.
+- The deal is per RUN, not per map, since what a finished family opens has to
+  carry forward. It is saved with the run (`RunSave.treeDeal`).
+- The rungs stay on the balls, always for sale: the balls are the player's.
+- The roster moved to a strip above the map; the map is the dealt families.
+- Admin > "Ball tree: open every family" ignores the deal, for testing any
+  node; the bot sweep's `ARCHETYPE_OPEN_TREE=1` does the same.
+- **Moving Pad** is a new family (Junior), with Control Freak moved behind it
+  as its Principal end: the player's own mover, a bar on a free row near the
+  bottom of every map (`physics/movingPad.ts`) that balls bounce off, never
+  costs a life on a fence, and with Control Freak is held and dragged like a
+  paddle. Playground knob `movingPads`.
+  **Taken out of the tree on 2026-12-06** ("not a very useful upgrade"):
+  the node is gone and Control Freak is back behind Refactor in the Rate
+  Limiter family, at Architect. The pad's engine and its Playground knob
+  remain, so it can return as one node.
 
 Still open:
 - The names: "rung", "trait", "roster" are the plan's words; the game's

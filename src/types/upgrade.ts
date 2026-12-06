@@ -21,6 +21,12 @@ export interface UpgradeConfig {
   tier: UpgradeTier;
   description: string;
   /**
+   * The fine print, shown on the node's ticket under the description. The
+   * tree draws `description` on the node itself (tree.yml), so that stays one
+   * short line and anything a buyer only needs before buying goes here.
+   */
+  detail?: string;
+  /**
    * Overtime cost. Optional in the YAML source: when omitted the loader derives
    * it from the unlock level's base points x the tier factor (see
    * src/lib/upgradePricing.ts). After loading, this field is always populated
@@ -77,6 +83,12 @@ export interface UpgradeConfig {
   grantsAbility?: string;
   /** The ball tree (tree.yml): which branch this node is filed under. */
   branch?: import('@/lib/tree').TreeBranch;
+  /**
+   * The ball tree (tree.yml): the family this node belongs to. A run deals the
+   * families in its own order (lib/treeDeal.ts); a node's prerequisites are
+   * always inside its family.
+   */
+  family?: string;
   /** Ability retainer card: the ability's own colour, for the inverted card. */
   abilityColor?: string;
   /** Ability retainer card: the effect kind, so the card draws the same glyph

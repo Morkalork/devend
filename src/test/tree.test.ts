@@ -19,6 +19,25 @@ const data = yaml.load(readFileSync(resolve(__dirname, "../../public/tree.yml"),
 const nodes = data.upgrades;
 const byId = new Map(nodes.map(n => [n.id, n]));
 
+/** The longest description a node has room to draw (ui/screens/treeLayout.ts NODE_W, NODE_H). */
+const BRIEF_MAX = 60;
+/** Translations run longer than English; this is what three lines hold. */
+const BRIEF_MAX_TRANSLATED = 90;
+
+describe("the tree's words in every language", () => {
+  it.each(["es", "sv", "bn"])("%s keeps every node's description short enough for its node", (lang) => {
+    const locale = JSON.parse(readFileSync(resolve(__dirname, `../i18n/locales/${lang}.json`), "utf8"));
+    const words = locale.content.tree as Record<string, { description?: string; detail?: string }>;
+    for (const n of nodes) {
+      const text = words[n.id]?.description;
+      expect(text, `${lang}: ${n.id} has no description`).toBeTruthy();
+      expect(text!.length, `${lang}: ${n.id}: "${text}"`).toBeLessThanOrEqual(BRIEF_MAX_TRANSLATED);
+      // The fine print is translated wherever the English has some.
+      expect(!!words[n.id]?.detail, `${lang}: ${n.id} detail`).toBe(!!n.detail);
+    }
+  });
+});
+
 describe("tree.yml", () => {
   it("is the tree rule set's catalogue", () => {
     expect(catalogueFileFor("tree")).toBe("/tree.yml");
@@ -32,6 +51,10 @@ describe("tree.yml", () => {
     expect(n.name).toBeTruthy();
     expect(n.description).toBeTruthy();
     expect(n.description).not.toContain("—");
+    // The tree draws the description ON the node, three lines of it at most,
+    // so it is one short line; what only a buyer needs goes in `detail`.
+    expect(n.description.length, `${n.id}: "${n.description}"`).toBeLessThanOrEqual(BRIEF_MAX);
+    expect(n.detail ?? "").not.toContain("—");
     for (const key of Object.keys(n.modifiers ?? {})) {
       expect(key in DEFAULT_MODIFIERS, `${n.id}: ${key}`).toBe(true);
     }
@@ -60,23 +83,26 @@ describe("tree.yml", () => {
     }
   });
 
-  it("grows in steps: one root a branch, every other node behind a parent, some behind two", () => {
-    // The owner's rule: X1 before X2, and X1 and Z1 before Y1, so an early,
-    // modest buy opens a family and the branches meet further out.
-    for (const branch of ["fences", "hands", "office"] as const) {
-      const mine = nodesOf(branch, nodes);
-      const roots = mine.filter(n => (n.prerequisites ?? []).length === 0 && !n.upgradeOf);
-      expect(roots.map(r => r.id), branch).toHaveLength(1);
-      expect(roots[0].tier).toBe("Junior");
-      for (const n of mine) {
-        for (const p of n.prerequisites ?? []) {
-          expect(byId.get(p)!.branch, `${n.id} reaches across to ${p}`).toBe(branch);
-        }
+  it("comes in families: one root each, every edge inside its family, deeper is dearer", () => {
+    // The dealt tree (lib/treeDeal.ts) shuffles whole families, so a family
+    // may never need a node of another one.
+    const families = new Map<string, UpgradeConfig[]>();
+    for (const n of nodes) {
+      expect(n.family, `${n.id} has no family`).toBeTruthy();
+      families.set(n.family!, [...(families.get(n.family!) ?? []), n]);
+      for (const p of [...(n.prerequisites ?? []), ...(n.upgradeOf ? [n.upgradeOf] : [])]) {
+        expect(byId.get(p)!.family, `${n.id} reaches across to ${p}`).toBe(n.family);
       }
     }
-    const twoParents = nodes.filter(n => (n.prerequisites ?? []).length >= 2);
-    expect(twoParents.length).toBeGreaterThanOrEqual(6);
-    // Deeper is dearer: a child's tier never falls below a parent's.
+    for (const [id, mine] of families) {
+      const roots = mine.filter(n => (n.prerequisites ?? []).length === 0 && !n.upgradeOf);
+      expect(roots.map(r => r.id), id).toHaveLength(1);
+    }
+    // Enough cheap families that the first four differ from run to run, and
+    // some that are never among them (they arrive by finishing another).
+    const cheap = [...families.values()].filter(m => m.some(n => !n.prerequisites?.length && !n.upgradeOf && n.tier === "Junior"));
+    expect(cheap.length).toBeGreaterThanOrEqual(8);
+    expect(families.size - cheap.length).toBeGreaterThanOrEqual(3);
     const rank = { Junior: 0, Senior: 1, Principal: 2, Architect: 3, Wizard: 4 } as Record<string, number>;
     for (const n of nodes) {
       for (const p of [...(n.prerequisites ?? []), ...(n.upgradeOf ? [n.upgradeOf] : [])]) {
@@ -115,7 +141,7 @@ describe("tree.yml", () => {
 
 describe("the roster's prices", () => {
   it("reads the tree block, falling back field by field", () => {
-    expect(parseTreeConfig(data.tree)).toEqual({ rungBase: [15, 30, 45], stackFactor: 1.25, ballCost: [30, 45] });
+    expect(parseTreeConfig(data.tree)).toEqual({ rungBase: [15, 30, 45], stackFactor: 1.25, ballCost: [100, 150] });
     expect(parseTreeConfig(null)).toEqual(DEFAULT_TREE);
     expect(parseTreeConfig({ stackFactor: 0.5, rungBase: [1, 2] })).toEqual(DEFAULT_TREE);
   });
@@ -137,8 +163,9 @@ describe("the roster's prices", () => {
   });
 
   it("breadth costs more per ball, up to the cap", () => {
-    expect(ballPrice(1, DEFAULT_TREE)).toBe(30);
-    expect(ballPrice(2, DEFAULT_TREE)).toBe(45);
+    // A ball is a goal saved for: about four early maps of pay (tree.yml).
+    expect(ballPrice(1, DEFAULT_TREE)).toBe(100);
+    expect(ballPrice(2, DEFAULT_TREE)).toBe(150);
     expect(ballPrice(ROSTER_MAX, DEFAULT_TREE)).toBeNull();
     expect(ballPrice(0, DEFAULT_TREE)).toBeNull();
   });

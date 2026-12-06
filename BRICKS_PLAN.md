@@ -55,42 +55,52 @@ last map.
 **1. Hello World.** The old first map, kept exactly: one ball, one doorway,
 the corner nook that ends the map early.
 
-**2. Unit Tests.** The tutorial on bricks and blocks, redesigned at the
-owner's word after the first version (nine bricks in a block, thirty seconds)
-had been played. The balls start INSIDE a closed box of fourteen glass bricks
-whose two side walls have an amber block (five hits, no bomb) in the middle;
-a solid lip in the top-right corner makes the one-fence nook. The win is
-eight of the fourteen bricks and one of the two blocks, forty seconds. The
-lessons, in the order they land:
+**2. Unit Tests.** Nine one-touch bricks in a 3x3 block in the middle of an
+open board, thirty seconds, seven of the nine to win (two spare), built for the
+one ball a tree run starts with and paying 22 (BOT_PLAYERS.md tuned it to the
+checklist: the Casual player wins 59% of attempts). The win is the bricks and
+nothing else; space is not asked for. The clock is authored, so it runs
+although map 2 is in the band that has no default clock (`getMapTimeLimit`
+honours an authored `timeLimit` on any map).
 
-1. glass goes on a touch (the balls break out of the box before the player
-   has done anything: the first contact is safe and plays itself);
-2. a fence runs through glass and stops at amber (the box stands across every
-   line that halves the board);
-3. fencing the board down is how the block gets its five hits inside the
-   clock;
-4. amber takes several hits and cracks (it is hit from inside first);
-5. solid never breaks (the lip).
+It is the ladder's tutorial on bricks, and the teaching is in four layers,
+each named in the map's notes against the lesson it lands:
 
-The glass slack is the width of one mistake: a fence through the box with
-both balls on one side buries six bricks (rule 4 below), and eight of
-fourteen survives that once. The Breaking Things card now shows on the first
-map with anything breakable on it (it waited for an `objective` wall, which
-the ladder never sets, so it had never shown here), and holding a brick says
-what a brick is, apart from a block.
+1. **The board.** The ball spawns beside the block, so on most deals the
+   first brick goes within seconds with no play (median 4 s over 32 deals);
+   one deal in eight runs fifteen seconds on a shallow bounce that misses the
+   block, which is the case the fence exists for.
+2. **The Breaking Things card** (GameScreen) now shows on the first map with
+   anything breakable on it. It waited for a wall flagged `objective`, which
+   the ladder never sets, so it had never shown on the brick ladder at all.
+   Its text says what a fence does to glass (runs through it) and to amber
+   (stops), and that bricks fenced away from every ball are lost; the How to
+   Play step says the same, in place of "you cannot fence against either".
+3. **Hold a brick** and the explainer says a brick (one touch, a fence runs
+   through it, fenced away from every ball it is lost) rather than the
+   block's "takes a few hits" it used to borrow (`boardEntityInfo` kind
+   `brick`).
+4. **The win's slack** is the width of a mistake: a fence through the block
+   with the ball on one side buries a column, and seven of nine survives a
+   brick or two of that.
 
-Measured with the headless bot, 16 seeds, the authored clock:
+A glass box around the spawn was built and measured for this map, and
+dropped. The idea was the first lesson playing itself: the ball starts
+inside a closed ring of eighteen bricks and breaks out before the player has
+done anything (every spawn landed inside, the first brick went within a
+second). With the tree's one ball it was cleared with no fence at all in 14
+to 16 deals of 16 at every count (10, 12, 14 of 18) and clock (30, 40, 50)
+tried, so by the checklist it taught nothing; and with one ball every fence
+through the box buried the half the ball was not on, which at any count that
+meant something was the map lost to the fence the box invited. The box is
+the wrong shape for a brick lesson under rule 4: the counted bricks have to
+be compact, so a fence beside them is the natural one and a fence through
+them the mistake. A slab in the box's walls was tried too and taken out
+before that: the slab Meets on map 3.
 
-| Play | Cleared | Notes |
-|---|---|---|
-| Every spawn inside the box | 16 of 16 | first brick gone within 0.8 s with no play |
-| No fences at all | 9 of 16 | wins at 12 to 40 s; the rest ran out of time with the block standing |
-| Four fences around the box (the taught play) | 13 of 16 | wins at 12 to 37 s |
-| The bot's own blind fences | 11 of 16 | three buried the box's far side with both balls on one side |
-
-The first version measured 0 of 16 without fences and 4 of 16 with; a
-tutorial is allowed to be won by waiting about half the time, and the clock
-still pays for the fence (Ship Early) on the other half.
+Measured with the headless bot on the first version (nine of nine, two
+balls, 16 seeds, 30 seconds): no fences 0 of 16, the bot's own fences 4 of
+16. The one-ball retune and the six players' numbers are in the map's notes.
 
 ## The balls are the player's
 
@@ -156,6 +166,40 @@ Measured on map 2 (60 bot runs, all nine bricks needed): 42 won, 15 ran out of
 time, 3 buried a brick, none locked out. The bot now looks before it fences
 (`lib/bot/lookBeforeFencing.ts`), as a player does by eye; a bot fencing
 blindly buried the block in 52 of 60, which is the rule doing what it says.
+
+A fence drawn ACROSS a brick does not bury it (2026-11-23, reported from play
+on map 2: the top row vanished under a fence with the ball beside it). The
+line takes the cells under itself, which can be every cell a brick has, so
+burial now also asks that no ball can still strike the brick
+(`canStillStrike`); `brickBurial.test.ts` holds it. Before, 159 of 300 random
+four-fence games near the block erased a brick that was still beside live
+ground; after, 63, each one behind a fence from every ball.
+
+A fence lying ALONG a brick's face puts the brick out of reach (2026-11-23,
+the same report, still happening after the fix above). A fence has a body:
+drawn along the lower edge of the top row it covered the only face the ball
+could hit, the ball bounced off the fence, and the three bricks behind it were
+never touched. The reach test asked only whether a line to the brick's edge
+crossed the fence's centre, so it called them breakable: no lock (bricks
+owed), no loss (bricks "reachable"), 6 of 9 for good. `canStillStrike` now
+also refuses a face the fence's body covers, checked against firing a ball at
+the row for every fence height (`brickBurial.test.ts`). The map is then lost
+when that fence lands, as rule 4 says.
+
+**What the "pocket that will not lock" was all along** (2026-11-23). The
+bricks were there and nothing drew them. Once the fences closed all the way
+round the ball, claimed ground was one piece with the pocket as a hole in it,
+and the 2D cover put every outline into one fill, which Pixi 8 fills rather
+than punches. The pocket was painted over as taken ground, bricks included;
+on the 3D board the same cover showed them as a faint flat picture. So the
+count stuck short, the pocket looked empty, and it read as a lock that would
+not fire. The cover now cuts its holes (`boardLayer.drawCover`,
+`coverKeepsPocketOpen.test.ts`). The rule changes above were made chasing this
+and stand on their own, but none of them was the cause.
+
+A pocket also locks only at 10% of the board or less; the reports were 15 and
+16%. With the bricks in view that no longer reads as a fault: the map ends on
+the ninth brick, not on a lock.
 
 ## Open
 

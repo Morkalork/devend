@@ -768,9 +768,10 @@ export class EntityLayer {
       .fill({ color: PALETTE.shadow, alpha: cast.alpha });
 
     const amb = ambientAt(light, cx, cy);
+    const body = m.pad ? PALETTE.pad : PALETTE.mover;
     this.bodies
       .poly(pts)
-      .fill({ color: mix(PALETTE.shadow, PALETTE.mover, 0.6 + amb * 0.4), alpha: 1 });
+      .fill({ color: mix(PALETTE.shadow, body, 0.6 + amb * 0.4), alpha: 1 });
 
     const n = pts.length;
     for (let i = 0; i < n; i++) {

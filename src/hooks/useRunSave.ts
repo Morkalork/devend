@@ -70,6 +70,8 @@ export interface RunSave {
   ruleSet?: 'classic' | 'draft' | 'tree';
   /** The tree's roster (lib/roster.ts): the player's balls and their rungs. Absent before the tree. */
   roster?: import('@/lib/roster').Roster;
+  /** The tree's deal (lib/treeDeal.ts): the families open and the order the rest open in. */
+  treeDeal?: import('@/lib/treeDeal').TreeDeal | null;
   /** Draft rules: the contract on the map being played, and a won one's payout still owed. */
   contractId?: string | null;
   contractReward?: boolean;

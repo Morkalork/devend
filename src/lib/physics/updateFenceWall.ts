@@ -195,6 +195,10 @@ export function updateFenceWallFn(
 
   // Fence growing into a mover = lose a life (same consequence as a ball hit)
   for (const mover of game.movers) {
+    // The player's own pad never breaks a fence: it is a tool, not a hazard.
+    if (mover.pad) {
+      continue;
+    }
     const verts = mover.polygon.vertices;
     let moverHit = false;
     outer: for (const seg of allSegments) {

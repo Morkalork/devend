@@ -174,6 +174,8 @@ export const PALETTE = {
 
   // ── Hazards + special objects (full chroma, these must pop) ───────────────
   mover: 0xff8800,
+  // The player's own Moving Pad: a tool, so the player's green, never the hazard orange.
+  pad: 0x35d0a0,
   mirror: 0x88ddff,
   /** Pop bumper: a warm sprung orange, apart from the cool mirror blue. */
   bouncer: 0xffb347,

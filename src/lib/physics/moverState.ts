@@ -23,6 +23,12 @@ export interface MoverState {
   motion?: "linear" | "rotate";
   /** Rotor: current angle, radians. Plays the part `offset` plays for a shuttle. */
   angle?: number;
+  /**
+   * The player's own pad (Moving Pad, physics/movingPad.ts), not the map's.
+   * It never costs a life on a growing fence and is not a breakable: it is a
+   * tool the player bought, so it may not punish them for fencing near it.
+   */
+  pad?: true;
   /** Weight 3 (physics/rungs.ts): sim ms until which a shoved mover stands still. */
   shovedUntil?: number;
   /** Rotor: half the sweep in radians. Absent means it spins all the way round. */

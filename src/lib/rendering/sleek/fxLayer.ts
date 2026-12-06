@@ -11,6 +11,7 @@
  * it is handed and never mutates game state.
  */
 
+import { hasLifeBar, lifeBar } from "./lifeBar";
 import i18next from "i18next";
 import { contentText } from "@/i18n/content";
 import { Container, Graphics, Text, TextStyle } from "pixi.js";
@@ -153,6 +154,7 @@ export class FxLayer {
     this.drawFalling(game, light, w2s, now);
     this.drawAbilityFx(game, w2s, scale, now);
     this.drawRoster(game, w2s, scale);
+    this.drawLifeBars(game, w2s, scale);
     this.drawVerbCards(game, w2s, scale, now);
     this.drawMagnetMarker(game, w2s, scale, now);
     this.drawPickupFeedback(game, w2s, scale, now);
@@ -580,6 +582,40 @@ export class FxLayer {
    * rank, in the rung's colour. So a fleet of three never looks like three
    * plain balls, and the super ball reads as one from across the board.
    */
+  /**
+   * A life bar over every slab that takes more than one hit (lifeBar.ts):
+   * centred above its top edge, as wide as the slab within limits, filled with
+   * what is left.
+   */
+  private drawLifeBars(game: CanvasGameState, w2s: W2S, scale: number): void {
+    for (const d of game.destructibles ?? []) {
+      if (!hasLifeBar(d)) {
+        continue;
+      }
+      const vs = d.obstaclePolygon!.vertices.map(v => w2s(v.x, v.y));
+      let minX = Infinity, maxX = -Infinity, minY = Infinity;
+      for (const v of vs) {
+        minX = Math.min(minX, v.x);
+        maxX = Math.max(maxX, v.x);
+        minY = Math.min(minY, v.y);
+      }
+      const bar = lifeBar(d.hits, d.maxHits);
+      const w = Math.max(28 * scale, Math.min(110 * scale, (maxX - minX) * 0.8));
+      const h = Math.max(4, 6 * scale);
+      const x = (minX + maxX) / 2 - w / 2;
+      // Above the slab's top edge, clear of its raised top in the 3D view.
+      const y = minY - h - 10 * scale;
+      this.over.roundRect(x - 1, y - 1, w + 2, h + 2, (h + 2) / 2).fill({ color: 0x000000, alpha: 0.6 });
+      if (bar.left > 0) {
+        this.over.roundRect(x, y, Math.max(h, w * bar.left), h, h / 2).fill({ color: bar.color, alpha: 0.95 });
+      }
+      for (let i = 1; i <= bar.ticks; i++) {
+        const tx = x + (w * i) / (bar.ticks + 1);
+        this.over.moveTo(tx, y).lineTo(tx, y + h).stroke({ width: 1, color: 0x000000, alpha: 0.55 });
+      }
+    }
+  }
+
   private drawRoster(game: CanvasGameState, w2s: W2S, scale: number): void {
     for (const ball of game.balls) {
       if (ball.slot === undefined || ball.state !== "active") continue;

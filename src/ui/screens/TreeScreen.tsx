@@ -6,8 +6,8 @@
  * The roster first, because the balls are the build's face: each ball with
  * its rungs, tappable for the rungs it could take next and what they cost,
  * and a slot for the next ball while the roster is under its cap. The tree
- * below, by branch, every node always in view: what the player cannot afford
- * they can still read, which is the planning the store's shelf never allowed.
+ * below, by branch, every node always in view WITH its description on it:
+ * what the player cannot afford they can still read, which is the planning the store's shelf never allowed.
  * A node opens a ticket with its words, its price and what it requires, and
  * the buy is a button on that ticket, so nothing is bought by a brush of the
  * thumb while scrolling.
@@ -23,11 +23,12 @@ import type { UpgradeConfig } from "@/types/upgrade";
 import { contentText } from "@/i18n/content";
 import { getUpgradeIcon } from "@/components/game/upgradeIcons";
 import { resolveUpgradeCost, getLivePricing } from "@/lib/upgradePricing";
-import { RUNG_IDS, RUNG_META, ROSTER_MAX, type Roster, type RosterBall, type RungId } from "@/lib/roster";
+import { RUNG_IDS, RUNG_META, type Roster, type RosterBall, type RungId } from "@/lib/roster";
 import { ballPrice, rungOffers } from "@/lib/tree";
-import { NODE_H, NODE_W, layoutTree, type LayoutNode } from "./treeLayout";
+import { familyEnds, fleetBall, isFleetNode, type TreeDeal, type TreeFamily } from "@/lib/treeDeal";
+import { NODE_H, NODE_W, dealLayoutNodes, layoutTree } from "./treeLayout";
 import {
-  Appear, ArcadeButton, ArcadeText, Icon, Label, Modal, PanView, Pressable, RADIUS, ROLE, ScrollView, TEXT, View, arcadeInk, hex, tint, useUiScreen,
+  Appear, ArcadeButton, ArcadeText, Icon, Label, Modal, PanView, Pressable, RADIUS, ROLE, ScrollView, TEXT, View, arcadeInk, hex, tint, useUiScreen, withAlpha,
 } from "../kit/ui";
 import { PipelineFrame } from "./PipelineFrame";
 import { continueLabel, samplePlan, type BetweenMapPlan } from "./pipelineModel";
@@ -39,6 +40,9 @@ export interface TreeScreenProps {
   roster: Roster;
   /** The tree's catalogue (tree.yml `upgrades:`). */
   nodes: UpgradeConfig[];
+  /** The catalogue's families, and this run's deal of them (lib/treeDeal.ts). */
+  families: TreeFamily[];
+  deal: TreeDeal | null;
   ownedIds: string[];
   isLocked: (id: string, ownedIds: string[]) => boolean;
   completedLevel: number;
@@ -77,7 +81,7 @@ function RungChips({ ball, size = TEXT.xs }: { ball: RosterBall; size?: number }
 }
 
 export function TreeScreen({
-  hours, roster, nodes, ownedIds, isLocked, completedLevel, nextMap = null, discount = 1,
+  hours, roster, nodes, families, deal, ownedIds, isLocked, completedLevel, nextMap = null, discount = 1,
   onBuyNode, onBuyRung, onBuyBall, onContinue, accentColor = "#00ff88", pipeline, start = null,
 }: TreeScreenProps) {
   const { t } = useTranslation();
@@ -94,22 +98,21 @@ export function TreeScreen({
   const nextBallPrice = ballPrice(roster.length, undefined, discount);
 
   // ── The map ───────────────────────────────────────────────────────────────
-  // A ball is a node of the balls branch, each hanging off the one before it,
-  // and the next slot hangs off the last; a general node hangs off what it
-  // requires. Placed once per catalogue and roster size.
-  const addId = "ball:add";
-  const tree = useMemo(() => {
-    const items: LayoutNode[] = [];
-    roster.forEach((b, i) => items.push({ id: `ball:${b.slot}`, branch: "balls", requires: i === 0 ? [] : [`ball:${roster[i - 1].slot}`] }));
-    if (roster.length < ROSTER_MAX) {
-      items.push({ id: addId, branch: "balls", requires: [`ball:${roster[roster.length - 1].slot}`] });
+  // The run's dealt families, one lane each from the root, a family opened
+  // later continuing the lane of the one that opened it. The balls stand in
+  // the strip above the map; the fleet (the next balls) is a family like any.
+  const tree = useMemo(() => layoutTree(deal ? dealLayoutNodes(deal, families) : []), [deal, families]);
+  /** A node's family has not opened its follow-up yet, and this node is one of its ends. */
+  const opensFamily = (id: string): boolean => {
+    if (!deal) {
+      return false;
     }
-    for (const n of nodes) {
-      if (!n.branch || n.branch === "balls") continue;
-      items.push({ id: n.id, branch: n.branch, requires: [...(n.prerequisites ?? []), ...(n.upgradeOf ? [n.upgradeOf] : [])] });
+    const fam = families.find(f => f.nodes.some(n => n.id === id));
+    if (!fam || deal.opened.some(o => o.from === fam.id)) {
+      return false;
     }
-    return layoutTree(items);
-  }, [nodes, roster]);
+    return familyEnds(fam).includes(id) && deal.order.some(f => !deal.opened.some(o => o.family === f));
+  };
 
 
   // ── The run start: one trait, free ────────────────────────────────────────
@@ -134,7 +137,7 @@ export function TreeScreen({
                   label={meta.label}
                   layout={{
                     padding: 14, gap: 6, borderRadius: RADIUS.md, borderWidth: 2,
-                    borderColor: on ? meta.color : ROLE.edge, backgroundColor: on ? tint(meta.color, 0.12) : ROLE.surface,
+                    borderColor: on ? meta.color : ROLE.edge, backgroundColor: on ? withAlpha(meta.color, 0.12, ROLE.surface) : ROLE.surface,
                   }}
                 >
                   <View layout={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -209,6 +212,7 @@ export function TreeScreen({
       .filter(id => !ownedIds.includes(id)).map(id => byId.get(id)).filter((n): n is UpgradeConfig => !!n);
     const icon = getUpgradeIcon(node, nodes);
     const downside = contentText.upgradeDownside(t, node);
+    const detail = contentText.treeDetail(t, node);
     return (
       <Modal screen={screen} maxWidth={400} onClose={() => setOpenNode(null)} accent={accent}>
         <View layout={{ gap: 10 }}>
@@ -218,8 +222,15 @@ export function TreeScreen({
               <Label text={contentText.upgradeName(t, node)} size={TEXT.base} font="display" weight="700" color={accent} wrap />
             </View>
           </View>
-          <Label text={contentText.upgradeDesc(t, node)} size={TEXT.sm} lineHeight={20} color={ROLE.ink} wrap />
+          <Label text={contentText.treeBrief(t, node)} size={TEXT.sm} lineHeight={20} color={ROLE.ink} wrap />
+          {detail && <Label text={detail} size={TEXT.xs} lineHeight={17} color={ROLE.muted} wrap />}
           {downside && <Label text={downside} size={TEXT.xs} color={ROLE.cost} wrap />}
+          {!owned && opensFamily(node.id) && (
+            <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Icon icon={Sparkles} size={14} color={accent} />
+              <Label text={t("tree.familyOpened")} size={TEXT.xs} weight="700" color={accent} />
+            </View>
+          )}
           {requires.length > 0 && (
             <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Icon icon={Lock} size={14} color={ROLE.cost} />
@@ -248,14 +259,17 @@ export function TreeScreen({
   const contentHeight = tree.maxY - tree.minY + PAD * 2;
   const toContent = (x: number, y: number) => ({ x: x - tree.minX + PAD, y: y - tree.minY + PAD });
   const mapWidth = screen.width;
-  const mapHeight = Math.max(360, screen.height - 300);
+  const STRIP_H = 56;
+  const mapHeight = Math.max(300, screen.height - 300 - STRIP_H);
   const origin = toContent(0, 0);
 
   type NodeState = "owned" | "canBuy" | "tooDear" | "locked";
   const stateOf = (id: string): NodeState => {
-    if (id.startsWith("ball:")) {
-      if (id === addId) return nextBallPrice !== null && hours >= nextBallPrice ? "canBuy" : "tooDear";
-      return "owned";
+    if (isFleetNode(id)) {
+      const n = fleetBall(id);
+      if (roster.length >= n) return "owned";
+      if (roster.length !== n - 1 || isLocked(id, ownedIds)) return "locked";
+      return nextBallPrice !== null && hours >= nextBallPrice ? "canBuy" : "tooDear";
     }
     const node = byId.get(id);
     if (!node) return "locked";
@@ -266,7 +280,12 @@ export function TreeScreen({
   const INK_OF: Record<NodeState, number> = { owned: 0x000000, canBuy: ROLE.ink, tooDear: ROLE.muted, locked: ROLE.muted };
   const FILL_OF: Record<NodeState, number> = { owned: accent, canBuy: ROLE.surface, tooDear: ROLE.surface, locked: ROLE.surface };
   const EDGE_OF: Record<NodeState, number> = { owned: accent, canBuy: accent, tooDear: ROLE.edge, locked: ROLE.edge };
-  const ALPHA_OF: Record<NodeState, number> = { owned: 1, canBuy: 1, tooDear: 0.75, locked: 0.38 };
+  // The description under a node's name: quieter than the name, and still
+  // readable on a node the player cannot buy yet, since reading ahead is the point.
+  const BRIEF_SIZE = 10.5;
+  const BRIEF_LINE = 13;
+  const BRIEF_INK: Record<NodeState, number> = { owned: 0x0b1f14, canBuy: ROLE.ink, tooDear: ROLE.muted, locked: ROLE.muted };
+  const ALPHA_OF: Record<NodeState, number> = { owned: 1, canBuy: 1, tooDear: 0.8, locked: 0.55 };
 
   const drawEdges = (g: Graphics) => {
     g.clear();
@@ -294,6 +313,31 @@ export function TreeScreen({
     { state: "locked", text: t("tree.legendLocked") },
   ];
 
+  const strip = (
+    <ScrollView direction="horizontal" layout={{ width: mapWidth, height: STRIP_H }}>
+      <View layout={{ flexDirection: "row", gap: 8, paddingLeft: 8, paddingRight: 8, paddingTop: 6, paddingBottom: 6, alignItems: "center" }}>
+        <Label text={t("tree.yourBalls")} size={TEXT.xs} weight="700" color={ROLE.muted} />
+        {roster.map(ball => {
+          const held = RUNG_IDS.filter(id => (ball.rungs[id] ?? 0) > 0);
+          return (
+            <Pressable key={ball.slot} onTap={() => setOpenBall(ball.slot)} label={t("tree.ballN", { n: ball.slot })}
+              layout={{ height: STRIP_H - 12, minWidth: 120, maxWidth: 200, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 8, paddingRight: 8,
+                borderRadius: RADIUS.sm, borderWidth: 1, borderColor: accent, backgroundColor: ROLE.surface }}>
+              <View layout={{ width: 18, height: 18, borderRadius: 9, backgroundColor: 0xff5b5b, alignItems: "center", justifyContent: "center" }}>
+                <Label text={String(ball.slot)} size={10} weight="700" color={0x000000} />
+              </View>
+              <View layout={{ flexShrink: 1 }}>
+                <Label text={ball.name ?? t("tree.ballN", { n: ball.slot })} size={TEXT.xs} weight="700" color={ROLE.ink} truncate />
+                <Label text={held.length > 0 ? held.map(id => `${RUNG_META[id].label} ${ball.rungs[id]}`).join(", ") : t("tree.tapForRungs")}
+                  size={BRIEF_SIZE} color={ROLE.muted} truncate />
+              </View>
+            </Pressable>
+          );
+        })}
+      </View>
+    </ScrollView>
+  );
+
   const map = (
     <PanView
       layout={{ width: mapWidth, height: mapHeight, backgroundColor: ROLE.raised }}
@@ -310,31 +354,22 @@ export function TreeScreen({
         {tree.nodes.map(n => {
           const p = toContent(n.x, n.y);
           const state = stateOf(n.id);
+          const head = { flexDirection: "row" as const, alignItems: "center" as const, gap: 6 };
           const box = { position: "absolute" as const, left: p.x - NODE_W / 2, top: p.y - NODE_H / 2, width: NODE_W, height: NODE_H,
-            flexDirection: "row" as const, alignItems: "center" as const, gap: 6, paddingLeft: 8, paddingRight: 8,
+            flexDirection: "column" as const, justifyContent: "flex-start" as const, gap: 4, paddingLeft: 8, paddingRight: 8, paddingTop: 7, paddingBottom: 6,
             borderRadius: RADIUS.sm, borderWidth: state === "canBuy" ? 2 : 1, borderColor: EDGE_OF[state], backgroundColor: FILL_OF[state] };
-          if (n.id.startsWith("ball:")) {
-            if (n.id === addId) {
-              return (
-                <Pressable key={n.id} onTap={state === "canBuy" && nextBallPrice !== null ? () => onBuyBall(nextBallPrice) : undefined} alpha={ALPHA_OF[state]} label={t("tree.addBall", { hours: nextBallPrice ?? 0 })} layout={box}>
-                  <Icon icon={Plus} size={14} color={INK_OF[state]} />
-                  <View layout={{ flex: 1 }}><Label text={t("tree.nextBall")} size={TEXT.xs} weight="700" color={INK_OF[state]} truncate /></View>
-                  <Label text={`${nextBallPrice ?? 0}h`} size={TEXT.xs} weight="700" color={state === "canBuy" ? ROLE.hours : ROLE.muted} />
-                </Pressable>
-              );
-            }
-            const slot = Number(n.id.slice(5));
-            const ball = roster.find(b => b.slot === slot);
-            const held = ball ? RUNG_IDS.filter(id => (ball.rungs[id] ?? 0) > 0) : [];
+          if (isFleetNode(n.id)) {
+            const ballN = fleetBall(n.id);
+            const price = ballPrice(ballN - 1, undefined, discount) ?? 0;
+            const buy = state === "canBuy" ? () => onBuyBall(price) : undefined;
             return (
-              <Pressable key={n.id} onTap={() => setOpenBall(slot)} label={t("tree.ballN", { n: slot })} layout={box}>
-                <View layout={{ width: 16, height: 16, borderRadius: 8, backgroundColor: 0xff5b5b, alignItems: "center", justifyContent: "center" }}>
-                  <Label text={String(slot)} size={10} weight="700" color={0x000000} />
+              <Pressable key={n.id} onTap={buy} alpha={ALPHA_OF[state]} label={t("tree.addBall", { hours: price })} layout={box}>
+                <View layout={head}>
+                  <Icon icon={state === "owned" ? Check : state === "locked" ? Lock : Plus} size={12} color={INK_OF[state]} />
+                  <View layout={{ flex: 1 }}><Label text={t("tree.nextBallN", { n: ballN })} size={TEXT.xs} weight="700" color={INK_OF[state]} truncate /></View>
+                  {state !== "owned" && <Label text={`${price}h`} size={TEXT.xs} weight="700" color={state === "canBuy" ? ROLE.hours : ROLE.muted} />}
                 </View>
-                <View layout={{ flex: 1 }}><Label text={ball?.name ?? t("tree.ballN", { n: slot })} size={TEXT.xs} weight="700" color={INK_OF.owned} truncate /></View>
-                <View layout={{ flexDirection: "row", gap: 2 }}>
-                  {held.map(id => <View key={id} layout={{ width: 8, height: 8, borderRadius: 4, backgroundColor: RUNG_META[id].color }} />)}
-                </View>
+                <Label text={t("tree.nextBallBrief")} size={BRIEF_SIZE} lineHeight={BRIEF_LINE} color={BRIEF_INK[state]} wrap />
               </Pressable>
             );
           }
@@ -344,9 +379,12 @@ export function TreeScreen({
           const price = priceOf(node);
           return (
             <Pressable key={n.id} onTap={() => setOpenNode(node.id)} alpha={ALPHA_OF[state]} label={contentText.upgradeName(t, node)} layout={box}>
-              {state === "owned" ? <Icon icon={Check} size={12} color={INK_OF.owned} /> : state === "locked" ? <Icon icon={Lock} size={12} color={INK_OF.locked} /> : icon ? <Icon icon={icon} size={12} color={INK_OF[state]} /> : <Icon icon={Sparkles} size={12} color={INK_OF[state]} />}
-              <View layout={{ flex: 1 }}><Label text={contentText.upgradeName(t, node)} size={TEXT.xs} weight="600" color={INK_OF[state]} truncate /></View>
-              {state !== "owned" && <Label text={`${price}h`} size={TEXT.xs} weight="700" color={state === "canBuy" ? ROLE.hours : ROLE.muted} />}
+              <View layout={head}>
+                {state === "owned" ? <Icon icon={Check} size={12} color={INK_OF.owned} /> : state === "locked" ? <Icon icon={Lock} size={12} color={INK_OF.locked} /> : icon ? <Icon icon={icon} size={12} color={INK_OF[state]} /> : <Icon icon={Sparkles} size={12} color={INK_OF[state]} />}
+                <View layout={{ flex: 1 }}><Label text={contentText.upgradeName(t, node)} size={TEXT.xs} weight="700" color={INK_OF[state]} truncate /></View>
+                {state !== "owned" && <Label text={`${price}h`} size={TEXT.xs} weight="700" color={state === "canBuy" ? ROLE.hours : ROLE.muted} />}
+              </View>
+              <Label text={contentText.treeBrief(t, node)} size={BRIEF_SIZE} lineHeight={BRIEF_LINE} color={BRIEF_INK[state]} wrap />
             </Pressable>
           );
         })}
@@ -364,7 +402,7 @@ export function TreeScreen({
         caption: plan.last ? t("pipeline.toSpendLast") : t("pipeline.toSpend", { level: completedLevel + 1 }),
       }}
       overlay={ballModal || nodeModal || undefined}
-      shelf={map}
+      shelf={<View layout={{ flexDirection: "column" }}>{strip}{map}</View>}
       footer={
         <Appear fromY={20} delay={0.3}>
           <ArcadeButton onTap={onContinue} iconAfter={ArrowRight}>
@@ -385,6 +423,7 @@ export function TreeScreen({
           )}
           <View layout={{ flexDirection: "row", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <Label text={t("tree.dragHint")} size={TEXT.xs} color={ROLE.muted} />
+            <Label text={t("tree.familyHint")} size={TEXT.xs} color={ROLE.muted} />
             {legend.map(l => (
               <View key={l.state} layout={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
                 <View layout={{ width: 12, height: 12, borderRadius: 3, borderWidth: l.state === "canBuy" ? 2 : 1, borderColor: EDGE_OF[l.state], backgroundColor: FILL_OF[l.state] }} alpha={ALPHA_OF[l.state]} />

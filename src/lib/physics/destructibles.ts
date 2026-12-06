@@ -16,6 +16,7 @@ import { BOMB_BLAST_COLOR, SHARD_BREAK_BLAST, blastBalls, bombHitDamage, shardBo
 import { carveBlast } from "@/lib/physics/blastCarve";
 import { CanvasGameState } from "@/types/gameState";
 import { isPlayerFence } from "@/lib/wallGeometry";
+import { canStillStrike } from "@/lib/physics/smashReach";
 import type { GameModifiers } from "@/hooks/useActiveModifiers";
 import {
   DestructibleState,
@@ -100,6 +101,17 @@ export const BREAK_MULTIPLIER_PER = 1.15;
  * six sixths of its own integrity.
  */
 const MAX_DENTS = 6;
+/**
+ * A big slab shows more steps: one per hit of its integrity, between MAX_DENTS
+ * and MAX_WEAR_STEPS. Six steps on a 21-hit boss Core cut a scar every three
+ * and a half hits and the last one about hit 18, so the end of the fight
+ * looked like no damage at all (reported 2026-12-05). An ordinary slab of up
+ * to six hits is unchanged.
+ */
+export const MAX_WEAR_STEPS = 24;
+export function wearSteps(maxHits: number): number {
+  return Math.max(MAX_DENTS, Math.min(MAX_WEAR_STEPS, Math.round(maxHits)));
+}
 
 // ── Physics-based impact damage (issue #38 force model) ──────────────────────
 // damage = k · mass · vₙ^EXP, with mass = density · (radius/BASE)² and vₙ the
@@ -355,12 +367,16 @@ export function registerObjectHit(
     // A slab always shows its first hit (ceil pins the first scar to any damage
     // at all), and can never show more scars than steps it has crossed.
     const fraction = d.maxHits > 0 ? d.hits / d.maxHits : 1;
-    const want = Math.min(MAX_DENTS, Math.max(1, Math.ceil(fraction * MAX_DENTS)));
+    const steps = wearSteps(d.maxHits);
+    const want = Math.min(steps, Math.max(1, Math.ceil(fraction * steps)));
+    // Many steps, smaller bites each, so a Core's silhouette is not gone by
+    // half health; late scars still cut deeper (wearDepth).
+    const perStep = Math.pow(MAX_DENTS / steps, 0.3);
     d.dents ??= [];
     if (d.dents.length < want) {
       d.dents.push({
         x: impact.x, y: impact.y,
-        s: dentStrength(amount) * wearDepth(fraction),
+        s: dentStrength(amount) * wearDepth(fraction) * perStep,
       });
       newScar = true;
     }
@@ -681,7 +697,8 @@ export function removedCellsUnder(game: CanvasGameState, poly: Polygon): number[
  *
  * A brittle brick is never sealed into the grid, so when the ground it stands
  * on is captured its own cells go REMOVED with the rest. A standing brick
- * whose every cell is captured has no ball that can reach it any more: it
+ * whose every cell is captured, with no ball's ground left beside it
+ * (smashReach.canStillStrike), has no ball that can reach it any more: it
  * leaves the board (polygon and edges), is marked buried, and is never
  * counted as smashed. Whether the map can still be won is the smash clause's
  * question (smashReach.smashRequirementLost), asked after this.
@@ -722,6 +739,14 @@ export function buryClaimedBricks(game: CanvasGameState): DestructibleState[] {
       if (grid.cells[i] === CellState.ACTIVE) { allClaimed = false; break; }
     }
     if (!allClaimed) continue;
+    // Claimed, and out of every ball's reach. A fence drawn ACROSS a brick
+    // takes the cells under its own line, and a brick is only a cell or two
+    // tall, so the line alone can take every cell a brick has while a ball's
+    // open ground still lies right beside it. That brick is not fenced off:
+    // it stands, the ball can break it, and burying it hid a brick the
+    // player could see their ball next to (and, on a map that needs every
+    // brick, lost the map for a fence that cut nothing away).
+    if (canStillStrike(game, d)) continue;
     d.buried = true;
     game.obstaclePolygons = game.obstaclePolygons.filter(p => p !== poly);
     const prefix = `obstacle-${d.id}-edge-`;
@@ -1019,11 +1044,28 @@ export function processDestroysFn(
 ): void {
   const pending = game.pendingDestroys;
   game.pendingDestroys = [];
-  if (pending.length === 0) return;
+  const rollbacks = game.pendingRollbacks ?? [];
+  game.pendingRollbacks = [];
+  if (pending.length === 0 && rollbacks.length === 0) return;
 
   const now = simNow();
   let opened = 0;
   let brickWent = false;
+
+  // A boss's Rollback (mapBeats.ts): a blast from its Core through fences and
+  // claimed ground, settled below with whatever else this pass opened. It
+  // strikes nothing and throws no ball: it takes back ground, nothing more.
+  for (const r of rollbacks) {
+    opened += carveBlast(game, r.centre, r.radius).opened;
+    const ring = { vertices: Array.from({ length: 16 }, (_, i) => ({
+      x: r.centre.x + Math.cos((i / 16) * Math.PI * 2) * r.radius * 0.35,
+      y: r.centre.y + Math.sin((i / 16) * Math.PI * 2) * r.radius * 0.35,
+    })) } as Polygon;
+    const fire = spawnDebris(ring, BOMB_BLAST_COLOR, now, BOMB_BLAST_PARTICLES, 1.8);
+    fire.reach = r.radius * 2;
+    game.objectDebris.push(fire);
+    if (game.objectDebris.length > MAX_OBJECT_DEBRIS) game.objectDebris.shift();
+  }
 
   for (const d of pending) {
     // Mirror/mover kills drop the destroying (black) ball's lock multiplier.

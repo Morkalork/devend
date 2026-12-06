@@ -29,7 +29,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { registerObjectHit } from "@/lib/physics/destructibles";
+import { MAX_WEAR_STEPS, registerObjectHit, wearSteps } from "@/lib/physics/destructibles";
 import {
   spawnRubble, updateRubble, deflectOffRubble, rubbleAlpha,
   CHUNK_LIFE_MS, MAX_RUBBLE,
@@ -115,7 +115,28 @@ describe("wear accumulates instead of wandering", () => {
     const game = state();
     const d = slab({ maxHits: 30 });
     strike(game, d, 40, 0.6);
-    expect((d.dents ?? []).length).toBeLessThanOrEqual(6);
+    expect((d.dents ?? []).length).toBeLessThanOrEqual(MAX_WEAR_STEPS);
+    expect(wearSteps(3)).toBe(6);
+    expect(wearSteps(6)).toBe(6);
+    expect(wearSteps(21)).toBe(21);
+    expect(wearSteps(100)).toBe(MAX_WEAR_STEPS);
+    setRunSeedText(null);
+  });
+
+  it("keeps showing new damage to the last hits of a boss Core", () => {
+    // The Monolith's Core is 21 hits. With six steps its last scar came at
+    // about hit 18 and the end of the fight showed nothing new.
+    setRunSeedText("wear");
+    const game = state();
+    const d = slab({ maxHits: 21 });
+    const counts: number[] = [];
+    for (let i = 0; i < 20; i++) {
+      registerObjectHit(game, d, "b1", 1000 + i * 500, 1, { x: 110 + (i % 9) * 10, y: 100 });
+      counts.push(d.dents?.length ?? 0);
+    }
+    for (let i = 1; i < counts.length; i++) {
+      expect(counts[i], `hit ${i + 1} left no new mark`).toBeGreaterThan(counts[i - 1]);
+    }
     setRunSeedText(null);
   });
 });
