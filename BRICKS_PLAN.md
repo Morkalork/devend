@@ -243,6 +243,18 @@ A pocket also locks only at 10% of the board or less; the reports were 15 and
 16%. With the bricks in view that no longer reads as a fault: the map ends on
 the ninth brick, not on a lock.
 
+## A fence outlives a break
+
+Reported from play: "I draw a fence, release, then half-way through
+completion it stops and disappears." Whenever a brick or slab broke, the
+board's regions were rebuilt with fresh ids (`rebuildRegionsKeepAll`), and the
+fence updater dropped any growing fence whose region id it could not find,
+as if its ground had been captured: no life, no sound, no message, several
+times a map on a ladder where something breaks every few seconds. The check
+now asks where the fence's origin stands: on live ground it carries on,
+re-homed in the region that holds that point; only a fence whose own ground
+is gone is dropped (`fenceSurvivesRebuild.test.ts`).
+
 ## Open
 
 - The 3 buried: the capture pass keeps a ball-less strip beside the block

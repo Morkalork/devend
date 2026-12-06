@@ -11,7 +11,8 @@ import { readWinSnapshot } from "./applyCut";
 import { resolveWinSpec, type RunWinRules } from "@/lib/winSpec";
 import { mapFailure, type MapFailKind } from "@/lib/mapFailure";
 import { circleCapsuleCollision, lineSegmentIntersection, pointInPolygon, vec2Distance, vec2Normalize, vec2Sub, vec2Add, vec2Scale } from "@/lib/polygon";
-import { getWallSpeedBase } from "@/lib/gameUtils";
+import { getWallSpeedBase, findRegionContainingPoint } from "@/lib/gameUtils";
+import { isPositionActive } from "@/lib/spaceGrid";
 import { abilityFenceRushFactor, abilityFenceShieldActive } from "@/lib/abilityEffects";
 import { MINIMUM_WALL_TIME } from "@/lib/gameConstants";
 import { cutSpeedFactor } from "@/lib/physics/fenceZones";
@@ -48,8 +49,29 @@ export function updateFenceWallFn(
   const { regions, balls } = game;
   if (!wall || wall.isComplete) return;
 
-  const activeRegion = regions.find(r => r.id === wall.activeRegionId);
-  if (!activeRegion) { game.activeWalls = game.activeWalls.filter(w => w !== wall); return; }
+  // The region a fence grows in is only ever asked whether it still exists.
+  // It stops existing two ways, and only one of them should end the fence:
+  // its ground was captured out from under it, or the regions were REBUILT
+  // and given new ids while it grew (a brick or slab breaking anywhere on the
+  // board does that, destructibles.rebuildRegionsKeepAll; so does a second cut
+  // completing and splitting this one's room). The second used to read as the
+  // first, and the fence vanished half-drawn with no life lost and no word
+  // said, several times a map on the brick ladder. Now the fence is asked
+  // where its origin stands: on live ground it carries on, re-homed in
+  // whichever region holds that point; only a fence whose own ground is gone
+  // is dropped.
+  if (!regions.some(r => r.id === wall.activeRegionId)) {
+    const grid = game.spaceGrid;
+    const home = findRegionContainingPoint(regions, wall.origin.x, wall.origin.y);
+    const live = grid ? isPositionActive(grid, wall.origin) : home !== null;
+    if (!live) {
+      game.activeWalls = game.activeWalls.filter(w => w !== wall);
+      return;
+    }
+    if (home) {
+      wall.activeRegionId = home.id;
+    }
+  }
 
   const wallSpeedBase = getWallSpeedBase(levelNumber, fenceSpeedBase, fenceSpeedMin, fenceSpeedPerLevel);
   // Knowledge Transfer: every ball locked this map speeds up fence generation
