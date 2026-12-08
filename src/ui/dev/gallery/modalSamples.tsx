@@ -13,3 +13,4 @@ export function MapTuningSample({ level }: { level: LevelConfig }) {
   useEffect(() => () => clearMapTuning(level.id), [level.id]);
   return <MapTuningModal level={level} onClose={() => clearMapTuning(level.id)} />;
 }
+

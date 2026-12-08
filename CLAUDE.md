@@ -60,6 +60,7 @@ for public Wi-Fi, where client isolation keeps the phones apart), and
 three.js scene seen from above in a three-quarter view (a sheared projection, so the floor and touch never move) that is now the default renderer (built; it
 shares one WebGL context with the sleek 2D renderer, which still draws the
 board's flat marks into it and its effects over it, and is the fallback), and
+**MAP_BRIEF_PLAN.md** for the map's brief in pictures (the ticket at map start drawn as three panels, the action as a short loop, the words one tap away; built), and
 **CANVAS_UI_PLAN.md** for the design and build record of the canvas
 interface: the whole game interface except Admin, moved from React DOM onto
 one full-screen Pixi canvas over the board (built), and

@@ -1,0 +1,367 @@
+/**
+ * The brief's drawings (MAP_BRIEF_PLAN.md): the action loops, the how glyphs
+ * and the goal glyphs, as Pixi Graphics in a logical box that the panel
+ * scales to its width. Every shape is primitive on purpose: the same glass,
+ * amber, ball and fence a player sees on the board, nothing to learn.
+ *
+ * Timing is in mapBriefModel (ACTION_PERIOD, ACTION_HITS), so a test can say
+ * what frame shows what without drawing it.
+ */
+import type { Graphics } from "pixi.js";
+import type { BriefAction, BriefHow } from "@/types/level";
+import { ACTION_HITS, easeInOut, easeOut, lerp, phase, type BriefGoal } from "./mapBriefModel";
+
+/** The action loop's logical box. */
+export const SCENE_W = 296;
+export const SCENE_H = 110;
+/** The how and goal glyphs' logical box. */
+export const GLYPH_W = 120;
+export const GLYPH_H = 78;
+
+const INK = {
+  board: 0x0b0e14, edge: 0x34465f, claimed: 0x1b2330,
+  glass: 0x5fd0d8, glassLight: 0xbff2f6, amber: 0xd99a3c, amberDark: 0x5a3b10,
+  ball: 0xff5b5b, ballLight: 0xffd0d0, fence: 0x5ee6a0, solid: 0x7f8ea4, patrol: 0xffb454,
+  bumper: 0xe879f9, bomb: 0xff5b5b, bombCore: 0xffe29a, white: 0xf3f6fa, lockFill: 0x13261b,
+} as const;
+
+type Pt = { x: number; y: number };
+
+function board(g: Graphics, w = SCENE_W, h = SCENE_H): void {
+  g.roundRect(2, 2, w - 4, h - 4, 8).fill(INK.board).stroke({ width: 1.5, color: INK.edge });
+}
+
+function ball(g: Graphics, p: Pt, r = 11): void {
+  g.circle(p.x, p.y, r).fill(INK.ball);
+  g.moveTo(p.x - r * 0.55, p.y - r * 0.35).quadraticCurveTo(p.x - r * 0.2, p.y - r * 0.95, p.x + r * 0.3, p.y - r * 0.7)
+    .stroke({ width: 2, color: INK.ballLight, cap: "round" });
+}
+
+function glass(g: Graphics, x: number, y: number, w: number, h: number, alpha = 1): void {
+  g.roundRect(x, y, w, h, 2).fill({ color: INK.glass, alpha });
+}
+
+function amber(g: Graphics, x: number, y: number, w: number, h: number, alpha = 1): void {
+  g.roundRect(x, y, w, h, 3).fill({ color: INK.amber, alpha });
+}
+
+/** Hit pips under a slab: `left` lit of `total`. */
+function pips(g: Graphics, cx: number, y: number, total: number, left: number): void {
+  const gap = 9;
+  const x0 = cx - ((total - 1) * gap) / 2;
+  for (let i = 0; i < total; i++) {
+    g.circle(x0 + i * gap, y, 2.6).fill({ color: i < left ? INK.amberDark : INK.amber, alpha: i < left ? 1 : 0.35 });
+  }
+}
+
+/** A ring that bursts out of a point: `k` 0..1 of its life. */
+function flash(g: Graphics, p: Pt, k: number, r = 16): void {
+  if (k <= 0 || k >= 1) {
+    return;
+  }
+  g.circle(p.x, p.y, r * lerp(0.4, 1.5, easeOut(k))).stroke({ width: 2, color: INK.white, alpha: 0.9 * (1 - k) });
+}
+
+/** Three shards flying out of a broken brick: `k` 0..1 of their flight. */
+function shards(g: Graphics, from: Pt, k: number): void {
+  if (k <= 0 || k >= 1) {
+    return;
+  }
+  const a = 1 - k;
+  const e = easeOut(k);
+  const tri = (dx: number, dy: number, s: number) => {
+    const x = from.x + dx * e, y = from.y + dy * e;
+    g.poly([x, y, x + s, y - s * 0.3, x + s * 0.4, y + s * 0.7]).fill({ color: INK.glassLight, alpha: a });
+  };
+  tri(26, -30, 12);
+  tri(30, 18, 14);
+  tri(6, 36, 10);
+}
+
+function fence(g: Graphics, a: Pt, b: Pt, width = 3): void {
+  g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width, color: INK.fence, cap: "round" });
+}
+
+function padlock(g: Graphics, p: Pt, s = 1): void {
+  g.roundRect(p.x - 9 * s, p.y - 2 * s, 18 * s, 14 * s, 2 * s).fill(INK.lockFill).stroke({ width: 2 * s, color: INK.fence });
+  g.moveTo(p.x - 5 * s, p.y - 2 * s).lineTo(p.x - 5 * s, p.y - 6 * s)
+    .arc(p.x, p.y - 6 * s, 5 * s, Math.PI, 0)
+    .lineTo(p.x + 5 * s, p.y - 2 * s).stroke({ width: 2 * s, color: INK.fence });
+}
+
+/** A path from `a` through the waypoints, parametrised 0..1 with easing per leg. */
+function along(points: Pt[], stops: number[], u: number): Pt {
+  for (let i = 1; i < points.length; i++) {
+    if (u <= stops[i]) {
+      const k = easeInOut(phase(u, stops[i - 1], stops[i]));
+      return { x: lerp(points[i - 1].x, points[i].x, k), y: lerp(points[i - 1].y, points[i].y, k) };
+    }
+  }
+  return points[points.length - 1];
+}
+
+// ── The action loops ───────────────────────────────────────────────────────
+
+/** Draw the action's loop at loop position `u` (0..1), in the SCENE box. */
+export function drawAction(g: Graphics, action: BriefAction, u: number): void {
+  g.clear();
+  board(g);
+  switch (action) {
+    case "breakBrick": drawBreakBrick(g, u); break;
+    case "breakSlab": drawBreakSlab(g, u); break;
+    case "throughDoor": drawThroughDoor(g, u); break;
+    case "bounceKick": drawBounceKick(g, u); break;
+    case "breakCore": drawBreakCore(g, u); break;
+    case "hitBomb": drawHitBomb(g, u); break;
+    case "lockBall": drawLockBall(g, u); break;
+  }
+}
+
+function drawBreakBrick(g: Graphics, u: number): void {
+  const hit = ACTION_HITS.breakBrick[0];
+  const rows = [26, 46, 66];
+  for (const y of rows) {
+    for (const x of [196, 240]) {
+      const target = x === 196 && y === 46;
+      const gone = target && u >= hit && u < 0.96;
+      if (!gone) {
+        glass(g, x, y, 38, 14);
+      }
+    }
+  }
+  shards(g, { x: 200, y: 48 }, phase(u, hit, hit + 0.28));
+  flash(g, { x: 194, y: 53 }, phase(u, hit, hit + 0.18));
+  const p = along([{ x: 36, y: 76 }, { x: 186, y: 53 }, { x: 36, y: 76 }], [0, hit, 1], u);
+  ball(g, p);
+}
+
+function drawBreakSlab(g: Graphics, u: number): void {
+  const hits = ACTION_HITS.breakSlab;
+  const taken = hits.filter(h => u >= h).length;
+  const broken = u >= hits[2] && u < 0.97;
+  if (!broken) {
+    amber(g, 200, 30, 60, 50);
+    pips(g, 230, 92, 3, 3 - taken);
+  } else {
+    pips(g, 230, 92, 3, 0);
+  }
+  shards(g, { x: 206, y: 50 }, phase(u, hits[2], hits[2] + 0.12));
+  for (const h of hits) {
+    flash(g, { x: 190, y: 55 }, phase(u, h, h + 0.14), 12);
+  }
+  const home = { x: 36, y: 55 }, face = { x: 188, y: 55 }, mid = { x: 100, y: 55 };
+  const p = along([home, face, mid, face, mid, face, home], [0, hits[0], 0.45, hits[1], 0.72, hits[2], 1], u);
+  ball(g, p);
+}
+
+function drawThroughDoor(g: Graphics, u: number): void {
+  const hit = ACTION_HITS.throughDoor[0];
+  // The wall and its door.
+  g.rect(150, 2, 12, 30).fill(INK.solid);
+  g.rect(150, 78, 12, 30).fill(INK.solid);
+  // The patrol, sliding the gap.
+  const py = 55 + 22 * Math.sin(u * Math.PI * 2 - Math.PI / 2);
+  g.roundRect(149, py - 13, 14, 26, 2).fill(INK.patrol);
+  // The vault.
+  for (const y of [32, 50, 68]) {
+    for (const x of [210, 238, 266]) {
+      const target = x === 210 && y === 50;
+      if (!(target && u >= hit && u < 0.96)) {
+        glass(g, x, y, 24, 10);
+      }
+    }
+  }
+  shards(g, { x: 212, y: 52 }, phase(u, hit, hit + 0.24));
+  flash(g, { x: 206, y: 55 }, phase(u, hit, hit + 0.16), 14);
+  const p = along([{ x: 30, y: 80 }, { x: 30, y: 80 }, { x: 156, y: 40 }, { x: 200, y: 55 }, { x: 30, y: 80 }], [0, 0.08, 0.40, hit, 1], u);
+  ball(g, p, 10);
+}
+
+function drawBounceKick(g: Graphics, u: number): void {
+  const [kick, hit] = ACTION_HITS.bounceKick;
+  // The bumper, in the corner, with its rays when it fires.
+  g.circle(34, 84, 20).fill(INK.bumper);
+  const fired = phase(u, kick, kick + 0.2);
+  if (fired > 0 && fired < 1) {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const r0 = 24 + 10 * fired, r1 = r0 + 6;
+      g.moveTo(34 + Math.cos(a) * r0, 84 + Math.sin(a) * r0).lineTo(34 + Math.cos(a) * r1, 84 + Math.sin(a) * r1)
+        .stroke({ width: 2, color: INK.bumper, alpha: 1 - fired, cap: "round" });
+    }
+  }
+  // The slab it is kicked into: three pips, one goes.
+  const taken = u >= hit ? 1 : 0;
+  amber(g, 230, 22, 50, 46);
+  pips(g, 255, 80, 3, 3 - taken);
+  flash(g, { x: 222, y: 45 }, phase(u, hit, hit + 0.14), 12);
+  // Slow in, fast out: the leg after the kick is short in time.
+  const p = along([{ x: 140, y: 30 }, { x: 56, y: 70 }, { x: 218, y: 45 }, { x: 140, y: 30 }], [0, kick, hit, 1], u);
+  ball(g, p);
+}
+
+function drawBreakCore(g: Graphics, u: number): void {
+  const hits = ACTION_HITS.breakCore;
+  // The core: a big slab with its health in pips.
+  amber(g, 200, 24, 72, 62);
+  const taken = hits.filter(h => u >= h).length;
+  pips(g, 236, 96, 6, 6 - taken);
+  // The shell: a column of bricks on the core's face, with a gap the ball uses.
+  for (const y of [22, 40, 70, 88]) {
+    glass(g, 184, y, 10, 14);
+  }
+  for (const h of hits) {
+    flash(g, { x: 194, y: 55 }, phase(u, h, h + 0.14), 12);
+  }
+  const home = { x: 40, y: 55 }, face = { x: 188, y: 55 }, mid = { x: 110, y: 55 };
+  const p = along([home, face, mid, face, home], [0, hits[0], 0.7, hits[1], 1], u);
+  ball(g, p);
+}
+
+function drawHitBomb(g: Graphics, u: number): void {
+  const hit = ACTION_HITS.hitBomb[0];
+  const gone = u >= hit && u < 0.96;
+  const fade = gone ? 1 - phase(u, hit, hit + 0.3) : 1;
+  for (const y of [30, 50, 70]) {
+    for (const x of [196, 232, 268]) {
+      const middle = x === 232 && y === 50;
+      if (middle) {
+        g.roundRect(x, y, 30, 12, 2).fill({ color: INK.bomb, alpha: fade });
+        g.circle(x + 15, y + 6, 3).fill({ color: INK.bombCore, alpha: fade });
+      } else {
+        glass(g, x, y, 30, 12, fade);
+      }
+    }
+  }
+  // The blast ring, then the ball thrown back fast.
+  const k = phase(u, hit, hit + 0.4);
+  if (k > 0 && k < 1) {
+    g.circle(247, 56, lerp(6, 70, easeOut(k))).stroke({ width: 3, color: INK.bomb, alpha: 1 - k });
+  }
+  const p = along([{ x: 36, y: 80 }, { x: 186, y: 58 }, { x: 60, y: 24 }, { x: 36, y: 80 }], [0, hit, hit + 0.22, 1], u);
+  ball(g, p);
+}
+
+function drawLockBall(g: Graphics, u: number): void {
+  const lock = ACTION_HITS.lockBall[0];
+  // A corner nook: the lip, and the mouth a fence closes.
+  g.rect(196, 40, 98, 8).fill(INK.solid);
+  const grow = phase(u, 0.38, 0.58);
+  if (grow > 0) {
+    fence(g, { x: 196, y: 2 }, { x: 196, y: lerp(2, 40, easeOut(grow)) });
+  }
+  if (u >= 0.58) {
+    g.rect(2, 2, 194, 106).fill({ color: INK.claimed, alpha: 0.9 * phase(u, 0.58, 0.7) });
+    g.rect(196, 48, 98, 60).fill({ color: INK.claimed, alpha: 0.9 * phase(u, 0.58, 0.7) });
+  }
+  // The ball, loose in the nook until it locks; then it holds still and the lock shows.
+  const wander = u < lock ? { x: 245 + 30 * Math.sin(u * 14), y: 22 + 10 * Math.cos(u * 11) } : { x: 245, y: 22 };
+  ball(g, wander, 10);
+  const k = phase(u, lock, lock + 0.16);
+  if (k > 0) {
+    padlock(g, { x: 245, y: 24 }, 0.6 + 0.4 * easeOut(k));
+    flash(g, { x: 245, y: 22 }, k, 18);
+  }
+}
+
+// ── The how glyphs (static) ───────────────────────────────────────────────
+
+export function drawHow(g: Graphics, how: BriefHow): void {
+  g.clear();
+  board(g, GLYPH_W, GLYPH_H);
+  switch (how) {
+    case "fenceDown":
+      g.roundRect(4, 4, 46, 70, 6).fill(INK.claimed);
+      fence(g, { x: 50, y: 4 }, { x: 50, y: 74 });
+      for (const [x, y] of [[70, 32], [86, 32], [70, 41], [86, 41]]) {
+        glass(g, x, y, 14, 7);
+      }
+      ball(g, { x: 62, y: 58 }, 6);
+      break;
+    case "fenceBehindDoor":
+      g.roundRect(4, 4, 66, 70, 6).fill(INK.claimed);
+      g.rect(56, 4, 8, 22).fill(INK.solid);
+      g.rect(56, 52, 8, 22).fill(INK.solid);
+      g.roundRect(55, 34, 10, 20, 2).fill({ color: INK.patrol, alpha: 0.7 });
+      fence(g, { x: 70, y: 4 }, { x: 70, y: 74 });
+      for (const [x, y] of [[84, 31], [97, 31], [84, 40], [97, 40]]) {
+        glass(g, x, y, 11, 6);
+      }
+      ball(g, { x: 79, y: 60 }, 6);
+      break;
+    case "shutInWithSlab":
+      g.rect(4, 14, 60, 8).fill(INK.solid);
+      g.rect(4, 56, 60, 8).fill(INK.solid);
+      amber(g, 4, 22, 10, 34);
+      g.roundRect(64, 4, 52, 70, 6).fill(INK.claimed);
+      fence(g, { x: 64, y: 22 }, { x: 64, y: 56 });
+      ball(g, { x: 38, y: 39 }, 6);
+      break;
+    case "fenceIn":
+      g.roundRect(4, 4, 112, 70, 6).fill(INK.claimed);
+      g.rect(30, 14, 60, 50).fill(INK.board);
+      fence(g, { x: 30, y: 14 }, { x: 90, y: 14 }, 2.5);
+      fence(g, { x: 30, y: 64 }, { x: 90, y: 64 }, 2.5);
+      fence(g, { x: 30, y: 14 }, { x: 30, y: 64 }, 2.5);
+      fence(g, { x: 90, y: 14 }, { x: 90, y: 64 }, 2.5);
+      amber(g, 52, 30, 26, 18);
+      ball(g, { x: 42, y: 54 }, 6);
+      break;
+    case "lockNook":
+      g.rect(70, 30, 46, 6).fill(INK.solid);
+      fence(g, { x: 70, y: 4 }, { x: 70, y: 30 });
+      g.roundRect(4, 4, 66, 70, 6).fill(INK.claimed);
+      g.rect(70, 36, 46, 38).fill(INK.claimed);
+      ball(g, { x: 92, y: 18 }, 6);
+      padlock(g, { x: 104, y: 20 }, 0.6);
+      break;
+  }
+}
+
+// ── The goal glyphs (static) ──────────────────────────────────────────────
+
+export function drawGoal(g: Graphics, goal: BriefGoal): void {
+  g.clear();
+  switch (goal.kind) {
+    case "brick": {
+      // Up to nine bricks; the spare ones (total minus count) dimmed.
+      const shown = Math.min(9, Math.max(goal.count, goal.total ?? goal.count));
+      const spare = Math.max(0, shown - Math.min(goal.count, shown));
+      for (let i = 0; i < shown; i++) {
+        const col = i % 3, row = Math.floor(i / 3);
+        glass(g, 8 + col * 37, 10 + row * 20, 30, 14, i >= shown - spare ? 0.35 : 1);
+      }
+      break;
+    }
+    case "slab": {
+      const shown = Math.min(4, Math.max(goal.count, goal.total ?? goal.count));
+      const spare = Math.max(0, shown - Math.min(goal.count, shown));
+      for (let i = 0; i < shown; i++) {
+        const x = 12 + i * 26;
+        amber(g, x, 18, 20, 36, i >= shown - spare ? 0.35 : 1);
+        pips(g, x + 10, 62, 3, 3);
+      }
+      break;
+    }
+    case "lock":
+      g.roundRect(30, 18, 60, 44, 6).fill(INK.board).stroke({ width: 2, color: INK.fence });
+      ball(g, { x: 60, y: 40 }, 8);
+      padlock(g, { x: 84, y: 22 }, 0.8);
+      break;
+    case "claim": {
+      g.roundRect(8, 8, 104, 62, 6).fill(INK.board).stroke({ width: 1.5, color: INK.edge });
+      const w = 104 * Math.max(0, Math.min(1, goal.count / 100));
+      g.roundRect(8, 8, w, 62, 6).fill(INK.claimed);
+      fence(g, { x: 8 + w, y: 8 }, { x: 8 + w, y: 70 });
+      ball(g, { x: Math.min(100, 8 + w + 20), y: 40 }, 6);
+      break;
+    }
+    case "zone":
+      g.roundRect(20, 12, 80, 54, 6).fill({ color: INK.fence, alpha: 0.18 }).stroke({ width: 2, color: INK.fence });
+      ball(g, { x: 60, y: 39 }, 8);
+      padlock(g, { x: 88, y: 20 }, 0.7);
+      break;
+    default:
+      g.circle(60, 39, 18).stroke({ width: 2, color: INK.fence });
+  }
+}

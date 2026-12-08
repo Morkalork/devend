@@ -355,6 +355,31 @@ export type MoverRectEntity   = MoverEntityBase & RectShape;
 export type MoverCircleEntity = MoverEntityBase & CircleShape;
 export type LevelMoverEntity  = MoverRectEntity | MoverCircleEntity;
 
+/**
+ * The map's brief in pictures (MAP_BRIEF_PLAN.md): the action the map wants,
+ * drawn as a short loop, and the fence that gets you there. Every other panel
+ * of the brief (the goal and its counts, the clock) is read off the win spec
+ * and the clock, so this is the only thing a map author says.
+ */
+export type BriefAction =
+  | "breakBrick"   // a ball flies into a glass brick and it shatters
+  | "breakSlab"    // three hits crack an amber slab
+  | "throughDoor"  // a ball slips past a sliding patrol and breaks a brick behind it
+  | "bounceKick"   // a bumper kicks the ball on, faster, into a slab
+  | "breakCore"    // through the shell, then pounding the core
+  | "hitBomb"      // one hit on the bomb brick takes the cluster
+  | "lockBall";    // a fence shuts a ball in a nook and it locks
+export type BriefHow =
+  | "fenceDown"        // fence empty board away so the ball comes back sooner
+  | "fenceBehindDoor"  // fence the ball in once it is through the door
+  | "shutInWithSlab"   // one fence across an alcove's mouth, the ball inside with the slab
+  | "fenceIn"          // fence the ball in with the thing it has to break
+  | "lockNook";        // the one-fence nook that ends the map
+export interface MapBrief {
+  action: BriefAction;
+  how: BriefHow;
+}
+
 export interface LevelConfig {
   id: string;
   /**
@@ -377,6 +402,11 @@ export interface LevelConfig {
    * visible until someone played them. See MAP_DESIGN_CARD.md.
    */
   premise?: string;
+  /**
+   * The brief in pictures shown at map start (MAP_BRIEF_PLAN.md). Absent, it
+   * is guessed from what stands on the board (mapBriefModel.briefOf).
+   */
+  brief?: MapBrief;
   level: number; // logical level number (multiple maps can share the same level)
   sizeThreshold: number; // percentage
   expectedCuts: number; // expected number of cuts to complete the level

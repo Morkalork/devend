@@ -3005,6 +3005,30 @@
     "storeLockReliefFull": "Butiken kräver inga inlåsningar alls",
     "grantsFenceType": "Lägger till {{fence}}-staketet i varje körning."
   },
+  "brief": {
+    "doThis": "Gör så här",
+    "goal": "Mål",
+    "how": {
+      "fenceDown": "Staketa bort tom spelplan. Ju mindre plan, desto fortare kommer bollen tillbaka.",
+      "fenceBehindDoor": "När bollen är igenom, staketa in den bakom dörren. Dra aldrig över själva dörren.",
+      "shutInWithSlab": "Ett staket över nischens mynning, med bollen inuti: varje studs är en träff.",
+      "fenceIn": "Staketa in bollen med det den ska krossa.",
+      "lockNook": "Ett staket över hörnets mynning, med bollen inuti, avslutar banan."
+    },
+    "readIt": "LÄS",
+    "pictures": "BILDER",
+    "holdHint": "Håll på en bild för ord",
+    "tapToStart": "Tryck var som helst för att börja",
+    "action": {
+      "breakBrick": "Glas går vid en touch. Skicka in bollen i det.",
+      "breakSlab": "Bärnsten tål några träffar. Låt bollen komma tillbaka till den.",
+      "throughDoor": "Patrullen glider över dörren. Smit igenom med bollen när luckan är öppen.",
+      "bounceKick": "En studsare slår tillbaka bollen snabbare. Snabba träffar krossar mer.",
+      "breakCore": "Bryt igenom skalet och bulta på kärnan tills den går.",
+      "hitBomb": "Träffa bombtegelstenen så går hela klungan med.",
+      "lockBall": "Staketa in bollen i en liten ficka så låses den."
+    }
+  },
   "boardInfo": {
     "hint": "Håll in vad som helst på brädet för att se vad det är.",
     "bugShard": {

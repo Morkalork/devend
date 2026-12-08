@@ -46,10 +46,15 @@ describe("criteriaSections", () => {
 describe("the game opens it", () => {
   const game = read("src/components/game/GameScreen.tsx");
 
-  it("draws the win modal as the ticket, with the same criteria the text list had", () => {
-    expect(game).toContain("criteria: winConditions(t, level, levelNumber, activeModifiers),");
-    expect(game).toContain("<AcceptanceCriteriaModal");
-    expect(game).toContain("if (active?.criteria) {");
+  it("draws the win as the map's brief, which carries the ticket with the same criteria the text list had", () => {
+    // The brief in pictures (MAP_BRIEF_PLAN.md) replaced the criteria modal at
+    // map start and behind the goals; READ IT inside it is the same ticket,
+    // fed the same rows.
+    expect(game).toContain("criteria={winConditions(t, level, levelNumber, activeModifiers)}");
+    expect(game).toContain("<MapBriefModal");
+    expect(game).toContain("if (showBrief) {");
+    const brief = read("src/ui/game/MapBrief.tsx");
+    expect(brief).toContain("<AcceptanceTicket rows={criteria}");
   });
 
   it("has Admin gallery entries", () => {

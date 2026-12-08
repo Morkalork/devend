@@ -12,7 +12,8 @@ import { useTranslation } from 'react-i18next';
 import { ownedTagCounts, withVirtualTag, DEFAULT_TAG_SET_THRESHOLD } from '@/lib/upgradeTags';
 import { shopLeanOf } from '@/lib/sprintOffers';
 import { fencesLeft } from '@/lib/fenceBudget';
-import { winConditions, winConditionsBody, shouldAnnounceWinConditions, type Criterion } from '@/lib/winConditions';
+import { winConditions } from '@/lib/winConditions';
+import { resolveWinSpec } from '@/lib/winSpec';
 import { MapTuningModal } from '@/ui/game/MapTuningModal';
 import { GameCanvas, GameStateInfo } from './GameCanvas';
 import { useMeasuredBottomBars, BOTTOM_BARS_FALLBACK_PX } from '@/hooks/useBottomBarsHeight';
@@ -35,7 +36,7 @@ import { shouldAutoPause, shouldPauseForZoom } from '@/lib/autoPause';
 import { CRTBackground } from './CRTBackground';
 import { MemoryParallaxLayer } from './MemoryParallaxLayer';
 import { TutorialOverlay } from '@/ui/game/TutorialOverlay';
-import { AcceptanceCriteriaModal } from '@/ui/game/AcceptanceCriteriaModal';
+import { MapBriefModal } from '@/ui/game/MapBrief';
 import { LockDebugOverlay } from '@/ui/game/LockDebugOverlay';
 import { isLockDebugEnabled } from '@/lib/lockDiagnostics';
 import { fileManualEntry } from '@/lib/manual';
@@ -646,15 +647,17 @@ export function GameScreen({
   // transition false -> true so GameCanvas's pause effect actually fires and stops
   // the loop — initialising true would leave the loop running on the first map,
   // because the pause effect early-returns before the loop exists and never re-runs.
-  const [winModalOpen, setWinModalOpen] = useState(false);
-  // Announce the win conditions only when the map has something to say beyond
-  // "clear X%", which the top bar already shows permanently. Every map still
-  // has the menu entry, so this hides an interruption, not information.
+  // The map's brief in pictures (MAP_BRIEF_PLAN.md): at every map start but a
+  // boss's (the boss has its own intro card), and again whenever the goals in
+  // the top bar or "How to win" in the menu are tapped. It replaced the
+  // criteria modal, which announced the win only on maps with something to say
+  // beyond "clear X%"; the brief has something to say on every map, and the
+  // words it replaced are one tap inside it (READ IT). Keyed on the map's id,
+  // so a map played again after a lost life does not brief twice.
+  const [briefOpen, setBriefOpen] = useState(false);
   useEffect(() => {
-    // The RUN's rules, not the map's: a loadout that adds a clause has made
-    // this map worth announcing even when the map alone was not.
-    setWinModalOpen(shouldAnnounceWinConditions(t, level, levelNumber, activeModifiers));
-  }, [level, levelNumber, t, activeModifiers]);
+    setBriefOpen(!level.boss);
+  }, [level.id, level.boss]);
 
   // Handle a BACK gesture while the game is active (wired via backRef from the
   // popstate guard in Index): close an open pause overlay/menu, otherwise open
@@ -791,7 +794,7 @@ export function GameScreen({
   // Boss intro card (issue #56): a one-time-per-boss explainer shown when a boss
   // map first loads, before anything else, so the fight's rules are clear.
   const showBossOverlay = !!level.boss && !bossIntroSeen;
-  const showWinModal = winModalOpen && !mapComplete;
+  const showBrief = briefOpen && !mapComplete;
   // Any queued explainer modal is up (used to gate building the queue + to pause).
   // EVERY entry in the explainer queue below must appear here. This flag gates
   // whether the queue renders at all, and pauses the game behind it, so a modal
@@ -800,7 +803,7 @@ export function GameScreen({
   // ambushes a later map by jumping the queue in front of that map's own
   // explainer.
   const anyExplainerModal = !noCards && (
-    showTimeLimitOverlay || showCreepOverlay || showBossOverlay || showWinModal
+    briefOpen || showTimeLimitOverlay || showCreepOverlay || showBossOverlay
     || fenceIntroOpen || showBoxIntro || showLauncherIntro
     || showCircuitOverlay || fenceSwitchIntro
   );
@@ -1015,7 +1018,7 @@ export function GameScreen({
                 threadLockRequired={level.threadLockRequired}
                 goals={gameState.goals}
                 ballsInPlay={gameState.ballsInPlay}
-                onExplainWin={() => setWinModalOpen(true)}
+                onExplainWin={() => setBriefOpen(true)}
                 scopeCreepPercent={gameState.creepPercent}
                 accentColor={accentColor}
                 certificateProgress={certificateProgress}
@@ -1152,7 +1155,7 @@ export function GameScreen({
                   onTogglePause={() => { setMenuOpen(false); setIsPaused(prev => !prev); }}
                   manualUnread={manualUnread}
                   onOpenSpecs={() => { setTopPanelFocus(null); setTopPanelOpen(true); }}
-                  onOpenWin={() => setWinModalOpen(true)}
+                  onOpenWin={() => setBriefOpen(true)}
                   soundMuted={soundMuted}
                   onToggleSound={() => {
                     const next = !soundMuted;
@@ -1187,7 +1190,6 @@ export function GameScreen({
             show: boolean; accentColor: string; title: string; body: string;
             onDismiss: () => void; graphic?: ReactNode; align?: "center" | "left";
             /** The criteria as rows: drawn as the map's ticket, not the generic card. */
-            criteria?: Criterion[];
             /** Cut a hole in the scrim over the thing being talked about. */
             spotlightArea?: 'top' | 'bottom'; spotlightHeightPx?: number;
           };
@@ -1236,15 +1238,6 @@ export function GameScreen({
               },
             },
             {
-              show: showWinModal, accentColor,
-              title: t('winConditions.title'), body: winConditionsBody(t, level, levelNumber, activeModifiers),
-              // The one explainer that is a LIST rather than a paragraph, so it
-              // gets its own modal: the map's ticket, criteria as checklist rows.
-              align: 'left' as const,
-              criteria: winConditions(t, level, levelNumber, activeModifiers),
-              onDismiss: () => setWinModalOpen(false),
-            },
-            {
               show: showTimeLimitOverlay, accentColor,
               title: t('game.timeLimitTutorialTitle'), body: t('game.timeLimitTutorialBody'),
               onDismiss: () => onTimeLimitTutorialSeen?.(),
@@ -1279,20 +1272,22 @@ export function GameScreen({
               onDismiss: () => { setFenceIntroOpen(false); onFenceSeen?.(); },
             },
           ];
-          const active = queue.find(m => m.show);
-          if (active?.criteria) {
+          // The brief goes first: it is the map's own card, and the one-time
+          // explainers queue behind it.
+          if (showBrief) {
             return (
-              <AcceptanceCriteriaModal
-                criteria={active.criteria}
+              <MapBriefModal
+                level={level}
                 levelNumber={levelNumber}
-                levelId={level.id}
-                levelName={level.name}
-                levelPremise={level.premise}
-                accentColor={active.accentColor}
-                onDismiss={active.onDismiss}
+                spec={resolveWinSpec(level, activeModifiers)}
+                clockSeconds={getMapTimeLimit(level, levelNumber)}
+                criteria={winConditions(t, level, levelNumber, activeModifiers)}
+                accentColor={accentColor}
+                onDismiss={() => setBriefOpen(false)}
               />
             );
           }
+          const active = queue.find(m => m.show);
           return active ? (
             <TutorialOverlay
               visible

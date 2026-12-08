@@ -1080,6 +1080,30 @@
     "storeLockReliefFull": "The store never asks for locks at all",
     "grantsFenceType": "Adds the {{fence}} fence to every run."
   },
+  "brief": {
+    "doThis": "Do this",
+    "goal": "Goal",
+    "how": {
+      "fenceDown": "Fence empty board away. The smaller the board, the sooner the ball comes back.",
+      "fenceBehindDoor": "Once the ball is through, fence it in behind the door. Never draw across the door itself.",
+      "shutInWithSlab": "One fence across the alcove's mouth, with the ball inside: every bounce is a hit.",
+      "fenceIn": "Fence the ball in with the thing it has to break.",
+      "lockNook": "One fence across the nook's mouth, with the ball inside, ends the map."
+    },
+    "readIt": "READ IT",
+    "pictures": "PICTURES",
+    "holdHint": "Hold a picture for words",
+    "tapToStart": "Tap anywhere to start",
+    "action": {
+      "breakBrick": "Glass breaks on one touch. Send the ball into it.",
+      "breakSlab": "Amber takes a few hits. Keep the ball coming back to it.",
+      "throughDoor": "The patrol slides across the door. Slip the ball through when the gap is open.",
+      "bounceKick": "A bumper kicks the ball back faster. Faster hits break more.",
+      "breakCore": "Break through the shell, then pound the core until it goes.",
+      "hitBomb": "Hit the bomb brick and the whole cluster goes with it.",
+      "lockBall": "Fence the ball into a small pocket and it locks."
+    }
+  },
   "boardInfo": {
     "hint": "Hold anything on the board to see what it is.",
     "bugShard": {

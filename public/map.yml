@@ -38,6 +38,9 @@ levels:
     name: Hello World
     level: 1
     premise: "The one where locking the only ball wins outright, so the corner nook is a button marked finish now."
+    brief:
+      action: lockBall
+      how: lockNook
     sizeThreshold: 40
     expectedCuts: 5
     points: 8
@@ -137,6 +140,9 @@ levels:
     name: Unit Tests
     level: 2
     premise: "The one where nine bricks sit in the middle and thirty seconds is only enough if you fence your ball in around them."
+    brief:
+      action: breakBrick
+      how: fenceDown
     sizeThreshold: 15
     timeLimit: 30
     expectedCuts: 4
@@ -275,6 +281,9 @@ levels:
     name: Code Review
     level: 3
     premise: "The one where every alcove has a slab for a back wall, so you shut your ball in with one and let it do the hitting, or let it roam and break three."
+    brief:
+      action: breakSlab
+      how: shutInWithSlab
     sizeThreshold: 15
     timeLimit: 60
     expectedCuts: 2
@@ -415,6 +424,9 @@ levels:
     name: Firewall
     level: 4
     premise: "The one where the slabs stand behind a wall of bricks, so you break in before you break them."
+    brief:
+      action: breakSlab
+      how: fenceIn
     sizeThreshold: 15
     timeLimit: 55
     expectedCuts: 5
@@ -598,6 +610,9 @@ levels:
     name: The Monolith
     level: 5
     premise: "The one where the boss is a slab of twenty-eight hits behind a shell that patches itself."
+    brief:
+      action: breakCore
+      how: fenceIn
     sizeThreshold: 15
     timeLimit: 70
     expectedCuts: 6
@@ -788,6 +803,9 @@ levels:
     name: Load Test
     level: 6
     premise: "The one where the middle brick of every cluster is a bomb, so one good hit clears nine."
+    brief:
+      action: hitBomb
+      how: fenceDown
     sizeThreshold: 15
     timeLimit: 55
     expectedCuts: 5
@@ -1055,6 +1073,9 @@ levels:
     name: Race Condition
     level: 7
     premise: "The one where a patrol slides across the only door to the vault, so you fence the ball in behind it or wait for the gap."
+    brief:
+      action: throughDoor
+      how: fenceBehindDoor
     sizeThreshold: 15
     timeLimit: 60
     expectedCuts: 4
@@ -1197,6 +1218,9 @@ levels:
     name: Hot Path
     level: 8
     premise: "The one where every corner kicks the ball back faster, so the slabs crack sooner and so do your fences."
+    brief:
+      action: bounceKick
+      how: fenceDown
     sizeThreshold: 15
     timeLimit: 60
     expectedCuts: 4
@@ -1303,6 +1327,9 @@ levels:
     name: Merge Window
     level: 9
     premise: "The one where the bricks are on one side of the door and the slabs on the other, so you cross it or you bring two balls."
+    brief:
+      action: throughDoor
+      how: fenceDown
     sizeThreshold: 15
     timeLimit: 75
     expectedCuts: 5

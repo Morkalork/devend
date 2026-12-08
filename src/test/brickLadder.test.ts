@@ -59,7 +59,10 @@ describe("the new ladder", () => {
     // first run can buy something after it. Everything else is the old map.
     const now = byLevel(LADDER, 1)!;
     const old = byLevel(ARCHIVE, 1)!;
-    expect({ ...now, expectedCuts: old.expectedCuts, points: old.points }).toEqual(old);
+    // The brief in pictures is a layer on the ticket, not the board (MAP_BRIEF_PLAN.md).
+    const { brief: _brief, ...board } = now;
+    void _brief;
+    expect({ ...board, expectedCuts: old.expectedCuts, points: old.points }).toEqual(old);
     expect(now.expectedCuts).toBe(5);
     expect(now.points).toBe(8);
   });

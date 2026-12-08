@@ -18,6 +18,9 @@ import type { ActiveMapObjective } from "@/types/objective";
 import { PauseOverlay } from "../../game/PauseOverlay";
 import { TutorialOverlay } from "../../game/TutorialOverlay";
 import { AcceptanceCriteriaModal } from "../../game/AcceptanceCriteriaModal";
+import { MapBriefModal } from "../../game/MapBrief";
+import { resolveWinSpec, NO_RUN_RULES } from "@/lib/winSpec";
+import { LADDER_SAMPLE_BRICKS, LADDER_SAMPLE_DOOR } from "./briefSamples";
 import { BreakArt, CircuitArt, FenceArt, LockArt, MoverArt, PickupArt } from "../../game/TutorialArt";
 import { SuperiorLockInfoModal } from "../../game/SuperiorLockInfoModal";
 import { LockExplainerModal } from "../../game/LockExplainerModal";
@@ -195,4 +198,8 @@ export const entries: GalleryEntry[] = [
     id: `AbilityInfoModal-${a.id}`, group: "modal",
     render: () => <AbilityInfoModal ability={a} onClose={noop} />,
   })),
+  // The brief in pictures at map start (MAP_BRIEF_PLAN.md): a brick map and a door map.
+  { id: "MapBrief-bricks", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_BRICKS} levelNumber={2} spec={resolveWinSpec(LADDER_SAMPLE_BRICKS, NO_RUN_RULES)} clockSeconds={30} criteria={winConditions(t, LADDER_SAMPLE_BRICKS, 2, DEFAULT_MODIFIERS)} accentColor={ACCENT} onDismiss={noop} /> },
+  { id: "MapBrief-door", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_DOOR} levelNumber={7} spec={resolveWinSpec(LADDER_SAMPLE_DOOR, NO_RUN_RULES)} clockSeconds={60} criteria={winConditions(t, LADDER_SAMPLE_DOOR, 7, DEFAULT_MODIFIERS)} accentColor="#ffb454" onDismiss={noop} /> },
+  { id: "MapBrief-words", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_BRICKS} levelNumber={2} spec={resolveWinSpec(LADDER_SAMPLE_BRICKS, NO_RUN_RULES)} clockSeconds={30} criteria={winConditions(t, LADDER_SAMPLE_BRICKS, 2, DEFAULT_MODIFIERS)} accentColor={ACCENT} startWithWords onDismiss={noop} /> },
 ];

@@ -3005,6 +3005,30 @@
     "storeLockReliefFull": "La tienda deja de pedir encierros",
     "grantsFenceType": "Añade la valla {{fence}} a cada partida."
   },
+  "brief": {
+    "doThis": "Haz esto",
+    "goal": "Meta",
+    "how": {
+      "fenceDown": "Valla el tablero vacío. Cuanto más pequeño, antes vuelve la bola.",
+      "fenceBehindDoor": "Cuando la bola haya pasado, enciérrala detrás de la puerta. Nunca traces sobre la puerta.",
+      "shutInWithSlab": "Una valla en la boca del nicho, con la bola dentro: cada rebote es un golpe.",
+      "fenceIn": "Encierra la bola con lo que tiene que romper.",
+      "lockNook": "Una valla en la boca del rincón, con la bola dentro, termina el mapa."
+    },
+    "readIt": "LÉELO",
+    "pictures": "IMÁGENES",
+    "holdHint": "Mantén pulsada una imagen para leer",
+    "tapToStart": "Toca en cualquier sitio para empezar",
+    "action": {
+      "breakBrick": "El cristal se rompe al primer toque. Lanza la bola contra él.",
+      "breakSlab": "El ámbar aguanta varios golpes. Haz que la bola vuelva a él.",
+      "throughDoor": "La patrulla recorre la puerta. Cuela la bola cuando el hueco esté abierto.",
+      "bounceKick": "Un parachoques devuelve la bola más rápido. Los golpes rápidos rompen más.",
+      "breakCore": "Atraviesa la coraza y golpea el núcleo hasta que caiga.",
+      "hitBomb": "Golpea el ladrillo bomba y todo el grupo cae con él.",
+      "lockBall": "Encierra la bola en un hueco pequeño y queda bloqueada."
+    }
+  },
   "boardInfo": {
     "hint": "Mantén pulsado cualquier elemento del tablero para ver qué es.",
     "bugShard": {
