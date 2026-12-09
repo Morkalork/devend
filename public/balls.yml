@@ -28,11 +28,12 @@
 #                  where speed finally means something against a brittle brick, since
 #                  those go on any contact at all whatever the force model says.
 #   ability        one of: none | variableSpeed | slowOthers | moneyBall | slowDown | breakObjects
-#                  | rainbow | tappable | turnTimer | attract | autoscale | featureFlag | payload | plow
+#                  | rainbow | tappable | turnTimer | attract | autoscale | featureFlag | payload | plow | trail
 #   guestOnly      true = never rolled for a map and never spat by a rainbow: the map deals it
 #                  by name (`guest:` in map.yml, GUEST_BALLS_PLAN.md) on top of the roster
 #   fuseSeconds / blastRadius (payload only) the fuse once it is locked, and the blast's reach
 #   plowSpeedLoss  (plow only) speed it loses for every brick it drives through, down to minimumSpeed
+#   trailSeconds   (trail only) how long a piece of its trail stands before it fades
 #   autoscaleMax   (autoscale only) radius multiple on the open board (default 2.2)
 #   flagOnSeconds / flagOffSeconds (featureFlag only) its blink (default 4 / 3)
 #   speedReduction (slowOthers only) speed each struck ball loses per hit (down to its minimumSpeed)
@@ -285,3 +286,22 @@ balls:
     plowSpeedLoss: 45
     guestOnly: true
     description: "Drives straight through glass, a step slower for every brick it breaks."
+
+  # TRAILBLAZER: lays its own fence. A thin trail follows it and stands for a
+  # few seconds before it fades; the trail counts as a fence, so a pocket closed
+  # by trail and one cut of yours captures, and a piece of trail that borders
+  # your claim when its time is up hardens into a wall instead. It passes
+  # through its own trail; every other ball bounces off it.
+  - id: trailblazer
+    name: Trailblazer
+    color: "#7ef0b2"
+    pattern: stripe
+    baseSpeed: 230
+    minimumSpeed: 150
+    unlockLevel: 1
+    lockMultiplier: 2
+    density: 1
+    ability: trail
+    trailSeconds: 4
+    guestOnly: true
+    description: "Lays a fence behind it that fades in a few seconds. Close a pocket on its trail with one cut."

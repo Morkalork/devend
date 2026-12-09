@@ -13,7 +13,7 @@ import type { TFunction } from "i18next";
 import type { BriefAction, BriefHow, LevelConfig, MapBrief } from "@/types/level";
 import type { WinCondition, WinSpec } from "@/types/winSpec";
 
-export const BRIEF_ACTIONS: readonly BriefAction[] = ["breakBrick", "breakSlab", "throughDoor", "bounceKick", "breakCore", "hitBomb", "lockBall", "lockBlast", "plowThrough"];
+export const BRIEF_ACTIONS: readonly BriefAction[] = ["breakBrick", "breakSlab", "throughDoor", "bounceKick", "breakCore", "hitBomb", "lockBall", "lockBlast", "plowThrough", "layTrail"];
 export const BRIEF_HOWS: readonly BriefHow[] = ["fenceDown", "fenceBehindDoor", "shutInWithSlab", "fenceIn", "lockNook"];
 
 /** What a goal panel pictures. */
@@ -102,6 +102,8 @@ export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" |
     action = "lockBlast";
   } else if (level.guest === "plow") {
     action = "plowThrough";
+  } else if (level.guest === "trailblazer") {
+    action = "layTrail";
   } else if (level.boss) {
     action = "breakCore";
   } else if (has(e => e.bomb === true && e.brittle === true)) {
@@ -145,7 +147,7 @@ export function goalFigure(goal: BriefGoal): { big: string; small: string } {
 /** Seconds one loop of each action takes. */
 export const ACTION_PERIOD: Record<BriefAction, number> = {
   breakBrick: 2.6, breakSlab: 3.9, throughDoor: 3.2, bounceKick: 2.8, breakCore: 3.4, hitBomb: 3.0, lockBall: 6.0,
-  lockBlast: 4.4, plowThrough: 3.4,
+  lockBlast: 4.4, plowThrough: 3.4, layTrail: 4.2,
 };
 
 export const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
@@ -178,4 +180,6 @@ export const ACTION_HITS: Record<BriefAction, number[]> = {
   lockBlast: [0.3, 0.72],
   // Three bricks in a row, each a little later than the last: it is slowing.
   plowThrough: [0.3, 0.5, 0.72],
+  // The cut lands on the trail and the pocket above it is claimed.
+  layTrail: [0.68],
 };

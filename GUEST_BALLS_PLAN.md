@@ -87,19 +87,49 @@ rest. Everything that is not a brittle brick it meets as any ball does.
 - Tests: `src/test/plow.test.ts` (the rule, the whole row at speed and at a
   crawl, the ordinary ball's bounce beside it, the mark and the brief).
 
-### Trailblazer (planned)
+### Trailblazer (built)
 
-Leaves a thin fence behind it that lasts a few seconds and fades. The trail
-counts as a fence: a pocket closed by trail plus one cut captures. A trail
-segment that borders claimed ground when it would fade hardens into a wall
-instead (the claimed area's edge is always walled, DEMOLITION_PLAN.md). The
-ball passes its own trail; other balls bounce. Maps: a wide board with a
-fence budget of one; a corridor where the trail is a moving door; a brick
-field the trail herds shards through.
+Leaves a thin fence behind it that stands four seconds and fades. The trail
+is a fence in every way but two: the ball that laid it passes through it,
+and it fades. Other balls bounce off it, a cut stops at it, and the capture
+flood treats it as the wall it is, so a pocket closed by trail plus one cut
+captures. A piece that borders claimed ground when its time is up hardens
+into an ordinary fence instead (the claimed area's edge is always walled,
+DEMOLITION_PLAN.md); the rest fades and gives its band back. The tactic is
+reading its path and spending the one cut that anchors the trail at the
+right moment.
+
+- `public/balls.yml` `trailblazer`: `trailSeconds` 4, speed 230, lock x2,
+  pattern stripe, colour `#7ef0b2`.
+- `src/lib/physics/trail.ts`: `tickTrails` lays a piece every 18 units of
+  travel, from the last piece's end to a gap behind the ball (its radius
+  plus 6, so the ball never stands on its own band), rasterized into the
+  grid as a cut is, with `trailOf` and `trailUntil` on the wall; a bounce
+  that puts the last end ahead of the ball starts the trail afresh.
+  `expireTrails` runs once a frame with the fence breaks: a piece whose
+  time is up fades where `isBreakSafe` says both sides are live, and loses
+  its `trailUntil` (hardens) where one side is claimed. The owner skips its
+  own trail in updateBall's wall loop and in the region-ownership check,
+  which would otherwise read a ball that had just looped as cut off from
+  every sample point and throw it back across its own line.
+- Drawn: the 2D wall layer draws a trail live, fading with its life; the 3D
+  board sinks it into the floor as it fades and never caches while one
+  stands. The mark is two dashes with the ball ahead of them. The brief
+  action `layTrail` arcs the ball over the board with its trail fading
+  behind it, then one cut from the top claims the pocket above the arc.
+- Maps it enables: a wide board with a fence budget of one; a corridor
+  where the trail is a moving door for the other balls; a brick field the
+  trail herds shards through.
+- Tests: `src/test/trail.test.ts` (the pieces behind the ball and never
+  under it, the fade and the band given back, the hardening beside claimed
+  ground, the owner passing and another ball bouncing, a pocket closed by
+  trail and one cut captured with the trail along it hardened).
 
 ## Open
 
 - Which maps deal which guest (a map each on the ladder, measured with the
-  bot and the sweep).
+  bot and the sweep). The bot does not yet play a guest on purpose: it
+  fences as it always has, so a sweep measures the map with the guest as
+  one more ball, not the guest's tactic.
 - Whether a guest should ever be a choice (two offered, one taken), which
   is Sprint Planning's shape rather than the map's.

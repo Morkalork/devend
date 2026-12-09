@@ -1104,7 +1104,8 @@
       "hitBomb": "Hit the bomb brick and the whole cluster goes with it.",
       "lockBall": "Fence the ball into a small pocket and it locks. A nook behind a lip, or any corner closed with two fences.",
       "lockBlast": "Fence the Payload in beside the bricks. Two seconds after it locks, it goes off and takes them.",
-      "plowThrough": "The Plow does not bounce off glass. Line it up with the row: every brick it breaks slows it a step."
+      "plowThrough": "The Plow does not bounce off glass. Line it up with the row: every brick it breaks slows it a step.",
+      "layTrail": "The Trailblazer leaves a fence behind it that fades. Read its path, and one cut onto the trail closes a pocket."
     }
   },
   "boardInfo": {

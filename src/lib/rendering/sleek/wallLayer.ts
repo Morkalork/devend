@@ -18,6 +18,8 @@
  * edge, and quantising its endpoints is what breaks it into visible steps.
  */
 
+import { simNow } from "@/lib/simClock";
+import { trailLife } from "@/lib/physics/trail";
 import { Container, Graphics } from "pixi.js";
 import type { CanvasGameState } from "@/types/gameState";
 import { WALL_THICKNESS, type Wall } from "@/lib/wallGeometry";
@@ -249,7 +251,8 @@ export class WallLayer {
     // on changes.
     const live = new Set<Wall>();
     for (const w of game.walls) {
-      if (isFence(w) && hasNearbyImpacts(w.start, w.end)) live.add(w);
+      // A trail fades every frame, so it is drawn live for as long as it stands.
+      if (isFence(w) && (hasNearbyImpacts(w.start, w.end) || w.trailUntil !== undefined)) live.add(w);
     }
 
     const key = this.staticKeyFor(game, light, w2s, scale, live, lightStep);
@@ -317,11 +320,13 @@ export class WallLayer {
 
   /** One finished fence, split around any obstacle it passes through. */
   private drawFence(w: Wall, game: CanvasGameState, light: LightScope, w2s: W2S, scale: number): void {
+    // A Trailblazer's trail fades out over its life (physics/trail.ts).
+    const fade = w.trailUntil === undefined ? 1 : Math.max(0.12, trailLife(w, simNow()));
     // Split the wall around any obstacle it passes through, so no fence is
     // ever painted across a slab it should be interrupted by.
     for (const seg of this.clippedSegments(w, game)) {
       this.drawSegment(seg.start, seg.end, w.thickness, false, light, w2s, scale,
-        false, this.tintOf(w.fenceTypeId, w.player));
+        false, this.tintOf(w.fenceTypeId, w.player), fade);
     }
   }
 
@@ -725,6 +730,8 @@ export class WallLayer {
     rigid = false,
     /** The fence type's colour, or null for the standard fence. */
     tint: number | null = null,
+    /** 1 for a fence; a fading trail's share of its life, down toward 0. */
+    fade = 1,
   ): void {
     const thickness = Math.max(1, worldThickness * scale);
     const { pts, bulged } = this.segmentPoints(startW, endW, w2s, snapWidth(thickness), rigid);
@@ -747,7 +754,7 @@ export class WallLayer {
 
     // ── 1. Cast shadow, and the contact under the fence ────────────────────
     const cast = shadowFor(light, midX, midY, thickness);
-    this.addShadow(a, b, nx, ny, half, cast.dx * cast.length, cast.dy * cast.length, cast.alpha);
+    this.addShadow(a, b, nx, ny, half, cast.dx * cast.length, cast.dy * cast.length, cast.alpha * fade);
     // A cast shadow is DISPLACED from its caster; what makes an object read as
     // standing on a surface rather than floating over it is the tight dark
     // patch right at its base. Balls, obstacles, props and stack objects have
@@ -756,7 +763,7 @@ export class WallLayer {
     // read as painted lines next to an obstacle's slab.
     const contact = contactFor(light, midX, midY, thickness);
     for (const [spread, step] of AO_STEPS) {
-      this.addContact(a, b, nx, ny, half * spread, contact.alpha * AO_STRENGTH * step);
+      this.addContact(a, b, nx, ny, half * spread, contact.alpha * AO_STRENGTH * step * fade);
     }
 
     // ── 2. Body ────────────────────────────────────────────────────────────
@@ -773,7 +780,7 @@ export class WallLayer {
       .stroke({
         width: snapWidth(thickness),
         color: mix(PALETTE.shadow, material, 0.55 + amb * 0.45),
-        alpha: 1,
+        alpha: fade,
         // A bulged run is one bent line rather than a chain of butted stubs, so
         // its joins have to be round or every sample point shows as a notch.
         cap: bulged ? "round" : "butt",
@@ -796,7 +803,7 @@ export class WallLayer {
           color: tint === null
             ? mix(PALETTE.accentDim, PALETTE.accent, 0.3 * amb)
             : mix(material, tint, 0.55 + 0.35 * amb),
-          alpha: 0.8,
+          alpha: 0.8 * fade,
         });
     }
 
@@ -821,7 +828,7 @@ export class WallLayer {
       .stroke({
         width: hairline(),
         color: isEdge ? PALETTE.edge : PALETTE.accentGlow,
-        alpha: Math.min(0.95, lit * 0.95 * light.level),
+        alpha: Math.min(0.95, lit * 0.95 * light.level) * fade,
         cap: bulged ? "round" : "butt",
         join: "round",
       });

@@ -75,7 +75,7 @@ export function isBreakSafe(game: CanvasGameState, wall: Wall): boolean {
 }
 
 /** Rebuild game.gridRegions + game.regions from the space grid (post-merge). */
-function rebuildRegionsFromGrid(game: CanvasGameState): void {
+export function rebuildRegionsFromGrid(game: CanvasGameState): void {
   const grid = game.spaceGrid!;
   const gridRegions = findGridRegions(grid);
 

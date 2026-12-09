@@ -140,6 +140,11 @@ export interface Ball {
   // ── Plow (plow, GUEST_BALLS_PLAN.md) ─────────────────────────────────────
   /** Speed it loses for each brittle brick it drives through, scaled like its speed; down to minimumSpeed. */
   plowSpeedLoss?: number;
+  // ── Trailblazer (trail, GUEST_BALLS_PLAN.md) ─────────────────────────────
+  /** Seconds a piece of its trail stands before it fades, from the ball type. */
+  trailSeconds?: number;
+  /** Where its last piece of trail ended, so the next starts there. */
+  trailLast?: Vector2;
   // ── Compass ability (turnTimer) ─────────────────────────────────────────
   /** active-play second of this ball's next quarter turn. */
   nextTurnAt?: number;

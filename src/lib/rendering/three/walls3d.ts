@@ -26,6 +26,8 @@ import { visibleOutline, outwardEdges, headStartFenceSegments } from "@/lib/head
 import { BOARD_FRAME_THICKNESS } from "@/lib/boardConstants";
 import { getActiveImpactCount, getEffectsAtPoint, hasNearbyImpacts, N_NODES } from "@/lib/wallImpactEffects";
 import { HEIGHTS } from "./heights3d";
+import { trailLife } from "@/lib/physics/trail";
+import { simNow } from "@/lib/simClock";
 
 /** One straight block: a footprint centreline, its thickness and its height. */
 export interface WallRun {
@@ -97,7 +99,9 @@ export function collectWallRuns(
         : clipLineAgainstPolygons(w.start, w.end, game.obstaclePolygons);
       cache?.set(w, segs);
     }
-    for (const s of segs) pushBulged(out, s.start, s.end, w.thickness, fenceH, false);
+    // A Trailblazer's trail sinks into the floor as it fades (physics/trail.ts).
+    const h = w.trailUntil === undefined ? fenceH : fenceH * Math.max(0.08, trailLife(w, simNow()));
+    for (const s of segs) pushBulged(out, s.start, s.end, w.thickness, h, false);
   }
 
   // The cut being drawn: each direction's finished legs, then the partial one.
@@ -162,7 +166,8 @@ export class Walls3D {
     // Nothing standing changed since the last frame: the matrices already
     // uploaded are right. A fence being drawn moves its tip every frame and a
     // struck fence bulges for half a second, so those keep the rebuild.
-    const still = game.activeWalls.length === 0 && getActiveImpactCount() === 0;
+    const still = game.activeWalls.length === 0 && getActiveImpactCount() === 0
+      && !game.walls.some(w => w.trailUntil !== undefined);
     const frameKey = still
       ? `${key}|${game.walls.length}|${heightScale}|${game.boardPolygon?.vertices.length ?? 0}|${game.arenaPolygon?.vertices.length ?? 0}`
       : "";

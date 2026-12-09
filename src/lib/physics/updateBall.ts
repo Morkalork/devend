@@ -49,6 +49,7 @@ import { updateBallEffects, triggerWallHit, bounceImpact, pinSquish } from "@/li
 import { captureSplatScene } from "@/lib/splatScene";
 import { findMoverDestructible, findObstacleDestructibleById, obstacleIdFromWallId, registerObjectHit, ballImpactDamage, punchesThrough, PUNCH_THROUGH_GRACE_MS, punchingThrough } from "@/lib/physics/destructibles";
 import { plowsThrough, plowSpeedAfter } from "@/lib/physics/plow";
+import { isOwnTrail } from "@/lib/physics/trail";
 import { registerFenceFracture } from "@/lib/physics/breakFenceWall";
 import { isWrecking } from "@/lib/bugBuffs";
 import { collectPhasedOut } from "@/lib/physics/phasing";
@@ -916,6 +917,8 @@ export function updateBall(
     // still in the list until processDestroys runs, and bouncing off them
     // would take back the thing the ball just earned.
     if (punchingThrough(ball, now) && obstacleIdFromWallId(wall.id) === ball.punchThroughId) continue;
+    // A Trailblazer passes through its own trail (physics/trail.ts).
+    if (wall.trailOf !== undefined && isOwnTrail(wall, ball)) continue;
 
     const vBefore = { x: ball.velocity.x, y: ball.velocity.y };
     const impactPoint = collideBallWithWall(ball, wall);
@@ -1206,13 +1209,18 @@ export function updateBall(
   const ballRegion = game.regions.find(r => r.id === ball.regionId);
   if (!ballRegion) return;
 
+  // Its own trail is no wall to a Trailblazer, here as in the collision above:
+  // judged against it, a ball that has just looped would read as cut off from
+  // every sample point and be thrown back across its own line.
+  const ownership = ball.ability === "trail" ? game.walls.filter(w => !isOwnTrail(w, ball)) : game.walls;
+
   // Use strict region ownership validation
-  const isInAssigned = isBallInRegion(ball.position, ballRegion, game.walls);
+  const isInAssigned = isBallInRegion(ball.position, ballRegion, ownership);
 
   if (isInAssigned) return; // Ball is valid in its assigned region
 
   // Ball escaped - try to find which region it's actually in
-  const actualRegion = findContainingRegion(ball.position, game.regions, game.walls);
+  const actualRegion = findContainingRegion(ball.position, game.regions, ownership);
 
   if (actualRegion) {
     // Ball moved to a different region - reassign it
@@ -1221,7 +1229,7 @@ export function updateBall(
   }
 
   // Ball is not in ANY region - use constraint system to recover
-  const constraint = constrainBallToRegion(ball, ballRegion, game.walls);
+  const constraint = constrainBallToRegion(ball, ballRegion, ownership);
 
   if (constraint.corrected) {
     ball.position = constraint.position;

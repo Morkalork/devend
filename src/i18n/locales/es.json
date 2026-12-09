@@ -2070,6 +2070,10 @@
       "plow": {
         "name": "Arado",
         "description": "Atraviesa el cristal: cada ladrillo que rompe la frena un paso, hasta que avanza a rastras entre los escombros."
+      },
+      "trailblazer": {
+        "name": "Rastreadora",
+        "description": "Deja tras de sí una valla que se desvanece en unos segundos. Cierra un hueco sobre su rastro con un solo corte."
       }
     },
     "bugs": {
@@ -3037,7 +3041,8 @@
       "hitBomb": "Golpea el ladrillo bomba y todo el grupo cae con él.",
       "lockBall": "Encierra la bola en un hueco pequeño y queda bloqueada. Un rincón tras un saliente, o cualquier esquina cerrada con dos vallas.",
       "lockBlast": "Encierra la Carga junto a los ladrillos. Dos segundos después de quedar bloqueada estalla y se los lleva.",
-      "plowThrough": "El Arado no rebota en el cristal. Alinéalo con la fila: cada ladrillo que rompe lo frena un paso."
+      "plowThrough": "El Arado no rebota en el cristal. Alinéalo con la fila: cada ladrillo que rompe lo frena un paso.",
+      "layTrail": "La Rastreadora deja tras de sí una valla que se desvanece. Lee su camino y un solo corte sobre el rastro cierra un hueco."
     }
   },
   "boardInfo": {

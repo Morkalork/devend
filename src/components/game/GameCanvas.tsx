@@ -156,6 +156,7 @@ import { GameCallbacks } from "@/lib/physics/gameCallbacks";
 import { applyCutFn, settleBrickHeldLocksFn, checkSpaceWin, evaluateWinConditions, countBallsInPlay } from "@/lib/physics/applyCut";
 import { updateFenceWallFn, clearFreeze } from "@/lib/physics/updateFenceWall";
 import { processWallBreaksFn } from "@/lib/physics/breakFenceWall";
+import { expireTrails } from "@/lib/physics/trail";
 import { processDestroysFn } from "@/lib/physics/destructibles";
 import { dematerializeArmedLaunchers } from "@/lib/physics/launcherShell";
 import { pushBonusEarned } from "@/lib/pushLuck";
@@ -1947,6 +1948,7 @@ export function GameCanvas({
           setRemainingPercent,
           onFenceBroke: () => { playFenceBreakSound(); vibrateFenceBreak(); },
         }),
+      expireTrails: () => expireTrails(game, simNow(), { repaintRegionCanvas, setRemainingPercent }),
       settleLaunchers: () =>
         dematerializeArmedLaunchers(game, { repaintRegionCanvas, setRemainingPercent }, simNow()),
       squashBugs: () => {

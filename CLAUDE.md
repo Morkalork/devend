@@ -84,7 +84,7 @@ after every map, the hours spent at the shop after a boss, a build of six,
 `public/cards.yml`; the classic store and `upgrades.yml` remain behind an
 Admin toggle), **GUEST_BALLS_PLAN.md** for the guests: balls the map deals on
 top of the roster, shown in the brief (the Payload, which locks with a bang,
-the Plow, which drives through bricks, built; the Trailblazer planned), **BALL_TREE_PLAN.md** for the plan to replace the cards with
+the Plow, which drives through bricks, and the Trailblazer, which lays its own fading fence; all three built), **BALL_TREE_PLAN.md** for the plan to replace the cards with
 an upgrade tree where the balls are the player's (one super ball or a fleet
 of good ones; no map balls; phases 1 to 4 built: the roster, the rungs' rules,
 `public/tree.yml` and the tree stage; the tree is dealt per run, its families

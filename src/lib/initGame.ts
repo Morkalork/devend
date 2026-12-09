@@ -65,6 +65,7 @@ import { armAutoscaler, BOSS_AUTOSCALE_MAX, DEFAULT_AUTOSCALE_MAX } from "@/lib/
 import { armFeatureFlag } from "@/lib/physics/featureFlag";
 import { armPayload } from "@/lib/physics/payload";
 import { DEFAULT_PLOW_SPEED_LOSS } from "@/lib/physics/plow";
+import { armTrail } from "@/lib/physics/trail";
 import {
   getVarietyDecorationConfig,
   applyRectVariation,
@@ -177,6 +178,10 @@ export function createBall(
   // Plow: the step it loses per brick, scaled as its speed is.
   if (type.ability === "plow") {
     ball.plowSpeedLoss = (type.plowSpeedLoss ?? DEFAULT_PLOW_SPEED_LOSS) * speedScale;
+  }
+  // Trailblazer: how long its trail stands.
+  if (type.ability === "trail") {
+    armTrail(ball, type.trailSeconds);
   }
   return ball;
 }

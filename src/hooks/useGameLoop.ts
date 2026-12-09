@@ -39,6 +39,7 @@ import { applyLodestones } from "@/lib/physics/lodestone";
 import { easeAutoscalers } from "@/lib/physics/autoscale";
 import { tickFeatureFlags } from "@/lib/physics/featureFlag";
 import { tickPayloads } from "@/lib/physics/payload";
+import { tickTrails } from "@/lib/physics/trail";
 import { clearFreeze } from "@/lib/physics/updateFenceWall";
 import { recordFrame, recordCut, recordBg } from "@/lib/rendering/perfStats";
 import { collectDeliveries, releaseReservedSpace } from "@/lib/physics/deliveryBox";
@@ -86,6 +87,8 @@ export interface GameLoopCallbacks {
   render: () => void;
   /** Called when fences ran out of durability this frame. */
   processWallBreaks?: () => void;
+  /** Called once per frame: a Trailblazer's trail fades or hardens (physics/trail.ts). */
+  expireTrails?: () => void;
   /** Called when a black ball destroyed a mirror/mover this frame. */
   processDestroys?: () => void;
   /**
@@ -532,6 +535,8 @@ export function createGameLoop(
       tickFeatureFlags(game.balls, game.activePlaySeconds);
       // A locked Payload's fuse; its blast is queued for the destroy pass.
       tickPayloads(game, simNow());
+      // A Trailblazer lays the next piece of its trail once it has moved a step.
+      tickTrails(game, simNow());
 
       // Control Freak first: what the player is doing to a mover decides
       // whether the map gets to move it at all this step.
@@ -721,6 +726,11 @@ export function createGameLoop(
     // fixed-step loop — breaking rebuilds regions, too heavy per step)
     if (game.pendingWallBreaks.length > 0) {
       callbacks.processWallBreaks?.();
+    }
+    // A Trailblazer's trail fades where both sides are live, and hardens
+    // where one is claimed (physics/trail.ts). Same cadence, same reason.
+    if (game.walls.some(w => w.trailUntil !== undefined)) {
+      callbacks.expireTrails?.();
     }
 
     // Remove mirrors/movers a black ball finished off this frame (rebuilds

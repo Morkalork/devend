@@ -370,7 +370,8 @@ export type BriefAction =
   | "hitBomb"      // one hit on the bomb brick takes the cluster
   | "lockBall"     // a fence shuts a ball in a nook and it locks
   | "lockBlast"    // the Payload guest: locked beside the bricks, its fuse runs, the blast takes them
-  | "plowThrough"; // the Plow guest: straight through a row of bricks, slower with each
+  | "plowThrough"  // the Plow guest: straight through a row of bricks, slower with each
+  | "layTrail";    // the Trailblazer guest: its trail behind it, one cut closes a pocket on it
 export type BriefHow =
   | "fenceDown"        // fence empty board away so the ball comes back sooner
   | "fenceBehindDoor"  // fence the ball in once it is through the door

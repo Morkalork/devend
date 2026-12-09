@@ -33,6 +33,7 @@ import { applyLodestones } from "@/lib/physics/lodestone";
 import { easeAutoscalers } from "@/lib/physics/autoscale";
 import { tickFeatureFlags } from "@/lib/physics/featureFlag";
 import { tickPayloads } from "@/lib/physics/payload";
+import { expireTrails, tickTrails } from "@/lib/physics/trail";
 import { updateMoversFn } from "@/lib/physics/updateMovers";
 import { collectPhasedOut, tickPhasing } from "@/lib/physics/phasing";
 import { updateBall } from "@/lib/physics/updateBall";
@@ -486,6 +487,7 @@ export function stepBot(ctx: BotGame, dt: number = PHYSICS_STEP): void {
   easeAutoscalers(game.balls, dt);
   tickFeatureFlags(game.balls, game.activePlaySeconds);
   tickPayloads(game, simNow());
+  tickTrails(game, simNow());
   // Control Freak decides whether the map gets to move a mover at all this
   // step, so it runs before the movers do. Inert for the bot, which never
   // grabs anything - and here because a pass the harness silently omits is how
@@ -632,6 +634,7 @@ export function stepBot(ctx: BotGame, dt: number = PHYSICS_STEP): void {
   // three end-of-frame passes came to be missing from it before.
   tickDrills(game, dt);
   if (game.pendingWallBreaks.length > 0) processWallBreaksFn(game, callbacks);
+  expireTrails(game, simNow(), callbacks);
   // A boss's Rollback rides the destroy pass (mapBeats.ts), so it runs it too.
   if (game.pendingDestroys.length > 0 || (game.pendingRollbacks?.length ?? 0) > 0 || (game.pendingBlasts?.length ?? 0) > 0) {
     processDestroysFn(game, callbacks, levelNumber, modifiers);

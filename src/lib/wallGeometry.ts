@@ -46,6 +46,14 @@ export interface Wall {
   portal?: PortalSpec;
   /** ms timestamp when the fence segment was drawn; absent on board edges / obstacles */
   createdAt?: number;
+  /**
+   * A Trailblazer's trail (GUEST_BALLS_PLAN.md): the id of the ball that laid
+   * it, which passes through it, and the sim ms it fades at. A piece that
+   * borders claimed ground when its time is up hardens into an ordinary fence
+   * instead (physics/trail.ts), and loses `trailUntil`.
+   */
+  trailOf?: string;
+  trailUntil?: number;
   /** Cached `id.startsWith("board-")`, filled lazily by the physics hot loop. */
   isBoardEdge?: boolean;
   /** Cached segment AABB (endpoints only, uninflated), filled lazily by the physics hot loop. */

@@ -117,7 +117,51 @@ export function drawAction(g: Graphics, action: BriefAction, u: number): void {
     case "lockBall": drawLockBall(g, u); break;
     case "lockBlast": drawLockBlast(g, u); break;
     case "plowThrough": drawPlowThrough(g, u); break;
+    case "layTrail": drawLayTrail(g, u); break;
   }
+}
+
+/** The Trailblazer guest: an arc of trail behind it, and one cut from the top that closes the pocket above the arc. */
+function drawLayTrail(g: Graphics, u: number): void {
+  const cut = ACTION_HITS.layTrail[0];
+  // The ball's arc, left to right over the top of the board, run by 0.6 of the loop.
+  const arc = (k: number): Pt => ({ x: lerp(30, 268, k), y: 86 - 62 * Math.sin(k * Math.PI) });
+  const travel = Math.min(1, u / 0.6);
+  // The trail: the arc behind the ball, each piece fading with its age.
+  const pieces = 26;
+  for (let i = 1; i <= pieces; i++) {
+    const k0 = (i - 1) / pieces, k1 = i / pieces;
+    if (k1 > travel) {
+      break;
+    }
+    const age = (travel - k1) * 0.6;
+    const alpha = Math.max(0, 1 - age / 0.75);
+    if (alpha <= 0) {
+      continue;
+    }
+    const a = arc(k0), b = arc(k1);
+    g.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ width: 3, color: INK.fence, alpha, cap: "round" });
+  }
+  // The cut from the top onto the trail's crest.
+  const grow = phase(u, cut - 0.14, cut);
+  if (grow > 0) {
+    fence(g, { x: 149, y: 2 }, { x: 149, y: lerp(2, 24, easeOut(grow)) });
+  }
+  // The pocket between the cut, the arc and the top edge is claimed.
+  if (u >= cut) {
+    const k = 0.9 * phase(u, cut, cut + 0.14);
+    const pts: number[] = [149, 2, 268, 2];
+    for (let i = 20; i >= 10; i--) {
+      const p = arc(i / 20);
+      pts.push(p.x, p.y);
+    }
+    g.poly(pts).fill({ color: INK.claimed, alpha: k });
+  }
+  const p = arc(travel);
+  const r = 11;
+  g.circle(p.x, p.y, r).fill(0x7ef0b2);
+  g.moveTo(p.x - r * 0.55, p.y - r * 0.35).quadraticCurveTo(p.x - r * 0.2, p.y - r * 0.95, p.x + r * 0.3, p.y - r * 0.7)
+    .stroke({ width: 2, color: INK.ballLight, cap: "round" });
 }
 
 /** The Payload guest: fenced in beside the bricks, locked, the fuse runs, the blast takes them. */

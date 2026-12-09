@@ -35,3 +35,9 @@ export const LADDER_SAMPLE_PLOW: LevelConfig = {
   ...LADDER_SAMPLE_BRICKS, id: "level-plow-sample", name: "Bulldozer", guest: "plow",
   brief: { action: "plowThrough", how: "fenceDown" },
 };
+
+/** Map 2's board dealing the Trailblazer as its guest. */
+export const LADDER_SAMPLE_TRAIL: LevelConfig = {
+  ...LADDER_SAMPLE_BRICKS, id: "level-trail-sample", name: "Tracer", guest: "trailblazer",
+  brief: { action: "layTrail", how: "fenceDown" },
+};

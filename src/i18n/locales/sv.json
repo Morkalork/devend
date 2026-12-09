@@ -2070,6 +2070,10 @@
       "plow": {
         "name": "Plog",
         "description": "Går rakt genom glas: varje tegelsten den krossar saktar ner den ett steg, tills den kryper i bråten."
+      },
+      "trailblazer": {
+        "name": "Spårläggare",
+        "description": "Lägger ett staket bakom sig som bleknar på några sekunder. Stäng en ficka på dess spår med ett enda snitt."
       }
     },
     "bugs": {
@@ -3037,7 +3041,8 @@
       "hitBomb": "Träffa bombtegelstenen så går hela klungan med.",
       "lockBall": "Staketa in bollen i en liten ficka så låses den. En nisch bakom en kant, eller vilket hörn som helst stängt med två staket.",
       "lockBlast": "Staketa in Lasten intill tegelstenarna. Två sekunder efter låset smäller den och tar dem med sig.",
-      "plowThrough": "Plogen studsar inte mot glas. Rikta den längs raden: varje tegelsten den krossar saktar ner den ett steg."
+      "plowThrough": "Plogen studsar inte mot glas. Rikta den längs raden: varje tegelsten den krossar saktar ner den ett steg.",
+      "layTrail": "Spårläggaren lämnar ett staket efter sig som bleknar. Läs dess väg, och ett snitt mot spåret stänger en ficka."
     }
   },
   "boardInfo": {
