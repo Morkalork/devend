@@ -184,6 +184,31 @@ describe("claimed ground is one big wall", () => {
     }
   });
 
+  it("and the rim runs on to a pillar's corner: no gap beside a solid standing across the edge", () => {
+    // The jambs (437..463 wide) stand in the claimed side. A crater whose edge
+    // passes a cell from a jamb used to stop short of it, because the ground
+    // beside a solid is held by its own wall and never read as claimed.
+    for (const [cx, cy, radius] of [[450, 282, 70], [440, 400, 50], [450, 450, 100]] as const) {
+      const game = build(1);
+      fence(game, 450, 45, 450, 855);
+      claimRightOf(game, 452);
+      carveBlast(game, { x: cx, y: cy }, radius);
+      const rims = game.walls.filter(w => w.cutId && !w.isObstacleBoundary);
+      const solids = game.walls.filter(w => w.isObstacleBoundary);
+      const gaps: number[] = [];
+      for (let deg = 0; deg < 360; deg += 3) {
+        const a = deg * Math.PI / 180;
+        const p = { x: cx + Math.cos(a) * radius, y: cy + Math.sin(a) * radius };
+        if (p.x < 452 + 12) continue;
+        // A rim wall, or the pillar's own wall where the circle runs into it.
+        const walled = rims.some(w => pointToSegmentDistance(p, w.start, w.end) <= 5)
+          || solids.some(w => pointToSegmentDistance(p, w.start, w.end) <= 8);
+        if (!walled) gaps.push(deg);
+      }
+      expect(gaps, `blast at ${cx},${cy} r${radius}: unwalled degrees`).toEqual([]);
+    }
+  });
+
   it("a chunk blown out with no way in closes straight back up", () => {
     const game = build(1);
     fence(game, 450, 45, 450, 855);

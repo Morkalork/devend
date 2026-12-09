@@ -314,6 +314,23 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
     const i = worldToGridIndex(grid, x, y);
     return i >= 0 && grid.cells[i] === CellState.ACTIVE;
   };
+  // In the band a solid's own wall holds round itself (its edge walls'
+  // corridor), but not inside the solid. Ground there is "held", so it never
+  // reads as claimed, and the rim used to stop a cell short of a pillar
+  // standing across the crater's edge: a gap at its corner a ball could take
+  // into the claimed ground beyond. The breakables keep their own rule above.
+  const solidWalls = game.walls.filter(w => w.isObstacleBoundary);
+  const breakablePolys = new Set((game.destructibles ?? []).map(d => d.obstaclePolygon).filter((p): p is Polygon => !!p));
+  const solidPolys = game.obstaclePolygons.filter(p => !breakablePolys.has(p));
+  const besideSolid = (x: number, y: number): boolean => {
+    // Judged at the cell's centre, as claimedAt judges "held".
+    const i = worldToGridIndex(grid, x, y);
+    if (i < 0) return false;
+    const col = i % grid.width, row = (i - col) / grid.width;
+    const p = { x: grid.originX + (col + 0.5) * cs, y: grid.originY + (row + 0.5) * cs };
+    if (solidPolys.some(poly => pointInPolygon(p, poly))) return false;
+    return solidWalls.some(w => pointToSegmentDistance(p, w.start, w.end) <= (w.thickness ?? 6) / 2 + cs / 2);
+  };
   for (const seam of seams) {
     const dx = seam.b.x - seam.a.x, dy = seam.b.y - seam.a.y;
     const len = Math.hypot(dx, dy);
@@ -364,7 +381,18 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
         const ox = mx + s * nx * rimOff, oy = my + s * ny * rimOff;
         const dx2 = mx - s * nx * cs * 2.5, dy2 = my - s * ny * cs * 2.5;
         const inside = liveAt(ix, iy) || (insideBreakable(ix, iy) && liveAt(dx2, dy2));
-        open = inside && (claimedAt(ox, oy) || breakableBorderingClaimed(ox, oy));
+        // Beside a solid, the first ground clear of its band decides: claimed,
+        // and the rim runs on to the solid's corner.
+        let beyond = false;
+        if (besideSolid(ox, oy)) {
+          for (let k = 2; k <= 4 && !beyond; k++) {
+            const bx = mx + s * nx * rimOff * k, by = my + s * ny * rimOff * k;
+            if (besideSolid(bx, by)) continue;
+            beyond = claimedAt(bx, by);
+            break;
+          }
+        }
+        open = inside && (claimedAt(ox, oy) || breakableBorderingClaimed(ox, oy) || beyond);
       } else {
         open = (l && cr) || (r && cl);
       }

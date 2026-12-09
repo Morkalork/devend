@@ -506,9 +506,10 @@ everything solid in reach, not only the breakables:
   as they stood before the walk); and each piece was rasterized into the grid
   as it was laid, turning the next step's inside sample from live to removed
   (now rasterized after the walk). `blastCarve.test.ts` pins it: every point of
-  the claimed arc has a rim wall within 5 px. The rim does not run along a
-  solid's side (held ground), so a pillar standing across the crater's edge in
-  claimed ground still leaves the gap from its corner to the rim's start.
+  the claimed arc has a rim wall within 5 px. Beside a solid (the band its own
+  wall holds, which never reads as claimed) the first ground clear of that
+  band decides, so the rim runs on to the corner of a pillar standing across
+  the crater's edge instead of stopping a cell short of it.
 - Deterministic (array order, `generateWallId`), so both phones of a pair
   carve the same board. Renderer caches keyed on the obstacle list read
   `game.obstacleVersion`, which a carve bumps.
