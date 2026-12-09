@@ -3026,7 +3026,7 @@
       "bounceKick": "Un parachoques devuelve la bola más rápido. Los golpes rápidos rompen más.",
       "breakCore": "Atraviesa la coraza y golpea el núcleo hasta que caiga.",
       "hitBomb": "Golpea el ladrillo bomba y todo el grupo cae con él.",
-      "lockBall": "Encierra la bola en un hueco pequeño y queda bloqueada."
+      "lockBall": "Encierra la bola en un hueco pequeño y queda bloqueada. Un rincón tras un saliente, o cualquier esquina cerrada con dos vallas."
     }
   },
   "boardInfo": {

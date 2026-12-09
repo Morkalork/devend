@@ -1101,7 +1101,7 @@
       "bounceKick": "A bumper kicks the ball back faster. Faster hits break more.",
       "breakCore": "Break through the shell, then pound the core until it goes.",
       "hitBomb": "Hit the bomb brick and the whole cluster goes with it.",
-      "lockBall": "Fence the ball into a small pocket and it locks."
+      "lockBall": "Fence the ball into a small pocket and it locks. A nook behind a lip, or any corner closed with two fences."
     }
   },
   "boardInfo": {

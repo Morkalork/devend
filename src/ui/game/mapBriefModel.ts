@@ -139,7 +139,7 @@ export function goalFigure(goal: BriefGoal): { big: string; small: string } {
 
 /** Seconds one loop of each action takes. */
 export const ACTION_PERIOD: Record<BriefAction, number> = {
-  breakBrick: 2.6, breakSlab: 3.9, throughDoor: 3.2, bounceKick: 2.8, breakCore: 3.4, hitBomb: 3.0, lockBall: 3.0,
+  breakBrick: 2.6, breakSlab: 3.9, throughDoor: 3.2, bounceKick: 2.8, breakCore: 3.4, hitBomb: 3.0, lockBall: 6.0,
 };
 
 export const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
@@ -166,5 +166,6 @@ export const ACTION_HITS: Record<BriefAction, number[]> = {
   bounceKick: [0.35, 0.6],
   breakCore: [0.45, 0.9],
   hitBomb: [0.45],
-  lockBall: [0.72],
+  // Two locks: the nook behind a lip, then a bare corner closed with two fences.
+  lockBall: [0.36, 0.89],
 };

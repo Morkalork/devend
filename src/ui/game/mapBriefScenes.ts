@@ -243,24 +243,56 @@ function drawHitBomb(g: Graphics, u: number): void {
 }
 
 function drawLockBall(g: Graphics, u: number): void {
-  const lock = ACTION_HITS.lockBall[0];
-  // A corner nook: the lip, and the mouth a fence closes.
-  g.rect(196, 40, 98, 8).fill(INK.solid);
-  const grow = phase(u, 0.38, 0.58);
-  if (grow > 0) {
-    fence(g, { x: 196, y: 2 }, { x: 196, y: lerp(2, 40, easeOut(grow)) });
+  // Two locks in one loop, so the lesson is the pocket and not one nook: first
+  // the corner nook behind a lip, closed with one fence; then a bare corner,
+  // closed with two. Each act redraws the board from clean.
+  const [lockA, lockB] = ACTION_HITS.lockBall;
+  if (u < 0.5) {
+    const a = u / 0.5;
+    const lock = lockA / 0.5;
+    g.rect(196, 40, 98, 8).fill(INK.solid);
+    const grow = phase(a, 0.3, 0.5);
+    if (grow > 0) {
+      fence(g, { x: 196, y: 2 }, { x: 196, y: lerp(2, 40, easeOut(grow)) });
+    }
+    if (a >= 0.5) {
+      const k = 0.9 * phase(a, 0.5, 0.62);
+      g.rect(2, 2, 194, 106).fill({ color: INK.claimed, alpha: k });
+      g.rect(196, 48, 98, 60).fill({ color: INK.claimed, alpha: k });
+    }
+    const wander = a < lock ? { x: 245 + 30 * Math.sin(a * 14), y: 22 + 10 * Math.cos(a * 11) } : { x: 245, y: 22 };
+    ball(g, wander, 10);
+    const k = phase(a, lock, lock + 0.16);
+    if (k > 0) {
+      padlock(g, { x: 245, y: 24 }, 0.6 + 0.4 * easeOut(k));
+      flash(g, { x: 245, y: 22 }, k, 18);
+    }
+    return;
   }
-  if (u >= 0.58) {
-    g.rect(2, 2, 194, 106).fill({ color: INK.claimed, alpha: 0.9 * phase(u, 0.58, 0.7) });
-    g.rect(196, 48, 98, 60).fill({ color: INK.claimed, alpha: 0.9 * phase(u, 0.58, 0.7) });
+  const b = (u - 0.5) / 0.5;
+  const lock = (lockB - 0.5) / 0.5;
+  // Fence one: down the board, a strip's width from the left wall.
+  const grow1 = phase(b, 0.18, 0.38);
+  if (grow1 > 0) {
+    fence(g, { x: 70, y: 2 }, { x: 70, y: lerp(2, 108, easeOut(grow1)) });
   }
-  // The ball, loose in the nook until it locks; then it holds still and the lock shows.
-  const wander = u < lock ? { x: 245 + 30 * Math.sin(u * 14), y: 22 + 10 * Math.cos(u * 11) } : { x: 245, y: 22 };
+  if (b >= 0.38) {
+    g.rect(70, 2, 224, 106).fill({ color: INK.claimed, alpha: 0.9 * phase(b, 0.38, 0.5) });
+  }
+  // Fence two: across the strip, above the ball, and the strip above it goes.
+  const grow2 = phase(b, 0.52, 0.66);
+  if (grow2 > 0) {
+    fence(g, { x: 2, y: 62 }, { x: lerp(2, 70, easeOut(grow2)), y: 62 });
+  }
+  if (b >= 0.66) {
+    g.rect(2, 2, 68, 60).fill({ color: INK.claimed, alpha: 0.9 * phase(b, 0.66, 0.76) });
+  }
+  const wander = b < lock ? { x: 36 + 14 * Math.sin(b * 13), y: 84 + 10 * Math.cos(b * 9) } : { x: 36, y: 84 };
   ball(g, wander, 10);
-  const k = phase(u, lock, lock + 0.16);
+  const k = phase(b, lock, lock + 0.16);
   if (k > 0) {
-    padlock(g, { x: 245, y: 24 }, 0.6 + 0.4 * easeOut(k));
-    flash(g, { x: 245, y: 22 }, k, 18);
+    padlock(g, { x: 36, y: 86 }, 0.6 + 0.4 * easeOut(k));
+    flash(g, { x: 36, y: 84 }, k, 18);
   }
 }
 
