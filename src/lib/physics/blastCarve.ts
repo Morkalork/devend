@@ -326,7 +326,14 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
   // edge, and a cell short of the fence the crater cut: gaps a ball could
   // take into the claimed ground beyond. Inside a breakable,
   // breakableBorderingClaimed above has the say.
-  const solidWalls = game.walls.filter(w => !(w.isBoardEdge ?? w.id.startsWith("board-")));
+  const boardWalls = game.walls.filter(w => w.isBoardEdge ?? w.id.startsWith("board-"));
+  const solidWalls = game.walls.filter(w => !boardWalls.includes(w));
+  // Off the board: no cell, or a cell outside the board's polygon. Never
+  // decides anything; the frame stands there.
+  const offBoard = (x: number, y: number): boolean => {
+    const p = cellCentre(x, y);
+    return !p || (!!game.boardPolygon && !pointInPolygon(p, game.boardPolygon));
+  };
   const standing = (game.destructibles ?? []).filter(d => !d.destroyed && d.obstaclePolygon).map(d => d.obstaclePolygon as Polygon);
   const band = (6 / 2) + cs / 2;
   const cellCentre = (x: number, y: number): Vector2 | null => {
@@ -340,12 +347,15 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
     const p = cellCentre(x, y);
     if (!p || game.obstaclePolygons.some(poly => pointInPolygon(p, poly))) return false;
     if (solidWalls.some(w => pointToSegmentDistance(p, w.start, w.end) <= (w.thickness ?? 6) / 2 + cs / 2)) return true;
+    if (boardWalls.some(w => pointToSegmentDistance(p, w.start, w.end) <= (w.thickness ?? 6) / 2 + cs / 2)) return true;
     return standing.some(poly => nearOutline(p, poly, band));
   };
   // The wall whose band the cell is in, for the walk across it below.
   const heldWallAt = (x: number, y: number): Wall | undefined => {
     const p = cellCentre(x, y);
-    return p ? solidWalls.find(w => pointToSegmentDistance(p, w.start, w.end) <= (w.thickness ?? 6) / 2 + cs / 2) : undefined;
+    if (!p) return undefined;
+    return solidWalls.find(w => pointToSegmentDistance(p, w.start, w.end) <= (w.thickness ?? 6) / 2 + cs / 2)
+      ?? boardWalls.find(w => pointToSegmentDistance(p, w.start, w.end) <= (w.thickness ?? 6) / 2 + cs / 2);
   };
   const solidAt = (x: number, y: number): Polygon | undefined => {
     const p = cellCentre(x, y);
@@ -410,10 +420,19 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
         // corner, so the solid itself decides: one that borders claimed ground
         // gets the rim along its face.
         let beyond = false;
-        if (besideSolid(ox, oy)) {
+        // The sample straight inside a solid, across a strip narrower than a
+        // cell (the lip's underside a few px off the edge): the solid decides
+        // as above. Not where the edge IS the solid's outline (a carved wall's
+        // new face has its own wall along the circle).
+        const straight = solidAt(ox, oy);
+        if (straight && !nearOutline({ x: mx, y: my }, straight, RIM_THICKNESS)) {
+          beyond = polyBordersClaimed(straight);
+        }
+        if (!beyond && besideSolid(ox, oy)) {
           let decided = false;
           for (let k = 2; k <= 4 && !decided; k++) {
             const bx = mx + s * nx * rimOff * k, by = my + s * ny * rimOff * k;
+            if (offBoard(bx, by)) break;
             const solid = solidAt(bx, by);
             if (solid) { beyond = polyBordersClaimed(solid); decided = true; break; }
             if (besideSolid(bx, by)) continue;
@@ -421,14 +440,16 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
             decided = true;
           }
           // Still in the band: the edge runs along the wall (the cut fence,
-          // where the crater meets it), so cross the band the wall's own way,
-          // on the side of the wall the sample is, and let the ground past
-          // the band decide.
+          // where the crater meets it, or the frame where the crater touches
+          // the board's edge), so cross the band the wall's own way, on the
+          // side of the wall the sample is (the board's inside, for the
+          // frame), and let the ground past the band decide.
           const held = decided ? undefined : heldWallAt(ox, oy);
           if (held) {
             const wdx = held.end.x - held.start.x, wdy = held.end.y - held.start.y, wl = Math.hypot(wdx, wdy) || 1;
             let wnx = -wdy / wl, wny = wdx / wl;
-            if (wnx * (ox - held.start.x) + wny * (oy - held.start.y) < 0) { wnx = -wnx; wny = -wny; }
+            const sideX = boardWalls.includes(held) ? mx : ox, sideY = boardWalls.includes(held) ? my : oy;
+            if (wnx * (sideX - held.start.x) + wny * (sideY - held.start.y) < 0) { wnx = -wnx; wny = -wny; }
             for (let k = 1; k <= 3; k++) {
               const bx = ox + wnx * cs * k, by = oy + wny * cs * k;
               const solid = solidAt(bx, by);

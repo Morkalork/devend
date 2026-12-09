@@ -192,7 +192,7 @@ describe("claimed ground is one big wall", () => {
       const game = build(1);
       fence(game, 450, 45, 450, 855);
       claimRightOf(game, 452);
-      carveBlast(game, { x: cx, y: cy }, radius);
+      const carved = carveBlast(game, { x: cx, y: cy }, radius);
       const rims = game.walls.filter(w => w.cutId && !w.isObstacleBoundary);
       const solids = game.walls.filter(w => w.isObstacleBoundary);
       const gaps: number[] = [];
@@ -206,6 +206,13 @@ describe("claimed ground is one big wall", () => {
         if (!walled) gaps.push(deg);
       }
       expect(gaps, `blast at ${cx},${cy} r${radius}: unwalled degrees`).toEqual([]);
+      // And no rim doubles the carved jamb's new face, which runs along the circle itself.
+      const carvedFaces = solids.filter(w => Math.abs(Math.hypot((w.start.x + w.end.x) / 2 - cx, (w.start.y + w.end.y) / 2 - cy) - radius) < 3);
+      if (carved.wallsCarved > 0) expect(carvedFaces.length).toBeGreaterThan(0);
+      for (const r of rims) {
+        const m = { x: (r.start.x + r.end.x) / 2, y: (r.start.y + r.end.y) / 2 };
+        expect(carvedFaces.some(f => pointToSegmentDistance(m, f.start, f.end) <= 2), `rim at ${m.x.toFixed(0)},${m.y.toFixed(0)} doubles a carved face`).toBe(false);
+      }
     }
   });
 
@@ -289,6 +296,34 @@ describe("claimed ground is one big wall", () => {
         const nearest = Math.min(...closers.map(w => pointToSegmentDistance(e, w.start, w.end)));
         expect(nearest, `blast at ${cx},${cy} r${radius}: fence end ${e.x},${e.y.toFixed(0)}`).toBeLessThanOrEqual(game.spaceGrid!.cellSize);
       }
+    }
+  });
+
+  it("and on to the board's edge: no gap along the frame where the crater touches it", () => {
+    // Claimed ground against the board's right edge and top (the board runs
+    // 45..855); craters through the fence at x = 780 that run out over the frame.
+    for (const [cx, cy, radius] of [[815, 450, 100], [795, 300, 80], [815, 120, 90], [830, 700, 60]] as const) {
+      const game = build(1);
+      fence(game, 780, 45, 780, 855);
+      claimRightOf(game, 782);
+      const xs = game.boardPolygon!.vertices.map(v => v.x), ys = game.boardPolygon!.vertices.map(v => v.y);
+      const right = Math.max(...xs), top = Math.min(...ys);
+      carveBlast(game, { x: cx, y: cy }, radius);
+      const rims = game.walls.filter(w => w.cutId && !w.isObstacleBoundary);
+      const solids = game.walls.filter(w => w.isObstacleBoundary);
+      const gaps: number[] = [];
+      for (let deg = 0; deg < 360; deg += 3) {
+        const a = deg * Math.PI / 180;
+        const p = { x: cx + Math.cos(a) * radius, y: cy + Math.sin(a) * radius };
+        if (p.x < 782 + 12) continue;
+        // On the frame the frame stands, and under the nook's lip its own
+        // wall; everywhere else on the claimed side a rim.
+        if (p.x > right - 8 || p.y < top + 8) continue;
+        const walled = rims.some(w => pointToSegmentDistance(p, w.start, w.end) <= 5)
+          || solids.some(w => pointToSegmentDistance(p, w.start, w.end) <= 8);
+        if (!walled) gaps.push(deg);
+      }
+      expect(gaps, `blast at ${cx},${cy} r${radius}: unwalled degrees`).toEqual([]);
     }
   });
 

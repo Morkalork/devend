@@ -507,18 +507,22 @@ everything solid in reach, not only the breakables:
   as it was laid, turning the next step's inside sample from live to removed
   (now rasterized after the walk). `blastCarve.test.ts` pins it: every point of
   the claimed arc has a rim wall within 5 px. Beside a wall (the band a
-  solid's edge walls, a breakable's seal ring or a fence hold, which never
-  reads as claimed) the first ground clear of that band decides, so the rim
-  runs on to the corner of a pillar, a breakable slab or a brittle brick
-  standing across the crater's edge instead of stopping a cell short of it,
-  and on to the cut fence where the crater meets it. Where the edge runs along
-  a solid's face, that band is a strip a ball could follow round the corner,
-  so the solid decides: one that borders claimed ground gets the rim along its
-  face, one in live ground does not. Where it runs along a fence (at the
-  crossing), the band is crossed the fence's own way, on the sample's side,
-  and the ground past it decides. A step whose inside sample sits in such a
-  band counts the live crater a cell further in, as it does through a
-  breakable.
+  solid's edge walls, a breakable's seal ring, a fence or the board's frame
+  hold, which never reads as claimed) the first ground clear of that band
+  decides, so the rim runs on to the corner of a pillar, a breakable slab or
+  a brittle brick standing across the crater's edge instead of stopping a
+  cell short of it, on to the cut fence where the crater meets it, and on to
+  the frame where the crater runs out over the board's edge. Where the edge
+  runs along a solid's face, that band is a strip a ball could follow round
+  the corner, so the solid decides: one that borders claimed ground gets the
+  rim along its face, one in live ground does not; the same when the sample
+  lands straight inside the solid across a strip thinner than a cell, but
+  never where the edge is the solid's own carved face. Where it runs along a
+  fence (at the crossing) or the frame, the band is crossed the wall's own
+  way, on the sample's side (the board's inside, for the frame), and the
+  ground past it decides; off the board decides nothing. A step whose inside
+  sample sits in such a band counts the live crater a cell further in, as it
+  does through a breakable.
 - Deterministic (array order, `generateWallId`), so both phones of a pair
   carve the same board. Renderer caches keyed on the obstacle list read
   `game.obstacleVersion`, which a carve bumps.
