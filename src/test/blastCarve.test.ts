@@ -238,6 +238,60 @@ describe("claimed ground is one big wall", () => {
     }
   });
 
+  it("and on to a brittle brick's corner: no gap beside a brick standing across the edge", () => {
+    // A one-touch brick in the claimed side: walled for the ball as initGame
+    // does (brittle edges) but never sealed into the grid, with the crater's
+    // edge running through it or along its face.
+    for (const [cx, cy, radius] of [[450, 450, 100], [450, 430, 90], [445, 470, 80], [440, 445, 85], [500, 300, 100], [500, 550, 100]] as const) {
+      const game = build(1);
+      fence(game, 450, 45, 450, 855);
+      claimRightOf(game, 452);
+      const brick = { vertices: [{ x: 535, y: 410 }, { x: 585, y: 410 }, { x: 585, y: 440 }, { x: 535, y: 440 }] };
+      game.obstaclePolygons = [...game.obstaclePolygons, brick];
+      const edges = createWallsFromPolygon(brick, "obstacle-brick-x");
+      for (const w of edges) w.brittle = true;
+      game.walls = [...game.walls, ...edges];
+      game.destructibles = [...game.destructibles, { id: "brick-x", kind: "breakable", hits: 0, maxHits: 1, lastHitAt: 0, destroyed: false, brittle: true, obstaclePolygon: brick }];
+      carveBlast(game, { x: cx, y: cy }, radius);
+      const rims = game.walls.filter(w => w.cutId && !w.isObstacleBoundary);
+      const solids = game.walls.filter(w => w.isObstacleBoundary && !w.brittle);
+      const gaps: number[] = [];
+      for (let deg = 0; deg < 360; deg += 3) {
+        const a = deg * Math.PI / 180;
+        const p = { x: cx + Math.cos(a) * radius, y: cy + Math.sin(a) * radius };
+        if (p.x < 452 + 12) continue;
+        const inBrick = pointInPolygon(p, brick) || brick.vertices.some((v, i) => pointToSegmentDistance(p, v, brick.vertices[(i + 1) % 4]) <= 4);
+        if (inBrick) continue;
+        // A rim wall, or a jamb's own wall where the circle runs into one.
+        const walled = rims.some(w => pointToSegmentDistance(p, w.start, w.end) <= 5)
+          || solids.some(w => pointToSegmentDistance(p, w.start, w.end) <= 8);
+        if (!walled) gaps.push(deg);
+      }
+      expect(gaps, `blast at ${cx},${cy} r${radius}: unwalled degrees`).toEqual([]);
+    }
+  });
+
+  it("and meets the cut fence: no gap between the fence's end and the rim's", () => {
+    // The band beside the surviving fence piece is held ground and never read
+    // as claimed, so the rim used to stop a cell short of the fence, a strip
+    // a ball could follow into the claimed ground beside it.
+    for (const [cx, cy, radius] of [[450, 450, 100], [500, 300, 100], [480, 470, 80], [430, 440, 60]] as const) {
+      const game = build(1);
+      fence(game, 450, 45, 450, 855);
+      claimRightOf(game, 452);
+      carveBlast(game, { x: cx, y: cy }, radius);
+      // A rim wall, or a jamb's own wall where the circle meets the fence under one.
+      const closers = game.walls.filter(w => (w.cutId && !w.isObstacleBoundary) || w.isObstacleBoundary);
+      const pieces = game.walls.filter(w => w.fenceTypeId && !w.cutId && w.start.x === 450 && w.end.x === 450);
+      const ends = pieces.flatMap(w => [w.start, w.end]).filter(p => Math.abs(Math.hypot(p.x - cx, p.y - cy) - radius) < 1);
+      expect(ends.length).toBeGreaterThan(0);
+      for (const e of ends) {
+        const nearest = Math.min(...closers.map(w => pointToSegmentDistance(e, w.start, w.end)));
+        expect(nearest, `blast at ${cx},${cy} r${radius}: fence end ${e.x},${e.y.toFixed(0)}`).toBeLessThanOrEqual(game.spaceGrid!.cellSize);
+      }
+    }
+  });
+
   it("a chunk blown out with no way in closes straight back up", () => {
     const game = build(1);
     fence(game, 450, 45, 450, 855);
