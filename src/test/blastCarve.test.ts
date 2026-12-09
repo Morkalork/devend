@@ -158,6 +158,32 @@ describe("claimed ground is one big wall", () => {
     }
   });
 
+  it("and those sides are one thick border, not scraps: every point of the claimed arc has a rim wall", () => {
+    // Reported from the Monolith: the craters in claimed ground showed no
+    // border. The rim was laid in scraps, because each step's ground test
+    // sampled 9 px off a circle biting 15 px cells (the sample fell in a
+    // reopened cell just outside the edge) and read the rim walls already laid
+    // as holding the next step's sample.
+    for (const [cx, cy, radius] of [[450, 440, 70], [430, 480, 60], [450, 450, 90], [440, 420, 50]] as const) {
+      const game = build(1);
+      fence(game, 450, 45, 450, 855);
+      claimRightOf(game, 452);
+      carveBlast(game, { x: cx, y: cy }, radius);
+      const rims = game.walls.filter(w => w.cutId && !w.isObstacleBoundary);
+      const gaps: number[] = [];
+      for (let deg = 0; deg < 360; deg += 3) {
+        const a = deg * Math.PI / 180;
+        const p = { x: cx + Math.cos(a) * radius, y: cy + Math.sin(a) * radius };
+        // The arc on the claimed side, clear of where it meets the old fence
+        // (the circles sit in the door gap, clear of the jambs: a solid's side
+        // is held ground, which the rim does not run along).
+        if (p.x < 452 + 12) continue;
+        if (!rims.some(w => pointToSegmentDistance(p, w.start, w.end) <= 5)) gaps.push(deg);
+      }
+      expect(gaps, `blast at ${cx},${cy} r${radius}: unwalled degrees`).toEqual([]);
+    }
+  });
+
   it("a chunk blown out with no way in closes straight back up", () => {
     const game = build(1);
     fence(game, 450, 45, 450, 855);

@@ -496,6 +496,19 @@ everything solid in reach, not only the breakables:
   everywhere else, and a carved wall's old outline is walled where live meets
   claimed. A breakable's footprint no longer reopens a fence band that runs
   across it.
+- **The rim is one border.** Reported from the Monolith: the craters in claimed
+  ground showed no border, only scraps of one. Three things in the crater walk
+  were to blame and are fixed: the ground on each side was sampled 9 px off a
+  circle biting 15 px cells, inside a cell's half diagonal, so the sample
+  often fell in a reopened cell just outside the edge (now a whole cell off);
+  the "held by another wall" test was built over the live wall list, so each
+  rim piece laid made the next step read as held (now judged against the walls
+  as they stood before the walk); and each piece was rasterized into the grid
+  as it was laid, turning the next step's inside sample from live to removed
+  (now rasterized after the walk). `blastCarve.test.ts` pins it: every point of
+  the claimed arc has a rim wall within 5 px. The rim does not run along a
+  solid's side (held ground), so a pillar standing across the crater's edge in
+  claimed ground still leaves the gap from its corner to the rim's start.
 - Deterministic (array order, `generateWallId`), so both phones of a pair
   carve the same board. Renderer caches keyed on the obstacle list read
   `game.obstacleVersion`, which a carve bumps.

@@ -255,7 +255,12 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
   // and claimed ground on the other are walled again: the crater's sides where
   // the crater stayed open, and the fence put back wherever the hole did not
   // open right through it.
-  const heldAfter = heldByOther(game, grid);
+  // Judged against the walls as they stand BEFORE the seams are walled: the
+  // test is built over the live list, and a rim piece laid one step back used
+  // to read as "held" on the next step's sample, so the rim came out as scraps
+  // with a gap after each one. The new walls are collected and added at the end.
+  const heldAfter = heldByOther({ ...game, walls: [...game.walls] }, grid);
+  const laid: Wall[] = [];
   const now = simNow();
   const cutId = generateWallId();
   const claimedAt = (x: number, y: number): boolean => {
@@ -314,7 +319,7 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
     const len = Math.hypot(dx, dy);
     if (len < 1) continue;
     const steps = Math.max(1, Math.ceil(len / 8));
-    const nx = -dy / len, ny = dx / len, off = cs * 0.6;
+    const nx = -dy / len, ny = dx / len, off = cs * 0.6, rimOff = cs;
     let runStart = -1;
     const flush = (endStep: number) => {
       if (runStart < 0) return;
@@ -326,8 +331,7 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
       const w: Wall = seam.template
         ? { ...withoutCaches(seam.template), id: generateWallId(), start: a, end: b }
         : { id: generateWallId(), start: a, end: b, thickness: RIM_THICKNESS, createdAt: now, fenceTypeId: STANDARD_FENCE_ID, cutId };
-      w.rasterCells = rasterizeCutToGrid(grid, a, b, w.thickness ?? RIM_THICKNESS);
-      game.walls.push(w);
+      laid.push(w);
       result.rimWalls++;
     };
     for (let k = 0; k < steps; k++) {
@@ -352,8 +356,12 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
         // live crater just beyond it: a breakable sitting across the edge is
         // still a gap once it breaks.
         const s = (nx * (mx - centre.x) + ny * (my - centre.y)) > 0 ? 1 : -1;
-        const ix = mx - s * nx * off, iy = my - s * ny * off;
-        const ox = mx + s * nx * off, oy = my + s * ny * off;
+        // A whole cell off the edge on each side: the cells reopened are the
+        // ones whose centre fell inside the circle, so a sample closer than a
+        // cell's half diagonal can land in a reopened cell just outside the
+        // edge (or a claimed one just inside) and read the wrong ground.
+        const ix = mx - s * nx * rimOff, iy = my - s * ny * rimOff;
+        const ox = mx + s * nx * rimOff, oy = my + s * ny * rimOff;
         const dx2 = mx - s * nx * cs * 2.5, dy2 = my - s * ny * cs * 2.5;
         const inside = liveAt(ix, iy) || (insideBreakable(ix, iy) && liveAt(dx2, dy2));
         open = inside && (claimedAt(ox, oy) || breakableBorderingClaimed(ox, oy));
@@ -365,7 +373,12 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
     }
     flush(steps);
   }
-  if (result.rimWalls > 0) game.walls = [...game.walls];
+  // Rasterized only now: a band written into the grid mid-walk would turn the
+  // next step's inside sample from live to removed, and leave a gap after it.
+  for (const w of laid) {
+    w.rasterCells = rasterizeCutToGrid(grid, w.start, w.end, w.thickness ?? RIM_THICKNESS);
+  }
+  if (laid.length > 0) game.walls = [...game.walls, ...laid];
   return result;
 }
 
