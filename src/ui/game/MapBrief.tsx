@@ -111,7 +111,11 @@ export function MapBrief({ level, levelNumber, spec, clockSeconds, accent, width
   const drawHowGlyph = useCallback((g: Graphics) => drawHow(g, brief.how), [brief.how]);
 
   return (
-    <Pressable onTap={onTap} pressedAlpha={1} label="map-brief" layout={{
+    // No tap handler on the card itself: a tap bubbles up from whatever it
+    // landed on (usePress has no target check), so a card that dismissed on
+    // tap also dismissed on READ IT. The panels dismiss; the buttons do their
+    // own thing; the card's bare frame swallows the rest.
+    <Pressable pressedAlpha={1} label="map-brief" layout={{
       width, padding: CARD_PAD, gap: 12, borderRadius: RADIUS.lg,
       backgroundColor: ROLE.raised, borderWidth: 1, borderColor: tint(accent, 0.5),
     }}>
@@ -219,11 +223,16 @@ export function MapBriefModal({ level, levelNumber, spec, clockSeconds, criteria
   const [explain, setExplain] = useState<string | null>(null);
   useEffect(() => { setWords(startWithWords); }, [startWithWords, level.id]);
   const width = tutorialCardWidth(screen.width);
+  const full = { position: "absolute" as const, left: 0, top: 0, width: screen.width, height: screen.height };
   return (
-    <View layout={{ position: "absolute", left: 0, top: 0, width: screen.width, height: screen.height }} zIndex={60}>
+    <View layout={full} zIndex={60}>
       <Appear duration={0.2} layout={{ width: screen.width, height: screen.height }}>
-        <Pressable onTap={onDismiss} pressedAlpha={1} label="brief-dismiss"
-          layout={{ width: screen.width, height: screen.height, alignItems: "center", justifyContent: "center", padding: 24, gap: 14, backgroundColor: tint(0x000000, 0.75) }}>
+        {/* The scrim is a SIBLING of the card, as in the kit's Modal, never its
+            parent: a tap on a button inside the card must not bubble into
+            "tap anywhere to start". Outside the card, and the hint under it,
+            dismiss. */}
+        <Pressable onTap={onDismiss} pressedAlpha={1} label="brief-dismiss" layout={{ ...full, backgroundColor: tint(0x000000, 0.75) }} />
+        <View layout={{ ...full, alignItems: "center", justifyContent: "center", padding: 24, gap: 14 }}>
           <Appear fromY={12} duration={0.25}>
             {words ? (
               <AcceptanceTicket rows={criteria} levelNumber={levelNumber} levelId={level.id} levelName={level.name} levelPremise={level.premise}
@@ -242,8 +251,10 @@ export function MapBriefModal({ level, levelNumber, spec, clockSeconds, criteria
                 onRead={() => setWords(true)} onExplain={setExplain} onTap={onDismiss} />
             )}
           </Appear>
-          <Label text={t("brief.tapToStart")} size={TEXT.xs} font="display" letterSpacing={1.5} upper color={ROLE.muted} />
-        </Pressable>
+          <Pressable onTap={onDismiss} pressedAlpha={0.8} label="brief-start" layout={{ minHeight: 44, paddingLeft: 16, paddingRight: 16, alignItems: "center", justifyContent: "center" }}>
+            <Label text={t("brief.tapToStart")} size={TEXT.xs} font="display" letterSpacing={1.5} upper color={ROLE.muted} />
+          </Pressable>
+        </View>
       </Appear>
       {explain !== null && (
         <Modal screen={screen} onClose={() => setExplain(null)} accent={accent} maxWidth={360}>

@@ -112,6 +112,18 @@ describe("where the brief shows", () => {
     expect(screen).toMatch(/anyExplainerModal = !noCards && \(\s*briefOpen/);
   });
 
+  it("lets READ IT and PICTURES be tapped without starting the map", () => {
+    // Pixi taps bubble and usePress has no target check (reported: "tapping
+    // the Read It button starts the map"). So the card carries no tap of its
+    // own, and the scrim that dismisses is the card's sibling, not its parent.
+    const brief = src("ui/game/MapBrief.tsx");
+    const card = brief.slice(brief.indexOf('label="map-brief"') - 120, brief.indexOf('label="map-brief"'));
+    expect(card).not.toMatch(/onTap=/);
+    expect(brief).toMatch(/label="brief-dismiss" layout=\{\{ \.\.\.full/);
+    expect(brief).toMatch(/label="brief-read" onTap=\{onRead\}/);
+    expect(brief).toMatch(/label="brief-pictures" onTap=\{\(\) => setWords\(false\)\}/);
+  });
+
   it("is in the Admin gallery, pictures and words", () => {
     // Read from the source: the gallery imports the canvas kit, which jsdom cannot mount.
     const gallery = src("ui/dev/gallery/modals.tsx");
