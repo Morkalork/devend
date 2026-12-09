@@ -195,6 +195,16 @@ through maps 1-9, 20 runs; map 7 again at 30):
 | 8 Hot Path | 72% | Super Ball 95% | clock 63% | 87h | meets all |
 | 9 Merge Window | 68% | Earner 91% | walled-off bricks 63% | 118h | meets all |
 
+The guest maps, measured the same way on 2026-12-09 (every player through
+maps 1-12, 20 runs), with the guest as one more loose ball since the bot
+does not play a guest's tactic (GUEST_BALLS_PLAN.md):
+
+| Map | Casual | Best | Top loss | Pay | Checklist |
+|---|---|---|---|---|---|
+| 10 Hotfix | 71% | Fleet 100% | walled-off bricks 57% | 111h | meets all |
+| 11 Bulldozer | 70% | Fence Engineer 100% | walled-off bricks 68% | 102h | meets all, as swept at 45 s and nine of twelve; it ships at 30 s and ten of twelve (the plain one-ball bot: 12 of 16, from 14 of 16), to be swept again |
+| 12 Tracer | 50% | Fence Engineer 55% | out of fences 100% | 59h | misses build and losses by construction: the players fence on a timer and spend the budget in three seconds; swept at a budget of five, ships at seven; read it by hand |
+
 With the tree's one ball and no build, 16 seeds: map 7 is cleared without a
 fence 4 of 16 and with the bot's fences 7 of 16; map 8, 8 and 15; map 9, 3
 and 6. The vault, the diamond and the two sides are each reached by a loose
