@@ -55,7 +55,7 @@ describe("a guest is dealt by name", () => {
     const guest = tree.balls.find(b => b.id === "guest-payload")!;
     expect(guest.ability).toBe("payload");
     expect(guest.fuseSeconds).toBe(2);
-    expect(guest.payloadRadius).toBe(90);
+    expect(guest.payloadRadius).toBe(120);
     expect(guest.detonated).toBe(false);
     setActiveRuleSet("classic");
     const classic = createBotGame(GUEST_MAP, 2).game;
@@ -143,7 +143,7 @@ describe("the Payload locks with a bang", () => {
     expect(guest.detonated).toBe(true);
     expect(g.pendingBlasts).toHaveLength(1);
     expect(g.pendingBlasts![0].centre).toEqual({ x: 610, y: 450 });
-    expect(g.pendingBlasts![0].blast.radius).toBe(90);
+    expect(g.pendingBlasts![0].blast.radius).toBe(120);
     // Once only.
     expect(tickPayloads(g, t0 + 5000)).toBe(0);
     expect(fuseLeft(guest, t0 + 5000)).toBeNull();
@@ -161,7 +161,7 @@ describe("the Payload locks with a bang", () => {
     tickPayloads(g, simNow());
     processDestroysFn(g, callbacks, 2);
     // The nearest bricks (their right edge 62 units from the blast) were struck
-    // and, being glass, are gone; the far column (130 away) still stands.
+    // and, being glass, are gone; the far column (198 away) still stands.
     const standing = g.destructibles.filter(d => !d.destroyed).length;
     expect(standing).toBeLessThan(bricksBefore);
     expect(standing).toBeGreaterThan(0);

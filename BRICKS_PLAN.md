@@ -165,6 +165,27 @@ bricks and one slab. One ball crosses the door (control, weight); two balls
 take a side each (Fleet). Seventy-five seconds, points 50. The bomb is
 pinned and the roll is off.
 
+**10. Hotfix.** MEET the Payload, the first guest (GUEST_BALLS_PLAN.md). A
+wall of three slabs down the middle, four hits each, a column of six bricks
+twelve behind it, five to win in fifty seconds. The map deals the Payload,
+which goes off two seconds after it is locked with a reach of 120: locked in
+a tight pocket pressed to the slab wall its blast passes the wall and takes
+the column; the crater in the claim is the price. The slow way is through
+the slabs with a heavy ball. Points 55.
+
+**11. Bulldozer.** MEET the Plow. Map 7's wall with its doorway plugged three
+bricks deep, three columns of four; ten of the twelve to win in thirty
+seconds. The Plow drives through glass a step slower per brick, and a pass
+along the plug's middle takes its two middle rows, so the win is two passes
+or one and the bounces. Points 60.
+
+**12. Tracer.** MEET the Trailblazer. A wide board with a lip a side, seven
+fences in the budget and 55% to claim in forty-five seconds. The
+Trailblazer's trail is a fence for four seconds, and a pocket closed by its
+trail and one cut is claimed, the trail along it hardening. Points 65. The
+bot players cannot read this map: they fence on a timer and spend the budget
+in three seconds, so the sweep shows outOfFences whatever the board.
+
 Measured on the six players (BOT_PLAYERS.md, practice, par +60, every player
 through maps 1-9, 20 runs; map 7 again at 30):
 

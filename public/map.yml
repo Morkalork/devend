@@ -1471,3 +1471,346 @@ levels:
         hitsToBreak: 3
         bomb: false
     balls: []
+
+  # ── The guests (GUEST_BALLS_PLAN.md) ─────────────────────────────────────
+  #
+  # 10 "Hotfix" - MEET the Payload.
+  #
+  # A wall of three slabs down the middle, four hits each, and a column of six
+  # bricks right behind it. The clock (50s) is too short to batter four hits
+  # into a slab and then chase six bricks round a half board with one ball;
+  # the map deals the Payload, which goes off two seconds after it is locked
+  # with a reach of 120. Locked in a small pocket pressed to the slab wall,
+  # its blast passes the wall and takes the column (the pocket's centre is
+  # where the ball sits, so a wide pocket puts the blast too far back: the
+  # tighter the lock, the more of the column it takes). The crater it leaves
+  # in the claim is the price. Win: five of the six bricks.
+  #
+  # Two answers, as section 3 asks: the lock, or the slow way through the
+  # slabs with a heavy ball. Tests a build: fence speed and grace (the pocket
+  # is drawn close to a moving ball, on purpose), and weight for the player
+  # who batters instead. Nothing else is new: the slab is map 3's, the brick
+  # map 2's. Dealt in four rotations; the brief shows the guest.
+  - id: level-10
+    name: Hotfix
+    level: 10
+    premise: "The one where the bricks hide behind a slab wall the clock will not let you batter, so you fence the Payload in against it and let the blast do the work."
+    guest: payload
+    brief:
+      action: lockBlast
+      how: fenceIn
+    sizeThreshold: 15
+    timeLimit: 50
+    expectedCuts: 4
+    points: 55
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    shardBombChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 5
+          of: shards
+    entities:
+      # The slab wall: three slabs, 12 apart (the gap rule), the board's height.
+      - id: slab-top
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 45
+        width: 26
+        height: 262
+        breakable: true
+        hitsToBreak: 4
+        bomb: false
+        rise: 1.5
+      - id: slab-mid
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 319
+        width: 26
+        height: 262
+        breakable: true
+        hitsToBreak: 4
+        bomb: false
+        rise: 1.5
+      - id: slab-low
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 593
+        width: 26
+        height: 262
+        breakable: true
+        hitsToBreak: 4
+        bomb: false
+        rise: 1.5
+      # The column: six bricks 12 behind the wall, in the blast's reach from a
+      # pocket pressed to the wall's other face.
+      - id: col-1
+        kind: wall
+        shape: rect
+        x: 475
+        'y': 349
+        width: 60
+        height: 22
+        brittle: true
+      - id: col-2
+        kind: wall
+        shape: rect
+        x: 475
+        'y': 379
+        width: 60
+        height: 22
+        brittle: true
+      - id: col-3
+        kind: wall
+        shape: rect
+        x: 475
+        'y': 409
+        width: 60
+        height: 22
+        brittle: true
+      - id: col-4
+        kind: wall
+        shape: rect
+        x: 475
+        'y': 439
+        width: 60
+        height: 22
+        brittle: true
+      - id: col-5
+        kind: wall
+        shape: rect
+        x: 475
+        'y': 469
+        width: 60
+        height: 22
+        brittle: true
+      - id: col-6
+        kind: wall
+        shape: rect
+        x: 475
+        'y': 499
+        width: 60
+        height: 22
+        brittle: true
+    balls: []
+
+  # 11 "Bulldozer" - MEET the Plow.
+  #
+  # Map 7's wall down the middle, and its doorway plugged three bricks deep:
+  # three columns of four, touching, filling the 120-high gap between the
+  # jambs. An ordinary ball breaks the brick it hits and comes back; the Plow
+  # does not bounce off glass, it breaks the brick and drives on, a step
+  # slower for each, so lined up with the plug it goes clean through and comes
+  # to a crawl in the far room. A pass along the plug's middle takes the two
+  # middle rows (a ball is 18 wide and the rows 30 apart), so the win asks
+  # for ten of the twelve: two passes, or one and the bounces. 30 seconds.
+  #
+  # Two answers: line the Plow up (hold it still with a freeze, or read its
+  # bounce off the far wall), or send every ball at the plug and take the
+  # bricks one bounce at a time. Tests a build: freezes and Sight (the line),
+  # Pace (a slow ball is easier to line up), balls (more hammers at the plug).
+  # Dealt in four rotations; the brief shows the guest.
+  - id: level-11
+    name: Bulldozer
+    level: 11
+    premise: "The one where the doorway is plugged three bricks deep, so you line the Plow up with it and let it drive through."
+    guest: plow
+    brief:
+      action: plowThrough
+      how: fenceDown
+    sizeThreshold: 15
+    timeLimit: 30
+    expectedCuts: 4
+    points: 60
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    shardBombChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 10
+          of: shards
+    entities:
+      - id: jamb-top
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 45
+        width: 26
+        height: 345
+        rise: 1.5
+      - id: jamb-bottom
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 510
+        width: 26
+        height: 345
+        rise: 1.5
+      # The plug: three columns of four, touching, 4 from each jamb.
+      - id: plug-11
+        kind: wall
+        shape: rect
+        x: 377
+        'y': 394
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-21
+        kind: wall
+        shape: rect
+        x: 377
+        'y': 424
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-31
+        kind: wall
+        shape: rect
+        x: 377
+        'y': 454
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-41
+        kind: wall
+        shape: rect
+        x: 377
+        'y': 484
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-12
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 394
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-22
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 424
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-32
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 454
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-42
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 484
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-13
+        kind: wall
+        shape: rect
+        x: 497
+        'y': 394
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-23
+        kind: wall
+        shape: rect
+        x: 497
+        'y': 424
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-33
+        kind: wall
+        shape: rect
+        x: 497
+        'y': 454
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-43
+        kind: wall
+        shape: rect
+        x: 497
+        'y': 484
+        width: 60
+        height: 22
+        brittle: true
+    balls: []
+
+  # 12 "Tracer" - MEET the Trailblazer.
+  #
+  # A wide board with two lips for nooks, seven fences in the budget and 55%
+  # to claim in 45 seconds: a lot of ground for seven straight cuts drawn
+  # with a loose ball about. The map deals the Trailblazer, which lays a fence
+  # behind it that stands four seconds and fades, and a pocket closed by its
+  # trail and one cut is claimed, the trail along it hardening into a wall. So
+  # the player reads its arc and spends a cut where the arc meets a wall, and
+  # claims the sweep of board behind it for one fence. Win: 55% claimed.
+  #
+  # Two answers: ride the trail, or draw seven careful fences. Tests a build:
+  # fence speed (a cut onto a four-second trail has to land in time), Sight
+  # (where the trail will be), and the lock economy for the player who nooks
+  # the roster ball behind a lip instead. Dealt in four rotations; the brief
+  # shows the guest.
+  #
+  # Not measurable by the bot players: they fence on a timer (a cut every 45
+  # frames) and spend the budget in three seconds whatever the board, so the
+  # sweep reads every loss here as outOfFences. Read it by hand.
+  - id: level-12
+    name: Tracer
+    level: 12
+    premise: "The one where seven fences are too few for the board alone, so you ride the Trailblazer's trail and close your pockets on it."
+    guest: trailblazer
+    brief:
+      action: layTrail
+      how: fenceDown
+    sizeThreshold: 45
+    timeLimit: 45
+    expectedCuts: 4
+    fenceBudget: 7
+    points: 65
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    shardBombChance: 0
+    win:
+      require:
+        - kind: space
+          threshold: 45
+    entities:
+      # Two lips, one a side, each the back of a corner nook.
+      - id: lip-left
+        kind: wall
+        shape: rect
+        x: 45
+        'y': 230
+        width: 160
+        height: 24
+        rise: 1.5
+      - id: lip-right
+        kind: wall
+        shape: rect
+        x: 695
+        'y': 646
+        width: 160
+        height: 24
+        rise: 1.5
+    balls: []

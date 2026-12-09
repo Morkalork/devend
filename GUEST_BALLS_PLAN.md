@@ -47,7 +47,7 @@ a rim (`carveBlast`), and the balls in reach are thrown. The lock still
 counts and pays; the crater is the price. So the player locks it close to
 what they want broken and in as small a pocket as they dare.
 
-- `public/balls.yml` `payload`: fuse 2 s, blast radius 90, lock x2, density
+- `public/balls.yml` `payload`: fuse 2 s, blast radius 120 (a shard bomb's is 100: the lock's pocket puts the ball a pocket's half-width from the wall it is pressed to, and the blast still has to reach the brick column behind that wall), lock x2, density
   1.2, pattern bands, colour `#ff8c42`.
 - `src/lib/physics/payload.ts`: `armPayload`, `fuseLeft`, `tickPayloads`,
   which lights the fuse at the lock (`wonTime`, sim clock) and queues the
@@ -125,11 +125,28 @@ right moment.
   ground, the owner passing and another ball bouncing, a pocket closed by
   trail and one cut captured with the trail along it hardened).
 
+## The maps
+
+Each guest Meets on a map of its own, in the order they were built: map 10
+Hotfix (the Payload), 11 Bulldozer (the Plow), 12 Tracer (the Trailblazer).
+The boards, their premises and their measurements are in BRICKS_PLAN.md
+with the rest of the ladder, and `ladderTenToTwelve.test.ts` pins them.
+Each has two answers, the guest's and the slow one, as MAP_DESIGN_CARD.md
+asks. The brief shows the guest and plays its action.
+
+The bot does not play a guest on purpose: it fences as it always has, so a
+sweep measures the map with the guest as one more loose ball, not the
+guest's tactic. On 10 the loose Payload is locked wherever the bot's fence
+happens to pen it; on 11 the loose Plow breaks bricks on its own; on 12 the
+bot spends the fence budget on its timer in three seconds and cannot be
+read at all. A bot that aims a guest is open.
+
 ## Open
 
-- Which maps deal which guest (a map each on the ladder, measured with the
-  bot and the sweep). The bot does not yet play a guest on purpose: it
-  fences as it always has, so a sweep measures the map with the guest as
-  one more ball, not the guest's tactic.
+- A bot player for each guest's tactic (lock the Payload against the wall,
+  line the Plow up, cut onto the trail), so the three maps can be measured
+  as they are meant to be played.
+- Teaching the guests' rules on the board itself: the brief says it once;
+  a hold on the guest ball in play could say it again.
 - Whether a guest should ever be a choice (two offered, one taken), which
   is Sprint Planning's shape rather than the map's.

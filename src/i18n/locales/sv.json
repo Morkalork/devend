@@ -2385,16 +2385,16 @@
         "premise": "Den där teglet står på ena sidan av dörren och plattorna på den andra, så du korsar den eller tar med två bollar."
       },
       "level-10": {
-        "name": "Release-deadline",
-        "premise": "Den där release candidate måste stängslas in i syntaxrutan innan den skeppas."
+        "name": "Snabbfix",
+        "premise": "Den där teglet gömmer sig bakom en plattvägg som klockan inte låter dig hamra ner, så du staketar in Lasten mot den och låter smällen göra jobbet."
       },
       "level-11": {
-        "name": "Kickoff",
-        "premise": "Den där skottet sätter hela banans fart innan ett enda staket finns, och två stötfångare låter dig växla ner den igen."
+        "name": "Bulldozer",
+        "premise": "Den där dörröppningen är pluggad tre tegelstenar djup, så du riktar Plogen mot den och låter den köra igenom."
       },
       "level-12": {
-        "name": "Velocity",
-        "premise": "Den där stötfångarna betalar för att bromsa din fart tills deras bank sinar, och sedan börjar kasta bollarna snabbare."
+        "name": "Spårare",
+        "premise": "Den där sju staket är för få för brädet på egen hand, så du rider på Spårläggarens spår och stänger dina fickor på det."
       },
       "level-13": {
         "name": "Code Review",

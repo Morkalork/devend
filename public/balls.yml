@@ -265,7 +265,7 @@ balls:
     density: 1.2
     ability: payload
     fuseSeconds: 2
-    blastRadius: 90
+    blastRadius: 120
     guestOnly: true
     description: "Goes off two seconds after you lock it: nearby bricks break and your claim is cratered."
 

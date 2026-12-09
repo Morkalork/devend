@@ -2385,16 +2385,16 @@
         "premise": "En la que los ladrillos están a un lado de la puerta y las losas al otro, así que la cruzas o traes dos bolas."
       },
       "level-10": {
-        "name": "Fecha de Release",
-        "premise": "En la que hay que vallar la Release Candidate dentro de la caja de sintaxis antes de que salga."
+        "name": "Hotfix",
+        "premise": "Aquel en el que los ladrillos se esconden tras un muro de losas que el reloj no te deja machacar, así que encierras la Carga contra él y dejas que la explosión haga el trabajo."
       },
       "level-11": {
-        "name": "Kickoff",
-        "premise": "En la que el disparo fija la velocidad de todo el mapa antes de que exista una valla, y dos parachoques te la devuelven."
+        "name": "Excavadora",
+        "premise": "Aquel en el que el portal está taponado con tres ladrillos de fondo, así que alineas el Arado con él y lo dejas atravesarlo."
       },
       "level-12": {
-        "name": "Velocity",
-        "premise": "En la que los parachoques pagan por frenarte hasta que se les acaba el banco, y luego lanzan las bolas más rápido."
+        "name": "Trazadora",
+        "premise": "Aquel en el que siete vallas son pocas para el tablero a solas, así que sigues el rastro de la Rastreadora y cierras tus huecos sobre él."
       },
       "level-13": {
         "name": "Code Review",
