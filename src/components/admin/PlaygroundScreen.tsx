@@ -20,7 +20,7 @@ import { uiCovers } from '@/ui/hitGate';
 import { useColorProgression } from '@/hooks/useColorProgression';
 import { AreaKind, ColoredArea, LevelConfig, LevelData, LevelEntity, BallConfig, WallRectEntity, WallCircleEntity, WallPolygonEntity } from '@/types/level';
 import { makeColoredArea } from '@/lib/coloredAreas';
-import { BallTypeDef, BALL_PATTERNS, getAllBallTypes, getBallType, loadBallTypes, selectBallTypesForMap } from '@/lib/ballTypes';
+import { BallTypeDef, BALL_PATTERNS, getAllBallTypes, getBallType, getGuestBallTypes, loadBallTypes, selectBallTypesForMap } from '@/lib/ballTypes';
 import { getActiveRuleSet, setActiveRuleSet } from '@/lib/cardRules';
 import { RUNG_IDS, RUNG_META, ROSTER_MAX, defaultRoster, setActiveRoster, type Roster, type RungRank } from '@/lib/roster';
 import { LevelPanel } from './LevelPanel';
@@ -240,6 +240,10 @@ export function PlaygroundScreen({ onBack, accentColor = '#00ff88' }: Playground
   // balls; non-empty = exactly those balls.
   const [ballCatalog, setBallCatalog] = useState<BallTypeDef[]>(getAllBallTypes());
   const [ballTypeIds, setBallTypeIds] = useState<string[] | null>(null);
+  // The guest (GUEST_BALLS_PLAN.md): null plays the map's own, '' deals none,
+  // an id deals that guest on any map, so each can be watched where it was
+  // never authored.
+  const [guestOverride, setGuestOverride] = useState<string | null>(null);
   const [ballPickerOpen, setBallPickerOpen] = useState(false);
   // The roster editor (BALL_TREE_PLAN.md): while on, the board plays the tree
   // rule set and spawns THIS roster, so a tester can walk onto any map with
@@ -702,8 +706,15 @@ export function PlaygroundScreen({ onBack, accentColor = '#00ff88' }: Playground
   // The game always spawns exactly the effective ball list (override or default),
   // so the picker and the running game never disagree.
   const activeLevel = useMemo<LevelConfig>(
-    () => ({ ...baseLevel, ballTypeIds: effectiveBallIds, maxBalls: effectiveBallIds.length }),
-    [baseLevel, effectiveBallIds],
+    () => {
+      const next: LevelConfig = { ...baseLevel, ballTypeIds: effectiveBallIds, maxBalls: effectiveBallIds.length };
+      if (guestOverride !== null) {
+        if (guestOverride === '') delete next.guest;
+        else next.guest = guestOverride;
+      }
+      return next;
+    },
+    [baseLevel, effectiveBallIds, guestOverride],
   );
   const { accentHex: levelAccent } = useColorProgression(activeLevel.level);
   // What the dev testers have to float above. Measured, never assumed.
@@ -900,6 +911,22 @@ export function PlaygroundScreen({ onBack, accentColor = '#00ff88' }: Playground
               <span className="bg-black/30 px-1.5 rounded-full text-[10px] font-bold">{effectiveBallIds.length}</span>
             )}
           </button>
+          {/* The guest the map deals (GUEST_BALLS_PLAN.md), or any guest on any map. */}
+          <select
+            value={guestOverride ?? 'map'}
+            onChange={(e) => {
+              const v = e.target.value;
+              setGuestOverride(v === 'map' ? null : v);
+              setGameKey(k => k + 1);
+            }}
+            title="Guest ball"
+            className="px-2 py-2 rounded-lg flex-shrink-0 shadow-lg text-sm font-semibold"
+            style={{ backgroundColor: '#1a1f1a', color: accent, border: `1px solid ${accent}55` }}
+          >
+            <option value="map">Guest: map's own{baseLevel.guest ? ` (${baseLevel.guest})` : ''}</option>
+            <option value="">Guest: none</option>
+            {getGuestBallTypes().map(b => <option key={b.id} value={b.id}>Guest: {b.name}</option>)}
+          </select>
           <button
             onClick={() => setRosterOpen(true)}
             title="Roster (the ball tree)"

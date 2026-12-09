@@ -63,6 +63,7 @@ import { weldRectToBoard, weldPolygonToBoard, pinnedSidesOf, type PinnedSides } 
 import { armTurnTimer, DEFAULT_TURN_INTERVAL } from "@/lib/physics/turnTimer";
 import { armAutoscaler, BOSS_AUTOSCALE_MAX, DEFAULT_AUTOSCALE_MAX } from "@/lib/physics/autoscale";
 import { armFeatureFlag } from "@/lib/physics/featureFlag";
+import { armPayload } from "@/lib/physics/payload";
 import {
   getVarietyDecorationConfig,
   applyRectVariation,
@@ -167,6 +168,10 @@ export function createBall(
   // Feature Flag: its blink phased per ball from the run seed.
   if (type.ability === "featureFlag") {
     armFeatureFlag(ball, type.flagOnSeconds, type.flagOffSeconds, getRunRng(`flagArm:${ball.id}`)());
+  }
+  // Payload: its fuse and its blast, lit when it locks.
+  if (type.ability === "payload") {
+    armPayload(ball, type.fuseSeconds, type.blastRadius);
   }
   return ball;
 }
@@ -1110,6 +1115,16 @@ export function createInitialGameData(
     }
     return ball;
   });
+
+  // The map's guest (GUEST_BALLS_PLAN.md): one ball of the named type, on top
+  // of whatever the player brought, under every rule set. It wears no rungs
+  // and counts against no cap: it is the map's, as the board is. Its id names
+  // it, so the brief, the renderers and the tests can find it.
+  const guestType = level.guest ? getBallType(level.guest) : undefined;
+  if (guestType && guestType.guestOnly) {
+    const guest = createBall(guestType, findSpacedSpawn(ballRadius), speedScale, ballRadius, `guest-${guestType.id}`, spawnTime, 0);
+    balls.push(guest);
+  }
 
   // Chains built this map (#64): the boss pair's fence-breaking chain (below)
   // and the yellow/purple gift chains (further down) both land here.

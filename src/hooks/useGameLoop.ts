@@ -38,6 +38,7 @@ import { updateRubble } from "@/lib/physics/rubble";
 import { applyLodestones } from "@/lib/physics/lodestone";
 import { easeAutoscalers } from "@/lib/physics/autoscale";
 import { tickFeatureFlags } from "@/lib/physics/featureFlag";
+import { tickPayloads } from "@/lib/physics/payload";
 import { clearFreeze } from "@/lib/physics/updateFenceWall";
 import { recordFrame, recordCut, recordBg } from "@/lib/rendering/perfStats";
 import { collectDeliveries, releaseReservedSpace } from "@/lib/physics/deliveryBox";
@@ -529,6 +530,8 @@ export function createGameLoop(
       // take this second's state, which the fence-strike check reads.
       easeAutoscalers(game.balls, PHYSICS_STEP);
       tickFeatureFlags(game.balls, game.activePlaySeconds);
+      // A locked Payload's fuse; its blast is queued for the destroy pass.
+      tickPayloads(game, simNow());
 
       // Control Freak first: what the player is doing to a mover decides
       // whether the map gets to move it at all this step.
@@ -723,7 +726,7 @@ export function createGameLoop(
     // Remove mirrors/movers a black ball finished off this frame (rebuilds
     // regions when a mirror reopens space — too heavy for the fixed-step loop).
     // A boss's Rollback rides the same pass (mapBeats.ts), so it runs it too.
-    if (game.pendingDestroys.length > 0 || (game.pendingRollbacks?.length ?? 0) > 0) {
+    if (game.pendingDestroys.length > 0 || (game.pendingRollbacks?.length ?? 0) > 0 || (game.pendingBlasts?.length ?? 0) > 0) {
       callbacks.processDestroys?.();
     }
 

@@ -192,7 +192,9 @@ lower count. Tools (the slingshot among them) are bought from the tree, so
 the ladder places a map where a tool is worth buying, never one that
 requires it. Bricks pay hours as locks do, by the map's goal. A boss is the
 board, never a ball. The ladder's cards go with the tree; tools and the
-things a card changed about a tool become its nodes.
+things a card changed about a tool become its nodes. Since 2026-12-09 a map
+may deal one **guest** on top of the roster (GUEST_BALLS_PLAN.md), shown in
+the brief: a map's extra ball with a rule of its own, never a roll.
 
 ## Locks and bricks
 

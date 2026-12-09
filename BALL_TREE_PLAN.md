@@ -31,7 +31,10 @@ Three rules follow, and everything below is one of them applied:
 
 1. **You own every ball on the board.** A map brings geometry, time, a fence
    budget, obstacles, movers, wells, breakables and goals. It brings no
-   balls. What rolls onto the board is your roster, as you built it.
+   balls. What rolls onto the board is your roster, as you built it. (One
+   exception since 2026-12-09, GUEST_BALLS_PLAN.md: a map may deal one guest
+   of a guest-only type on top of the roster, shown in the brief, as its
+   puzzle statement. It wears no rungs and counts against no cap.)
 2. **Locking is harvesting.** A ball you bring is income you bring, because
    pay comes from locks. An extra ball is more pay and more risk at once,
    which is the first real decision in the tree.

@@ -2062,6 +2062,10 @@
       "featureflag": {
         "name": "Feature flag",
         "description": "Se apaga y se enciende. Mientras está tenue, tus vallas en crecimiento están a salvo."
+      },
+      "payload": {
+        "name": "Carga",
+        "description": "Se encierra con un estallido: dos segundos después de encerrarla, los ladrillos a su alrededor se rompen y tu terreno recibe un cráter."
       }
     },
     "bugs": {
@@ -3008,6 +3012,7 @@
   "brief": {
     "doThis": "Haz esto",
     "goal": "Meta",
+    "guest": "Invitada",
     "how": {
       "fenceDown": "Valla el tablero vacío. Cuanto más pequeño, antes vuelve la bola.",
       "fenceBehindDoor": "Cuando la bola haya pasado, enciérrala detrás de la puerta. Nunca traces sobre la puerta.",

@@ -513,6 +513,15 @@ export interface LevelConfig {
    */
   ballTypeIds?: string[];
   /**
+   * The map's guest (GUEST_BALLS_PLAN.md): one ball of this type, dealt by the
+   * map on top of whatever the player brings, shown in the brief before the
+   * clock starts. The one exception to "the map brings no balls": it is the
+   * map's puzzle statement, as the birds are in Angry Birds. A catalogue id
+   * from balls.yml with `guestOnly: true` (payload, ...); an unknown id deals
+   * nothing.
+   */
+  guest?: string;
+  /**
    * Legacy/admin: explicit ball definitions. No longer used by gameplay (the
    * game derives balls from `maxBalls` + level eligibility). Retained so the
    * dev map-builder keeps compiling; falls back to `.length` for maxBalls.

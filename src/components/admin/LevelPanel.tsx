@@ -1,5 +1,6 @@
 import type { BriefAction, BriefHow } from '@/types/level';
 import { BRIEF_ACTIONS, BRIEF_HOWS } from '@/ui/game/mapBriefModel';
+import { getGuestBallTypes } from '@/lib/ballTypes';
 import { useState } from 'react';
 import { LevelConfig } from '@/types/level';
 import { MIN_MAP_LIGHT } from "@/lib/rendering/sleek/boardWash";
@@ -268,6 +269,26 @@ export function LevelPanel({ level, onUpdateLevel }: LevelPanelProps) {
             hint="The share of this map's brittle shards that carry a bomb. Blank is game-config.yml's chance from its start_level (17) on, and none before it. Set at all and that gate is bypassed both ways. A shard pinned in the Entity panel wins over either." />
           {/* Slab and chest bombs: blast or finish their box quietly. Blank is
               box_bombs.start_level (11) in game-config.yml. */}
+          {/* The map's guest (GUEST_BALLS_PLAN.md): one ball of a guest type,
+              dealt on top of the player's roster and shown in the brief. The
+              list is the catalogue's guests (balls.yml guestOnly), never a
+              list of its own. */}
+          <label className="space-y-1">
+            <span className="text-muted-foreground">Guest ball (blank = none)</span>
+            <select
+              value={level.guest ?? ''}
+              onChange={(e) => {
+                const next = { ...level };
+                if (e.target.value === '') delete next.guest;
+                else next.guest = e.target.value;
+                onUpdateLevel(next);
+              }}
+              className="w-full px-2 py-1 rounded bg-background border border-border"
+            >
+              <option value="">(none)</option>
+              {getGuestBallTypes().map(b => <option key={b.id} value={b.id}>{b.name} ({b.id})</option>)}
+            </select>
+          </label>
           {/* The brief in pictures at map start (MAP_BRIEF_PLAN.md): the
               action loop and the how glyph. Blank = guessed from the board
               (mapBriefModel.briefOf); the goal panels read the win spec. */}

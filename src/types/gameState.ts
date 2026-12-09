@@ -497,6 +497,12 @@ export interface CanvasGameState {
    */
   pendingRollbacks?: { centre: { x: number; y: number }; radius: number }[];
   /**
+   * Blasts from a point that is no breakable: a Payload's, once its fuse has
+   * run (physics/payload.ts). Handled by the destroy pass with the bombs: each
+   * carves the board, strikes every breakable in reach and throws the balls.
+   */
+  pendingBlasts?: { centre: { x: number; y: number }; blast: import("@/lib/bombCore").BombBlast; by: string }[];
+  /**
    * Which of the four orientations this map was dealt in (0 = as authored).
    *
    * initGame has always picked one and rotated the concrete geometry into it,

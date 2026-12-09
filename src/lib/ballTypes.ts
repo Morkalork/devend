@@ -59,7 +59,8 @@ export type BallAbility =
   | 'turnTimer'     // compass: turns ninety degrees on a timer, wearing the countdown
   | 'attract'       // lodestone: continuously pulls the other balls toward it
   | 'autoscale'     // autoscaler: its size follows the share of the board its room holds
-  | 'featureFlag';  // feature flag: blinks off and on; while off, growing fences are safe from it
+  | 'featureFlag'   // feature flag: blinks off and on; while off, growing fences are safe from it
+  | 'payload';      // payload: a guest that goes off a fuse after it is locked (GUEST_BALLS_PLAN.md)
 
 /**
  * The pattern on a ball's shell, which is what shows it rolling on the 3D
@@ -98,6 +99,16 @@ export interface BallTypeDef {
   flagOnSeconds?: number;
   /** `featureFlag` only: seconds it stays off (growing fences are safe from it). */
   flagOffSeconds?: number;
+  /** `payload` only: seconds between its lock and its blast. */
+  fuseSeconds?: number;
+  /** `payload` only: how far its blast reaches, world units. */
+  blastRadius?: number;
+  /**
+   * A guest (GUEST_BALLS_PLAN.md): never rolled for a map and never spat by a
+   * rainbow. The map deals it by name (`guest:` in map.yml) on top of the
+   * player's roster, and the brief shows it before the clock starts.
+   */
+  guestOnly?: boolean;
   /** Minimum completed-level number at which this ball becomes eligible. */
   unlockLevel: number;
   /** Lock-bonus multiplier when this ball is locked away. */
@@ -150,7 +161,7 @@ export const DEFAULT_RAINBOW_SPAWN_INTERVAL = 10;
 
 const VALID_ABILITIES: ReadonlySet<string> = new Set<BallAbility>([
   'none', 'variableSpeed', 'slowOthers', 'moneyBall', 'slowDown', 'breakObjects', 'rainbow', 'tappable',
-  'turnTimer', 'attract', 'autoscale', 'featureFlag',
+  'turnTimer', 'attract', 'autoscale', 'featureFlag', 'payload',
 ]);
 
 /** White "tappable" ball (#57): tap to discard for nothing, or lock for a big bonus. */
@@ -225,6 +236,9 @@ function parseBallTypeEntry(raw: unknown): BallTypeDef | null {
     autoscaleMax: positiveOrUndefined(r.autoscaleMax),
     flagOnSeconds: positiveOrUndefined(r.flagOnSeconds),
     flagOffSeconds: positiveOrUndefined(r.flagOffSeconds),
+    fuseSeconds: positiveOrUndefined(r.fuseSeconds),
+    blastRadius: positiveOrUndefined(r.blastRadius),
+    guestOnly: r.guestOnly === true,
     ability,
     density,
     speedReduction,
@@ -293,7 +307,13 @@ export function getImplementedBallTypes(): BallTypeDef[] {
 
 /** Ball types eligible to appear at the given (1-based) level number. */
 export function getEligibleBallTypes(level: number): BallTypeDef[] {
-  return liveBallTypes.filter(t => !t.phase2 && t.unlockLevel <= level);
+  // A guest is dealt by name, never rolled.
+  return liveBallTypes.filter(t => !t.phase2 && !t.guestOnly && t.unlockLevel <= level);
+}
+
+/** The types a map may deal as its guest (GUEST_BALLS_PLAN.md): the catalogue's guests. */
+export function getGuestBallTypes(): BallTypeDef[] {
+  return liveBallTypes.filter(t => !t.phase2 && t.guestOnly === true);
 }
 
 /**

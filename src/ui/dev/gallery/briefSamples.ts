@@ -23,3 +23,9 @@ export const LADDER_SAMPLE_DOOR: LevelConfig = {
     ...[620, 688, 756].flatMap(x => [409, 439, 469].map(y => ({ id: `v-${x}-${y}`, kind: "wall", shape: "rect", x, y, width: 60, height: 22, brittle: true }))),
   ],
 } as unknown as LevelConfig;
+
+/** Map 7's board dealing the Payload as its guest (GUEST_BALLS_PLAN.md). */
+export const LADDER_SAMPLE_GUEST: LevelConfig = {
+  ...LADDER_SAMPLE_DOOR, id: "level-guest-sample", name: "Hotfix", guest: "payload",
+  brief: { action: "lockBall", how: "fenceIn" },
+};

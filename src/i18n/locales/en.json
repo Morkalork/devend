@@ -1083,6 +1083,7 @@
   "brief": {
     "doThis": "Do this",
     "goal": "Goal",
+    "guest": "Guest",
     "how": {
       "fenceDown": "Fence empty board away. The smaller the board, the sooner the ball comes back.",
       "fenceBehindDoor": "Once the ball is through, fence it in behind the door. Never draw across the door itself.",

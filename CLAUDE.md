@@ -82,7 +82,9 @@ game, the ladder restarted in `map.yml` and the old maps kept in
 **CARDS_PLAN.md** for the redo of the upgrades as a card draft (one card free
 after every map, the hours spent at the shop after a boss, a build of six,
 `public/cards.yml`; the classic store and `upgrades.yml` remain behind an
-Admin toggle), **BALL_TREE_PLAN.md** for the plan to replace the cards with
+Admin toggle), **GUEST_BALLS_PLAN.md** for the guests: balls the map deals on
+top of the roster, shown in the brief (the Payload, which locks with a bang,
+built; the Plow and the Trailblazer planned), **BALL_TREE_PLAN.md** for the plan to replace the cards with
 an upgrade tree where the balls are the player's (one super ball or a fleet
 of good ones; no map balls; phases 1 to 4 built: the roster, the rungs' rules,
 `public/tree.yml` and the tree stage; the tree is dealt per run, its families

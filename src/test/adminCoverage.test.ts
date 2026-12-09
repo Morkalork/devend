@@ -426,3 +426,16 @@ describe("every canvas screen, bar and modal is in the Admin screen gallery", ()
     });
   }
 });
+
+describe("a guest ball can be dealt on purpose", () => {
+  // GUEST_BALLS_PLAN.md: a map's guest is authored in the Map Builder from the
+  // catalogue's guests, and the Playground can deal any guest to any map.
+  it("the Map Builder picks the guest from the catalogue, not a list", () => {
+    expect(LEVEL_PANEL).toMatch(/level\.guest/);
+    expect(LEVEL_PANEL).toMatch(/getGuestBallTypes\(\)/);
+  });
+  it("the Playground deals any guest to any map, or none", () => {
+    expect(PLAYGROUND).toMatch(/guestOverride/);
+    expect(PLAYGROUND).toMatch(/getGuestBallTypes\(\)/);
+  });
+});

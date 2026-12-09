@@ -1982,6 +1982,13 @@ export function GameCanvas({
             setIsShaking(true);
             shakeTimeoutRef.current = setTimeout(() => { setIsShaking(false); shakeTimeoutRef.current = null; }, 260);
           },
+          // A Payload going off (physics/payload.ts): the bomb's noise and shake.
+          onBlast: () => {
+            if (bombSoundGate()) playBossLandSound();
+            if (shakeTimeoutRef.current) clearTimeout(shakeTimeoutRef.current);
+            setIsShaking(true);
+            shakeTimeoutRef.current = setTimeout(() => { setIsShaking(false); shakeTimeoutRef.current = null; }, 260);
+          },
         }, levelNumber, activeModifiers);
         // A pocket that held a ball and a brick could not lock; if that was its
         // last brick, it locks now, without waiting for the next fence.

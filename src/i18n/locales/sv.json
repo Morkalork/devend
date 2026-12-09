@@ -2062,6 +2062,10 @@
       "featureflag": {
         "name": "Funktionsflagga",
         "description": "Blinkar av och på. Medan den är blek är dina växande staket säkra för den."
+      },
+      "payload": {
+        "name": "Last",
+        "description": "Låses med en smäll: två sekunder efter att du låst in den går tegelstenarna runt den sönder, och din mark får en krater."
       }
     },
     "bugs": {
@@ -3008,6 +3012,7 @@
   "brief": {
     "doThis": "Gör så här",
     "goal": "Mål",
+    "guest": "Gäst",
     "how": {
       "fenceDown": "Staketa bort tom spelplan. Ju mindre plan, desto fortare kommer bollen tillbaka.",
       "fenceBehindDoor": "När bollen är igenom, staketa in den bakom dörren. Dra aldrig över själva dörren.",

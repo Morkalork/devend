@@ -12,7 +12,7 @@
  * as capturable space.
  */
 import { retargetAutoscalers } from "@/lib/physics/autoscale";
-import { BOMB_BLAST_COLOR, SHARD_BREAK_BLAST, blastBalls, bombHitDamage, shardBombTargets } from "@/lib/bombCore";
+import { BOMB_BLAST_COLOR, SHARD_BREAK_BLAST, blastBalls, blastTargetsAt, bombHitDamage, shardBombTargets } from "@/lib/bombCore";
 import { carveBlast } from "@/lib/physics/blastCarve";
 import { CanvasGameState } from "@/types/gameState";
 import { isPlayerFence } from "@/lib/wallGeometry";
@@ -273,6 +273,8 @@ export interface DestroyCallbacks {
   onChestReward?: (rewardId: string) => void;
   /** A box went up by its bomb (lib/bombCore.ts): the loud version of a break. */
   onBombDetonated?: (d: DestructibleState) => void;
+  /** A blast from no breakable: a Payload going off where it was locked (physics/payload.ts). */
+  onBlast?: (centre: { x: number; y: number }) => void;
 }
 
 // ── Lookups ─────────────────────────────────────────────────────────────────
@@ -1046,11 +1048,35 @@ export function processDestroysFn(
   game.pendingDestroys = [];
   const rollbacks = game.pendingRollbacks ?? [];
   game.pendingRollbacks = [];
-  if (pending.length === 0 && rollbacks.length === 0) return;
+  const blasts = game.pendingBlasts ?? [];
+  game.pendingBlasts = [];
+  if (pending.length === 0 && rollbacks.length === 0 && blasts.length === 0) return;
 
   const now = simNow();
   let opened = 0;
   let brickWent = false;
+
+  // A Payload going off (physics/payload.ts): a bomb's blast from where the
+  // ball sits. It carves the board, strikes every breakable in reach (which
+  // queue their own destroys for the next pass, a bomb among them going up in
+  // turn) and throws the balls. The debounce is cleared first, as for a bomb.
+  for (const b of blasts) {
+    const ring = { vertices: Array.from({ length: 16 }, (_, i) => ({
+      x: b.centre.x + Math.cos((i / 16) * Math.PI * 2) * b.blast.radius * 0.3,
+      y: b.centre.y + Math.sin((i / 16) * Math.PI * 2) * b.blast.radius * 0.3,
+    })) } as Polygon;
+    const fire = spawnDebris(ring, BOMB_BLAST_COLOR, now, BOMB_BLAST_PARTICLES, 1.8);
+    fire.reach = b.blast.radius * 2.4;
+    game.objectDebris.push(fire);
+    if (game.objectDebris.length > MAX_OBJECT_DEBRIS) game.objectDebris.shift();
+    callbacks.onBlast?.(b.centre);
+    opened += carveBlast(game, b.centre, b.blast.radius).opened;
+    for (const hit of blastTargetsAt(game.destructibles, b.centre, b.blast.radius)) {
+      hit.d.lastHitAt = 0;
+      registerObjectHit(game, hit.d, b.by, now, b.blast.damage, hit.at);
+    }
+    blastBalls(game.balls, b.centre, b.blast, now, game.bombBoostSeconds ?? 2.5, runStream("bombBlast"));
+  }
 
   // A boss's Rollback (mapBeats.ts): a blast from its Core through fences and
   // claimed ground, settled below with whatever else this pass opened. It

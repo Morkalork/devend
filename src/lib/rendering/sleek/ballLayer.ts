@@ -59,6 +59,7 @@ import { getLightLook } from "@/lib/lightLook";
 import { warmup, WARMUP_EMBER } from "@/lib/rendering/ballTell";
 import { compassRing } from "./compassRing";
 import { simNow } from "@/lib/simClock";
+import { fuseLeft } from "@/lib/physics/payload";
 
 /** A Feature Flag that is off draws faint (physics/featureFlag.ts). */
 const FLAG_OFF_ALPHA = 0.3;
@@ -553,6 +554,35 @@ export class SleekBallLayer {
   }
 
   /**
+   * A locked Payload's fuse (physics/payload.ts): the share of it left, as an
+   * arc from twelve o'clock, unwinding clockwise to nothing at the blast. A
+   * polyline for the reason compassRing.ts gives at length: never arc().
+   */
+  private drawFuseRing(ball: Ball, c: Pt, r: number, scale: number): void {
+    const left = fuseLeft(ball, this.now);
+    if (left === null) return;
+    const radius = r * 1.5;
+    const sweep = Math.PI * 2 * left;
+    const steps = Math.max(4, Math.ceil(sweep / (Math.PI / 16)));
+    const start = -Math.PI / 2;
+    this.overlays.moveTo(c.x + Math.cos(start) * radius, c.y + Math.sin(start) * radius);
+    for (let i = 1; i <= steps; i++) {
+      const a = start + (sweep * i) / steps;
+      this.overlays.lineTo(c.x + Math.cos(a) * radius, c.y + Math.sin(a) * radius);
+    }
+    const urgent = left < 0.35;
+    // Blinks over the last third, four times a second: the eye catches a
+    // blink from across the board where it would miss a shrinking arc.
+    const blink = urgent ? (Math.floor(this.now / 125) % 2 === 0 ? 1 : 0.35) : 1;
+    this.overlays.stroke({
+      width: Math.max(1.5, 2.4 * scale),
+      color: urgent ? PALETTE.danger : 0xff8c42,
+      alpha: 0.95 * blink,
+      cap: "round",
+    });
+  }
+
+  /**
    * The ability mark: what this ball DOES, said without using its colour.
    *
    * Ball identity was hue and nothing else, and hue is the channel that fails
@@ -955,6 +985,12 @@ export class SleekBallLayer {
     // At the SUNK centre: the mark is painted on the ball, so it goes where the
     // ball goes. Left at `c` it hovered a few pixels off a splatted ball.
     if (ball.state !== "won") this.drawMark(ball, { x: bx, y: by }, r);
+
+    // A locked Payload's fuse: a ring that burns down to the blast, over the
+    // ball rather than inside it, and reddening and blinking as it runs out.
+    // Drawn on a locked ball on purpose, the one state this ball is worth
+    // watching in.
+    this.drawFuseRing(ball, c, r, scale);
 
     if (ball.state === "won" || dormant) return;
 

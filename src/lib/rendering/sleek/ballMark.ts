@@ -106,6 +106,12 @@ export const BALL_MARKS: Record<string, MarkStroke[]> = {
     { kind: "poly", pts: [[-0.42, 0.16], [-0.42, -0.42], [0.16, -0.42]] },
     { kind: "poly", pts: [[0.42, -0.16], [0.42, 0.42], [-0.16, 0.42]] },
   ],
+  // A fuse: a charge with a spark running off it, the one that goes off once
+  // it is locked.
+  payload: [
+    { kind: "dot", at: [-0.14, 0.18], r: 0.28 },
+    { kind: "poly", pts: [[0.08, -0.06], [0.4, -0.42]] },
+  ],
   // A flag on its pole: the one that switches off and on.
   featureFlag: [
     { kind: "poly", pts: [[-0.26, 0.52], [-0.26, -0.5]] },

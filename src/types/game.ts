@@ -128,6 +128,15 @@ export interface Ball {
   flagPhase?: number;
   /** Off right now: drawn faint, and growing fences are safe from it. Set every frame. */
   flagOff?: boolean;
+  // ── Payload (payload, GUEST_BALLS_PLAN.md) ───────────────────────────────
+  /** Seconds between its lock and its blast, from the ball type. */
+  fuseSeconds?: number;
+  /** How far its blast reaches, world units, from the ball type. */
+  payloadRadius?: number;
+  /** Sim ms the fuse was lit: the moment it locked. Unset until then. */
+  fuseLitAt?: number;
+  /** It has gone off; the crater is on the board and the ball is spent. */
+  detonated?: boolean;
   // ── Compass ability (turnTimer) ─────────────────────────────────────────
   /** active-play second of this ball's next quarter turn. */
   nextTurnAt?: number;

@@ -10,6 +10,7 @@
 import type { Graphics } from "pixi.js";
 import type { BriefAction, BriefHow } from "@/types/level";
 import { ACTION_HITS, easeInOut, easeOut, lerp, phase, type BriefGoal } from "./mapBriefModel";
+import { markFor } from "@/lib/rendering/sleek/ballMark";
 
 /** The action loop's logical box. */
 export const SCENE_W = 296;
@@ -395,5 +396,43 @@ export function drawGoal(g: Graphics, goal: BriefGoal): void {
       break;
     default:
       g.circle(60, 39, 18).stroke({ width: 2, color: INK.fence });
+  }
+}
+
+// ── The guest ──────────────────────────────────────────────────────────────
+
+/** The guest's glyph box. */
+export const GUEST_W = 40;
+export const GUEST_H = 40;
+
+/**
+ * The map's guest ball (GUEST_BALLS_PLAN.md): the ball in its own colour with
+ * its ability mark, the same mark the board draws on it, so the brief and the
+ * board say the same thing about it.
+ */
+export function drawGuest(g: Graphics, color: number, ability: string): void {
+  g.clear();
+  const c = { x: GUEST_W / 2, y: GUEST_H / 2 };
+  const r = 15;
+  g.circle(c.x, c.y, r).fill(color);
+  g.moveTo(c.x - r * 0.55, c.y - r * 0.35).quadraticCurveTo(c.x - r * 0.2, c.y - r * 0.95, c.x + r * 0.3, c.y - r * 0.7)
+    .stroke({ width: 2, color: INK.white, alpha: 0.7, cap: "round" });
+  const strokes = markFor(ability);
+  if (!strokes) {
+    return;
+  }
+  for (const st of strokes) {
+    if (st.kind === "dot") {
+      g.circle(c.x + st.at[0] * r, c.y + st.at[1] * r, st.r * r).fill({ color: INK.board, alpha: 0.85 });
+    } else {
+      g.moveTo(c.x + st.pts[0][0] * r, c.y + st.pts[0][1] * r);
+      for (let i = 1; i < st.pts.length; i++) {
+        g.lineTo(c.x + st.pts[i][0] * r, c.y + st.pts[i][1] * r);
+      }
+      if (st.close) {
+        g.lineTo(c.x + st.pts[0][0] * r, c.y + st.pts[0][1] * r);
+      }
+      g.stroke({ width: 3, color: INK.board, alpha: 0.85, cap: "round", join: "round" });
+    }
   }
 }

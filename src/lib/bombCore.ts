@@ -321,10 +321,20 @@ export function shardBombTargets(
 ): { d: DestructibleState; at: { x: number; y: number } }[] {
   const poly = bomb.obstaclePolygon;
   if (!poly) return [];
-  const c = polygonCentroid(poly);
+  return blastTargetsAt(destructibles, polygonCentroid(poly), radius, bomb);
+}
+
+/**
+ * What a blast from a point reaches: every live breakable (other than `except`)
+ * whose nearest edge is within `radius` of the centre, with the point it is
+ * struck at. A Payload's blast (physics/payload.ts) and a bomb's share it.
+ */
+export function blastTargetsAt(
+  destructibles: readonly DestructibleState[], c: { x: number; y: number }, radius: number, except?: DestructibleState,
+): { d: DestructibleState; at: { x: number; y: number } }[] {
   const out: { d: DestructibleState; at: { x: number; y: number } }[] = [];
   for (const o of destructibles) {
-    if (o === bomb || o.destroyed || o.kind !== "breakable" || !o.obstaclePolygon) continue;
+    if (o === except || o.destroyed || o.kind !== "breakable" || !o.obstaclePolygon) continue;
     const near = nearestOnPolygon(c, o.obstaclePolygon);
     if (near.d <= radius) out.push({ d: o, at: near.at });
   }

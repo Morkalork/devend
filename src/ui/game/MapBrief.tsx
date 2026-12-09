@@ -29,7 +29,8 @@ import { Appear, Icon, Label, Modal, Pressable, RADIUS, ROLE, TEXT, View, hex, t
 import { tutorialCardWidth } from "./TutorialOverlayModel";
 import { AcceptanceTicket } from "./AcceptanceTicket";
 import { actionText, briefGoals, briefOf, goalFigure, howText, loopPhase, type BriefGoal } from "./mapBriefModel";
-import { drawAction, drawGoal, drawHow, GLYPH_H, GLYPH_W, SCENE_H, SCENE_W } from "./mapBriefScenes";
+import { drawAction, drawGoal, drawGuest, drawHow, GLYPH_H, GLYPH_W, GUEST_H, GUEST_W, SCENE_H, SCENE_W } from "./mapBriefScenes";
+import { getBallType } from "@/lib/ballTypes";
 
 export interface MapBriefProps {
   level: LevelConfig;
@@ -109,6 +110,16 @@ export function MapBrief({ level, levelNumber, spec, clockSeconds, accent, width
   const glyphWidth = Math.min(GLYPH_W, panelWidth - PANEL_PAD * 2);
   const panel = { flex: 1, padding: PANEL_PAD, gap: 6, alignItems: "center" as const, borderRadius: RADIUS.md, backgroundColor: ROLE.surface, borderWidth: 1, borderColor: ROLE.edge };
   const drawHowGlyph = useCallback((g: Graphics) => drawHow(g, brief.how), [brief.how]);
+  // The map's guest (GUEST_BALLS_PLAN.md): the ball the map deals on top of
+  // the player's own, shown before the clock starts so it changes the plan
+  // rather than surprising it.
+  const guest = level.guest ? getBallType(level.guest) : undefined;
+  const guestColor = guest ? parseInt(guest.color.replace("#", ""), 16) : 0;
+  const drawGuestGlyph = useCallback((g: Graphics) => {
+    if (guest) {
+      drawGuest(g, guestColor, guest.ability);
+    }
+  }, [guest, guestColor]);
 
   return (
     // No tap handler on the card itself: a tap bubbles up from whatever it
@@ -141,6 +152,21 @@ export function MapBrief({ level, levelNumber, spec, clockSeconds, accent, width
         <Caption text={t("brief.doThis")} color={accent} />
         <ActionLoop action={brief.action} width={sceneWidth} />
       </Pressable>
+
+      {/* GUEST: the ball the map deals. */}
+      {guest && (
+        <Pressable label="brief-guest" onHold={() => onExplain(contentText.ballDesc(t, guest))} onTap={onTap} pressedAlpha={0.9}
+          layout={{ ...panel, flexDirection: "row", alignSelf: "stretch", flex: 0, gap: 10 }}>
+          <View layout={{ width: GUEST_W, height: GUEST_H }}>
+            <pixiGraphics draw={drawGuestGlyph} layout={false} />
+          </View>
+          <View layout={{ flex: 1, gap: 2 }}>
+            <Caption text={t("brief.guest")} color={guestColor} />
+            <Label text={contentText.ballName(t, guest.id)} size={TEXT.base} font="display" weight="700" upper color={ROLE.ink} truncate />
+          </View>
+          <Icon icon={Info} size={12} color={ROLE.muted} />
+        </Pressable>
+      )}
 
       {/* GOAL(s) and HOW. */}
       <View layout={{ flexDirection: "row", gap, alignItems: "stretch" }}>

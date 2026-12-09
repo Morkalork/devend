@@ -28,7 +28,10 @@
 #                  where speed finally means something against a brittle brick, since
 #                  those go on any contact at all whatever the force model says.
 #   ability        one of: none | variableSpeed | slowOthers | moneyBall | slowDown | breakObjects
-#                  | rainbow | tappable | turnTimer | attract | autoscale | featureFlag
+#                  | rainbow | tappable | turnTimer | attract | autoscale | featureFlag | payload
+#   guestOnly      true = never rolled for a map and never spat by a rainbow: the map deals it
+#                  by name (`guest:` in map.yml, GUEST_BALLS_PLAN.md) on top of the roster
+#   fuseSeconds / blastRadius (payload only) the fuse once it is locked, and the blast's reach
 #   autoscaleMax   (autoscale only) radius multiple on the open board (default 2.2)
 #   flagOnSeconds / flagOffSeconds (featureFlag only) its blink (default 4 / 3)
 #   speedReduction (slowOthers only) speed each struck ball loses per hit (down to its minimumSpeed)
@@ -240,3 +243,26 @@ balls:
     ability: tappable
     spawnChance: 0.12
     description: "Tap it to discard it for nothing, or lock it for the biggest bonus in the game."
+
+  # ── Guests (GUEST_BALLS_PLAN.md) ──────────────────────────────────────────
+  # The map deals these by name, on top of the player's roster, and the brief
+  # shows them before the clock starts. None is ever rolled or spat.
+
+  # PAYLOAD: locks with a bang. Two seconds after you lock it, it goes off: the
+  # bricks and slabs in reach break, and the claimed ground round the pocket
+  # takes a crater, rim and all, exactly as a bomb's does. So you lock it close
+  # to what you want broken, and in as small a pocket as you dare.
+  - id: payload
+    name: Payload
+    color: "#ff8c42"
+    pattern: bands
+    baseSpeed: 240
+    minimumSpeed: 150
+    unlockLevel: 1
+    lockMultiplier: 2
+    density: 1.2
+    ability: payload
+    fuseSeconds: 2
+    blastRadius: 90
+    guestOnly: true
+    description: "Locks with a bang: two seconds after the lock, the bricks round it break and your claim is cratered."
