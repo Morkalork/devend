@@ -2066,6 +2066,10 @@
       "payload": {
         "name": "Carga",
         "description": "Se encierra con un estallido: dos segundos después de encerrarla, los ladrillos a su alrededor se rompen y tu terreno recibe un cráter."
+      },
+      "plow": {
+        "name": "Arado",
+        "description": "Atraviesa el cristal: cada ladrillo que rompe la frena un paso, hasta que avanza a rastras entre los escombros."
       }
     },
     "bugs": {
@@ -3031,7 +3035,9 @@
       "bounceKick": "Un parachoques devuelve la bola más rápido. Los golpes rápidos rompen más.",
       "breakCore": "Atraviesa la coraza y golpea el núcleo hasta que caiga.",
       "hitBomb": "Golpea el ladrillo bomba y todo el grupo cae con él.",
-      "lockBall": "Encierra la bola en un hueco pequeño y queda bloqueada. Un rincón tras un saliente, o cualquier esquina cerrada con dos vallas."
+      "lockBall": "Encierra la bola en un hueco pequeño y queda bloqueada. Un rincón tras un saliente, o cualquier esquina cerrada con dos vallas.",
+      "lockBlast": "Encierra la Carga junto a los ladrillos. Dos segundos después de quedar bloqueada estalla y se los lleva.",
+      "plowThrough": "El Arado no rebota en el cristal. Alinéalo con la fila: cada ladrillo que rompe lo frena un paso."
     }
   },
   "boardInfo": {

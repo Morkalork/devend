@@ -64,6 +64,7 @@ import { armTurnTimer, DEFAULT_TURN_INTERVAL } from "@/lib/physics/turnTimer";
 import { armAutoscaler, BOSS_AUTOSCALE_MAX, DEFAULT_AUTOSCALE_MAX } from "@/lib/physics/autoscale";
 import { armFeatureFlag } from "@/lib/physics/featureFlag";
 import { armPayload } from "@/lib/physics/payload";
+import { DEFAULT_PLOW_SPEED_LOSS } from "@/lib/physics/plow";
 import {
   getVarietyDecorationConfig,
   applyRectVariation,
@@ -172,6 +173,10 @@ export function createBall(
   // Payload: its fuse and its blast, lit when it locks.
   if (type.ability === "payload") {
     armPayload(ball, type.fuseSeconds, type.blastRadius);
+  }
+  // Plow: the step it loses per brick, scaled as its speed is.
+  if (type.ability === "plow") {
+    ball.plowSpeedLoss = (type.plowSpeedLoss ?? DEFAULT_PLOW_SPEED_LOSS) * speedScale;
   }
   return ball;
 }

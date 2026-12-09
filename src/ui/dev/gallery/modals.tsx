@@ -20,7 +20,7 @@ import { TutorialOverlay } from "../../game/TutorialOverlay";
 import { AcceptanceCriteriaModal } from "../../game/AcceptanceCriteriaModal";
 import { MapBriefModal } from "../../game/MapBrief";
 import { resolveWinSpec, NO_RUN_RULES } from "@/lib/winSpec";
-import { LADDER_SAMPLE_BRICKS, LADDER_SAMPLE_DOOR, LADDER_SAMPLE_GUEST } from "./briefSamples";
+import { LADDER_SAMPLE_BRICKS, LADDER_SAMPLE_DOOR, LADDER_SAMPLE_GUEST, LADDER_SAMPLE_PLOW } from "./briefSamples";
 import { BreakArt, CircuitArt, FenceArt, LockArt, MoverArt, PickupArt } from "../../game/TutorialArt";
 import { SuperiorLockInfoModal } from "../../game/SuperiorLockInfoModal";
 import { LockExplainerModal } from "../../game/LockExplainerModal";
@@ -202,5 +202,6 @@ export const entries: GalleryEntry[] = [
   { id: "MapBrief-bricks", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_BRICKS} levelNumber={2} spec={resolveWinSpec(LADDER_SAMPLE_BRICKS, NO_RUN_RULES)} clockSeconds={30} criteria={winConditions(t, LADDER_SAMPLE_BRICKS, 2, DEFAULT_MODIFIERS)} accentColor={ACCENT} onDismiss={noop} /> },
   { id: "MapBrief-door", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_DOOR} levelNumber={7} spec={resolveWinSpec(LADDER_SAMPLE_DOOR, NO_RUN_RULES)} clockSeconds={60} criteria={winConditions(t, LADDER_SAMPLE_DOOR, 7, DEFAULT_MODIFIERS)} accentColor="#ffb454" onDismiss={noop} /> },
   { id: "MapBrief-guest", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_GUEST} levelNumber={10} spec={resolveWinSpec(LADDER_SAMPLE_GUEST, NO_RUN_RULES)} clockSeconds={60} criteria={winConditions(t, LADDER_SAMPLE_GUEST, 10, DEFAULT_MODIFIERS)} accentColor="#ff8c42" onDismiss={noop} /> },
+  { id: "MapBrief-plow", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_PLOW} levelNumber={11} spec={resolveWinSpec(LADDER_SAMPLE_PLOW, NO_RUN_RULES)} clockSeconds={45} criteria={winConditions(t, LADDER_SAMPLE_PLOW, 11, DEFAULT_MODIFIERS)} accentColor="#c9a227" onDismiss={noop} /> },
   { id: "MapBrief-words", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_BRICKS} levelNumber={2} spec={resolveWinSpec(LADDER_SAMPLE_BRICKS, NO_RUN_RULES)} clockSeconds={30} criteria={winConditions(t, LADDER_SAMPLE_BRICKS, 2, DEFAULT_MODIFIERS)} accentColor={ACCENT} startWithWords onDismiss={noop} /> },
 ];

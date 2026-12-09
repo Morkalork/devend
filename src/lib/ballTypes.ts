@@ -60,7 +60,8 @@ export type BallAbility =
   | 'attract'       // lodestone: continuously pulls the other balls toward it
   | 'autoscale'     // autoscaler: its size follows the share of the board its room holds
   | 'featureFlag'   // feature flag: blinks off and on; while off, growing fences are safe from it
-  | 'payload';      // payload: a guest that goes off a fuse after it is locked (GUEST_BALLS_PLAN.md)
+  | 'payload'       // payload: a guest that goes off a fuse after it is locked (GUEST_BALLS_PLAN.md)
+  | 'plow';         // plow: a guest that drives straight through brittle bricks, a step slower per brick
 
 /**
  * The pattern on a ball's shell, which is what shows it rolling on the 3D
@@ -103,6 +104,8 @@ export interface BallTypeDef {
   fuseSeconds?: number;
   /** `payload` only: how far its blast reaches, world units. */
   blastRadius?: number;
+  /** `plow` only: speed it loses per brick it drives through, down to its minimum. */
+  plowSpeedLoss?: number;
   /**
    * A guest (GUEST_BALLS_PLAN.md): never rolled for a map and never spat by a
    * rainbow. The map deals it by name (`guest:` in map.yml) on top of the
@@ -161,7 +164,7 @@ export const DEFAULT_RAINBOW_SPAWN_INTERVAL = 10;
 
 const VALID_ABILITIES: ReadonlySet<string> = new Set<BallAbility>([
   'none', 'variableSpeed', 'slowOthers', 'moneyBall', 'slowDown', 'breakObjects', 'rainbow', 'tappable',
-  'turnTimer', 'attract', 'autoscale', 'featureFlag', 'payload',
+  'turnTimer', 'attract', 'autoscale', 'featureFlag', 'payload', 'plow',
 ]);
 
 /** White "tappable" ball (#57): tap to discard for nothing, or lock for a big bonus. */
@@ -238,6 +241,7 @@ function parseBallTypeEntry(raw: unknown): BallTypeDef | null {
     flagOffSeconds: positiveOrUndefined(r.flagOffSeconds),
     fuseSeconds: positiveOrUndefined(r.fuseSeconds),
     blastRadius: positiveOrUndefined(r.blastRadius),
+    plowSpeedLoss: positiveOrUndefined(r.plowSpeedLoss),
     guestOnly: r.guestOnly === true,
     ability,
     density,

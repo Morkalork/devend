@@ -65,14 +65,27 @@ what they want broken and in as small a pocket as they dare.
   fuse's timing, the blast's bricks, crater, rim and standing lock, the
   brief, the Admin knobs, the locales).
 
-### Plow (planned)
+### Plow (built)
 
-Does not bounce off a brittle brick: it breaks it and keeps going, losing a
-step of speed per brick down to its minimum. The player lines it up rather
-than fencing it, and the fence they draw is the one that catches it where
-it comes to rest. Maps: a brick wall between the ball and the pocket where
-the Plow is the only door; "breaking is a path, not a goal"; a vault the
-Plow's line and the Payload's blast each open half of.
+Does not bounce off a brittle brick: it breaks it and keeps going along the
+line it arrived on, losing a step of speed per brick down to its minimum,
+until it crawls in the rubble. The player lines it up rather than fencing
+it, and the fence they draw is the one that catches it where it comes to
+rest. Everything that is not a brittle brick it meets as any ball does.
+
+- `public/balls.yml` `plow`: speed 300, floor 110, a step of 45 per brick
+  (`plowSpeedLoss`, scaled as the speed is), density 1.6, lock x2, pattern
+  quarters, colour `#c9a227`.
+- `src/lib/physics/plow.ts` (`plowsThrough`, `plowSpeedAfter`); the one hook
+  is updateBall's punch-through branch, which the Plow takes at any speed
+  against a brittle brick and pays its step in.
+- The mark is a plough's blade, one open V. The brief action `plowThrough`
+  drives through three bricks, each a little later than the last.
+- Maps it enables: a brick wall between the ball and the pocket where the
+  Plow is the only door; "breaking is a path, not a goal"; a vault the
+  Plow's line and the Payload's blast each open half of.
+- Tests: `src/test/plow.test.ts` (the rule, the whole row at speed and at a
+  crawl, the ordinary ball's bounce beside it, the mark and the brief).
 
 ### Trailblazer (planned)
 

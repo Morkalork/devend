@@ -28,10 +28,11 @@
 #                  where speed finally means something against a brittle brick, since
 #                  those go on any contact at all whatever the force model says.
 #   ability        one of: none | variableSpeed | slowOthers | moneyBall | slowDown | breakObjects
-#                  | rainbow | tappable | turnTimer | attract | autoscale | featureFlag | payload
+#                  | rainbow | tappable | turnTimer | attract | autoscale | featureFlag | payload | plow
 #   guestOnly      true = never rolled for a map and never spat by a rainbow: the map deals it
 #                  by name (`guest:` in map.yml, GUEST_BALLS_PLAN.md) on top of the roster
 #   fuseSeconds / blastRadius (payload only) the fuse once it is locked, and the blast's reach
+#   plowSpeedLoss  (plow only) speed it loses for every brick it drives through, down to minimumSpeed
 #   autoscaleMax   (autoscale only) radius multiple on the open board (default 2.2)
 #   flagOnSeconds / flagOffSeconds (featureFlag only) its blink (default 4 / 3)
 #   speedReduction (slowOthers only) speed each struck ball loses per hit (down to its minimumSpeed)
@@ -265,4 +266,22 @@ balls:
     fuseSeconds: 2
     blastRadius: 90
     guestOnly: true
-    description: "Locks with a bang: two seconds after the lock, the bricks round it break and your claim is cratered."
+    description: "Goes off two seconds after you lock it: nearby bricks break and your claim is cratered."
+
+  # PLOW: goes straight through bricks. It does not bounce off a brittle brick:
+  # it breaks it and keeps going, a step slower for each one, until it is down
+  # to a crawl in the rubble. You line it up rather than fence it, and the fence
+  # you draw is the one that catches it where it comes to rest.
+  - id: plow
+    name: Plow
+    color: "#c9a227"
+    pattern: quarters
+    baseSpeed: 300
+    minimumSpeed: 110
+    unlockLevel: 1
+    lockMultiplier: 2
+    density: 1.6
+    ability: plow
+    plowSpeedLoss: 45
+    guestOnly: true
+    description: "Drives straight through glass, a step slower for every brick it breaks."

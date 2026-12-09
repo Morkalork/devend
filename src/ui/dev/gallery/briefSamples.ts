@@ -29,3 +29,9 @@ export const LADDER_SAMPLE_GUEST: LevelConfig = {
   ...LADDER_SAMPLE_DOOR, id: "level-guest-sample", name: "Hotfix", guest: "payload",
   brief: { action: "lockBall", how: "fenceIn" },
 };
+
+/** Map 2's board dealing the Plow as its guest. */
+export const LADDER_SAMPLE_PLOW: LevelConfig = {
+  ...LADDER_SAMPLE_BRICKS, id: "level-plow-sample", name: "Bulldozer", guest: "plow",
+  brief: { action: "plowThrough", how: "fenceDown" },
+};

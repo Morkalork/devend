@@ -48,6 +48,7 @@ import { playWallHitSound, playSquishSound, playBossJumpSound, playBossLandSound
 import { updateBallEffects, triggerWallHit, bounceImpact, pinSquish } from "@/lib/ballEffects";
 import { captureSplatScene } from "@/lib/splatScene";
 import { findMoverDestructible, findObstacleDestructibleById, obstacleIdFromWallId, registerObjectHit, ballImpactDamage, punchesThrough, PUNCH_THROUGH_GRACE_MS, punchingThrough } from "@/lib/physics/destructibles";
+import { plowsThrough, plowSpeedAfter } from "@/lib/physics/plow";
 import { registerFenceFracture } from "@/lib/physics/breakFenceWall";
 import { isWrecking } from "@/lib/bugBuffs";
 import { collectPhasedOut } from "@/lib/physics/phasing";
@@ -1018,13 +1019,23 @@ export function updateBall(
               // its polygon after the step), so the ball is made intangible to
               // THIS obstacle for a moment - otherwise it would sail on and
               // bounce off the far side of something that no longer exists.
-              if (wasWhole && d.destroyed && punchesThrough(vn)) {
+              //
+              // The Plow (physics/plow.ts) drives through a brittle brick at
+              // any speed, and pays a step of speed for each one.
+              const plowed = wasWhole && d.destroyed && plowsThrough(ball, d.brittle);
+              if (plowed || (wasWhole && d.destroyed && punchesThrough(vn))) {
                 // The arrival velocity if this obstacle's body already turned
                 // the ball this step (see arrivalVelocity above).
                 const carry = bodyReflected !== null && bodyReflected === d.obstaclePolygon
                   ? arrivalVelocity : vBefore;
                 ball.velocity = { x: carry.x, y: carry.y };
                 ball.speed = vec2Length(ball.velocity);
+                if (plowed && ball.speed > 1e-6) {
+                  const next = plowSpeedAfter(ball);
+                  const k = next / ball.speed;
+                  ball.velocity = { x: ball.velocity.x * k, y: ball.velocity.y * k };
+                  ball.speed = next;
+                }
                 ball.punchThroughId = oid;
                 ball.punchThroughUntil = now + PUNCH_THROUGH_GRACE_MS;
               }

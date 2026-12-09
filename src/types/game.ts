@@ -137,6 +137,9 @@ export interface Ball {
   fuseLitAt?: number;
   /** It has gone off; the crater is on the board and the ball is spent. */
   detonated?: boolean;
+  // ── Plow (plow, GUEST_BALLS_PLAN.md) ─────────────────────────────────────
+  /** Speed it loses for each brittle brick it drives through, scaled like its speed; down to minimumSpeed. */
+  plowSpeedLoss?: number;
   // ── Compass ability (turnTimer) ─────────────────────────────────────────
   /** active-play second of this ball's next quarter turn. */
   nextTurnAt?: number;

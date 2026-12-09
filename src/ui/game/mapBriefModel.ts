@@ -13,7 +13,7 @@ import type { TFunction } from "i18next";
 import type { BriefAction, BriefHow, LevelConfig, MapBrief } from "@/types/level";
 import type { WinCondition, WinSpec } from "@/types/winSpec";
 
-export const BRIEF_ACTIONS: readonly BriefAction[] = ["breakBrick", "breakSlab", "throughDoor", "bounceKick", "breakCore", "hitBomb", "lockBall"];
+export const BRIEF_ACTIONS: readonly BriefAction[] = ["breakBrick", "breakSlab", "throughDoor", "bounceKick", "breakCore", "hitBomb", "lockBall", "lockBlast", "plowThrough"];
 export const BRIEF_HOWS: readonly BriefHow[] = ["fenceDown", "fenceBehindDoor", "shutInWithSlab", "fenceIn", "lockNook"];
 
 /** What a goal panel pictures. */
@@ -90,14 +90,19 @@ export function briefGoals(spec: WinSpec, level: Pick<LevelConfig, "entities">):
  * bricks is a door; bumpers kick; slabs crack; bricks break; and a map with
  * none of those is about the lock.
  */
-export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" | "win">): MapBrief {
+export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" | "win" | "guest">): MapBrief {
   if (level.brief) {
     return level.brief;
   }
   const all = entities(level);
   const has = (p: (e: Ent) => boolean) => all.some(p);
   let action: BriefAction = "lockBall";
-  if (level.boss) {
+  // A guest is the map's statement, so its action comes first (GUEST_BALLS_PLAN.md).
+  if (level.guest === "payload") {
+    action = "lockBlast";
+  } else if (level.guest === "plow") {
+    action = "plowThrough";
+  } else if (level.boss) {
     action = "breakCore";
   } else if (has(e => e.bomb === true && e.brittle === true)) {
     action = "hitBomb";
@@ -110,7 +115,7 @@ export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" |
   } else if (has(isShard)) {
     action = "breakBrick";
   }
-  const how: BriefHow = action === "lockBall" ? "lockNook" : action === "throughDoor" ? "fenceBehindDoor" : action === "breakSlab" ? "shutInWithSlab" : "fenceDown";
+  const how: BriefHow = action === "lockBall" ? "lockNook" : action === "throughDoor" ? "fenceBehindDoor" : action === "breakSlab" ? "shutInWithSlab" : action === "lockBlast" ? "fenceIn" : "fenceDown";
   return { action, how };
 }
 
@@ -140,6 +145,7 @@ export function goalFigure(goal: BriefGoal): { big: string; small: string } {
 /** Seconds one loop of each action takes. */
 export const ACTION_PERIOD: Record<BriefAction, number> = {
   breakBrick: 2.6, breakSlab: 3.9, throughDoor: 3.2, bounceKick: 2.8, breakCore: 3.4, hitBomb: 3.0, lockBall: 6.0,
+  lockBlast: 4.4, plowThrough: 3.4,
 };
 
 export const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
@@ -168,4 +174,8 @@ export const ACTION_HITS: Record<BriefAction, number[]> = {
   hitBomb: [0.45],
   // Two locks: the nook behind a lip, then a bare corner closed with two fences.
   lockBall: [0.36, 0.89],
+  // The lock, then the blast when the fuse has run.
+  lockBlast: [0.3, 0.72],
+  // Three bricks in a row, each a little later than the last: it is slowing.
+  plowThrough: [0.3, 0.5, 0.72],
 };

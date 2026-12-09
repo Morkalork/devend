@@ -112,6 +112,10 @@ export const BALL_MARKS: Record<string, MarkStroke[]> = {
     { kind: "dot", at: [-0.14, 0.18], r: 0.28 },
     { kind: "poly", pts: [[0.08, -0.06], [0.4, -0.42]] },
   ],
+  // A plough's blade: one open V, point first, the one that drives through.
+  plow: [
+    { kind: "poly", pts: [[-0.5, -0.36], [0, 0.36], [0.5, -0.36]] },
+  ],
   // A flag on its pole: the one that switches off and on.
   featureFlag: [
     { kind: "poly", pts: [[-0.26, 0.52], [-0.26, -0.5]] },

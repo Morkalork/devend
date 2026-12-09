@@ -2066,6 +2066,10 @@
       "payload": {
         "name": "Last",
         "description": "Låses med en smäll: två sekunder efter att du låst in den går tegelstenarna runt den sönder, och din mark får en krater."
+      },
+      "plow": {
+        "name": "Plog",
+        "description": "Går rakt genom glas: varje tegelsten den krossar saktar ner den ett steg, tills den kryper i bråten."
       }
     },
     "bugs": {
@@ -3031,7 +3035,9 @@
       "bounceKick": "En studsare slår tillbaka bollen snabbare. Snabba träffar krossar mer.",
       "breakCore": "Bryt igenom skalet och bulta på kärnan tills den går.",
       "hitBomb": "Träffa bombtegelstenen så går hela klungan med.",
-      "lockBall": "Staketa in bollen i en liten ficka så låses den. En nisch bakom en kant, eller vilket hörn som helst stängt med två staket."
+      "lockBall": "Staketa in bollen i en liten ficka så låses den. En nisch bakom en kant, eller vilket hörn som helst stängt med två staket.",
+      "lockBlast": "Staketa in Lasten intill tegelstenarna. Två sekunder efter låset smäller den och tar dem med sig.",
+      "plowThrough": "Plogen studsar inte mot glas. Rikta den längs raden: varje tegelsten den krossar saktar ner den ett steg."
     }
   },
   "boardInfo": {

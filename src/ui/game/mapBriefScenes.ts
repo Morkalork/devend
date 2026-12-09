@@ -115,7 +115,88 @@ export function drawAction(g: Graphics, action: BriefAction, u: number): void {
     case "breakCore": drawBreakCore(g, u); break;
     case "hitBomb": drawHitBomb(g, u); break;
     case "lockBall": drawLockBall(g, u); break;
+    case "lockBlast": drawLockBlast(g, u); break;
+    case "plowThrough": drawPlowThrough(g, u); break;
   }
+}
+
+/** The Payload guest: fenced in beside the bricks, locked, the fuse runs, the blast takes them. */
+function drawLockBlast(g: Graphics, u: number): void {
+  const [lock, blast] = ACTION_HITS.lockBlast;
+  const gone = u >= blast && u < 0.97;
+  const fade = gone ? 1 - phase(u, blast, blast + 0.25) : 1;
+  // The crater under everything once it has gone off.
+  if (gone) {
+    g.circle(150, 56, lerp(10, 58, easeOut(phase(u, blast, blast + 0.3)))).fill({ color: INK.board, alpha: 0.9 });
+  }
+  for (const y of [30, 50, 70]) {
+    for (const x of [196, 232, 268]) {
+      const near = x === 196;
+      glass(g, x, y, 30, 12, near ? fade : 1);
+    }
+  }
+  // The fence that closes the pocket, then the claimed ground round it.
+  const grow = phase(u, 0.1, lock);
+  if (grow > 0) {
+    fence(g, { x: 110, y: 2 }, { x: 110, y: lerp(2, 108, easeOut(grow)) });
+  }
+  if (u >= lock && !gone) {
+    g.rect(2, 2, 108, 106).fill({ color: INK.claimed, alpha: 0.9 * phase(u, lock, lock + 0.12) });
+  } else if (gone) {
+    g.rect(2, 2, 108, 106).fill({ color: INK.claimed, alpha: 0.9 });
+  }
+  const wander = u < lock ? { x: 150 + 24 * Math.sin(u * 15), y: 56 + 22 * Math.cos(u * 11) } : { x: 150, y: 56 };
+  // The Payload in its own colour, and its fuse ring burning down to the blast.
+  const r = 11;
+  g.circle(wander.x, wander.y, r).fill(0xff8c42);
+  g.moveTo(wander.x - r * 0.55, wander.y - r * 0.35).quadraticCurveTo(wander.x - r * 0.2, wander.y - r * 0.95, wander.x + r * 0.3, wander.y - r * 0.7)
+    .stroke({ width: 2, color: INK.ballLight, cap: "round" });
+  if (u >= lock && u < blast) {
+    const left = 1 - phase(u, lock, blast);
+    const sweep = Math.PI * 2 * left;
+    const steps = Math.max(3, Math.ceil(sweep / (Math.PI / 12)));
+    const rr = r * 1.7;
+    g.moveTo(wander.x, wander.y - rr);
+    for (let i = 1; i <= steps; i++) {
+      const a = -Math.PI / 2 + (sweep * i) / steps;
+      g.lineTo(wander.x + Math.cos(a) * rr, wander.y + Math.sin(a) * rr);
+    }
+    g.stroke({ width: 2.5, color: left < 0.35 ? INK.bomb : 0xff8c42, cap: "round" });
+    const k = phase(u, lock, lock + 0.14);
+    if (k > 0 && k < 1) {
+      flash(g, wander, k, 18);
+    }
+  }
+  const k = phase(u, blast, blast + 0.4);
+  if (k > 0 && k < 1) {
+    g.circle(150, 56, lerp(6, 80, easeOut(k))).stroke({ width: 3, color: INK.bomb, alpha: 1 - k });
+  }
+}
+
+/** The Plow guest: straight through a row of bricks, a little slower after each. */
+function drawPlowThrough(g: Graphics, u: number): void {
+  const hits = ACTION_HITS.plowThrough;
+  const xs = [150, 196, 242];
+  for (let i = 0; i < xs.length; i++) {
+    for (const y of [30, 50, 70]) {
+      const row = y === 50;
+      const gone = row && u >= hits[i] && u < 0.97;
+      if (!gone) {
+        glass(g, xs[i], y, 30, 12);
+      }
+    }
+    shards(g, { x: xs[i] + 10, y: 52 }, phase(u, hits[i], hits[i] + 0.22));
+  }
+  // Legs of equal time over shorter ground: the eye reads it slowing.
+  const p = along(
+    [{ x: 36, y: 56 }, { x: 150, y: 56 }, { x: 196, y: 56 }, { x: 242, y: 56 }, { x: 266, y: 56 }, { x: 266, y: 56 }, { x: 36, y: 56 }],
+    [0, hits[0], hits[1], hits[2], 0.9, 0.97, 1], u,
+  );
+  const r = 11;
+  g.circle(p.x, p.y, r).fill(0xc9a227);
+  g.moveTo(p.x - r * 0.55, p.y - r * 0.35).quadraticCurveTo(p.x - r * 0.2, p.y - r * 0.95, p.x + r * 0.3, p.y - r * 0.7)
+    .stroke({ width: 2, color: INK.ballLight, cap: "round" });
+  g.moveTo(p.x - 5, p.y - 4).lineTo(p.x, p.y + 4).lineTo(p.x + 5, p.y - 4).stroke({ width: 2.5, color: INK.board, cap: "round", join: "round" });
 }
 
 function drawBreakBrick(g: Graphics, u: number): void {
