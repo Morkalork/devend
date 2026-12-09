@@ -11,7 +11,7 @@ import yaml from "js-yaml";
 import { createInitialGameData } from "@/lib/initGame";
 import { DEFAULT_MODIFIERS } from "@/hooks/useActiveModifiers";
 import { carveBlast, carvableObstacles } from "@/lib/physics/blastCarve";
-import { CellState, getRemainingPercent, rasterizeCutToGrid, worldToGridIndex } from "@/lib/spaceGrid";
+import { CellState, getRemainingPercent, rasterizeCutToGrid, sealPolygonToGrid, worldToGridIndex } from "@/lib/spaceGrid";
 import { pointInPolygon, polygonCentroid, pointToSegmentDistance } from "@/lib/polygon";
 import { resetMapIds } from "@/lib/gameUtils";
 import { DEFAULT_SHARD_BOMB_CONFIG } from "@/lib/bombCore";
@@ -19,7 +19,7 @@ import { processDestroysFn, registerObjectHit } from "@/lib/physics/destructible
 import { setRunSeedText } from "@/lib/runRng";
 import type { LevelData, LevelConfig } from "@/types/level";
 import type { CanvasGameState } from "@/types/gameState";
-import type { Wall } from "@/lib/wallGeometry";
+import { createWallsFromPolygon, type Wall } from "@/lib/wallGeometry";
 
 const read = (p: string) => readFileSync(p, "utf8");
 const LEVELS = (yaml.load(read("public/maps-archive.yml")) as LevelData).levels;
@@ -204,6 +204,35 @@ describe("claimed ground is one big wall", () => {
         const walled = rims.some(w => pointToSegmentDistance(p, w.start, w.end) <= 5)
           || solids.some(w => pointToSegmentDistance(p, w.start, w.end) <= 8);
         if (!walled) gaps.push(deg);
+      }
+      expect(gaps, `blast at ${cx},${cy} r${radius}: unwalled degrees`).toEqual([]);
+    }
+  });
+
+  it("and on to a breakable slab's corner: no gap beside a slab standing across the edge", () => {
+    // A three-hit slab in the claimed side, sealed into the grid and walled as
+    // initGame does, with the crater's edge running through it.
+    for (const [cx, cy, radius] of [[450, 450, 100], [450, 430, 90], [445, 470, 80]] as const) {
+      const game = build(1);
+      fence(game, 450, 45, 450, 855);
+      claimRightOf(game, 452);
+      const slab = { vertices: [{ x: 535, y: 400 }, { x: 561, y: 400 }, { x: 561, y: 500 }, { x: 535, y: 500 }] };
+      game.obstaclePolygons = [...game.obstaclePolygons, slab];
+      game.walls = [...game.walls, ...createWallsFromPolygon(slab, "obstacle-slab-x")];
+      sealPolygonToGrid(game.spaceGrid!, slab);
+      game.destructibles = [...game.destructibles, { id: "slab-x", kind: "breakable", hits: 0, maxHits: 3, lastHitAt: 0, destroyed: false, obstaclePolygon: slab }];
+      carveBlast(game, { x: cx, y: cy }, radius);
+      const rims = game.walls.filter(w => w.cutId && !w.isObstacleBoundary);
+      const gaps: number[] = [];
+      for (let deg = 0; deg < 360; deg += 3) {
+        const a = deg * Math.PI / 180;
+        const p = { x: cx + Math.cos(a) * radius, y: cy + Math.sin(a) * radius };
+        if (p.x < 452 + 12) continue;
+        // Inside the slab the rim runs through it (breakableBorderingClaimed);
+        // right at its faces its own walls stand. Everywhere else: a rim wall.
+        const inSlab = pointInPolygon(p, slab) || slab.vertices.some((v, i) => pointToSegmentDistance(p, v, slab.vertices[(i + 1) % 4]) <= 4);
+        if (inSlab) continue;
+        if (!rims.some(w => pointToSegmentDistance(p, w.start, w.end) <= 5)) gaps.push(deg);
       }
       expect(gaps, `blast at ${cx},${cy} r${radius}: unwalled degrees`).toEqual([]);
     }

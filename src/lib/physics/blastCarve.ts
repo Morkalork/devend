@@ -275,23 +275,26 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
   // would let that flood run out into the crater (and the whole claimed area
   // with it). Asked once per breakable.
   const bordersClaimed = new Map<Polygon, boolean>();
+  const polyBordersClaimed = (poly: Polygon): boolean => {
+    let b = bordersClaimed.get(poly);
+    if (b === undefined) {
+      b = false;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const q of poly.vertices) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
+      for (let yy = y0 - cs; yy <= y1 + cs && !b; yy += cs / 2) {
+        for (let xx = x0 - cs; xx <= x1 + cs && !b; xx += cs / 2) {
+          if (!pointInPolygon({ x: xx, y: yy }, poly) && claimedAt(xx, yy)) b = true;
+        }
+      }
+      bordersClaimed.set(poly, b);
+    }
+    return b;
+  };
   const breakableBorderingClaimed = (x: number, y: number): boolean => {
     for (const d of game.destructibles ?? []) {
       const poly = d.obstaclePolygon;
       if (d.destroyed || !poly || !pointInPolygon({ x, y }, poly)) continue;
-      let b = bordersClaimed.get(poly);
-      if (b === undefined) {
-        b = false;
-        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-        for (const q of poly.vertices) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y); }
-        for (let yy = y0 - cs; yy <= y1 + cs && !b; yy += cs / 2) {
-          for (let xx = x0 - cs; xx <= x1 + cs && !b; xx += cs / 2) {
-            if (!pointInPolygon({ x: xx, y: yy }, poly) && claimedAt(xx, yy)) b = true;
-          }
-        }
-        bordersClaimed.set(poly, b);
-      }
-      if (b) return true;
+      if (polyBordersClaimed(poly)) return true;
     }
     return false;
   };
@@ -314,22 +317,31 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
     const i = worldToGridIndex(grid, x, y);
     return i >= 0 && grid.cells[i] === CellState.ACTIVE;
   };
-  // In the band a solid's own wall holds round itself (its edge walls'
-  // corridor), but not inside the solid. Ground there is "held", so it never
-  // reads as claimed, and the rim used to stop a cell short of a pillar
-  // standing across the crater's edge: a gap at its corner a ball could take
-  // into the claimed ground beyond. The breakables keep their own rule above.
+  // In the band a solid holds round itself (its edge walls' corridor, or the
+  // seal ring of a breakable), but not inside the solid. Ground there is
+  // "held", so it never reads as claimed, and the rim used to stop a cell
+  // short of a pillar or a slab standing across the crater's edge: a gap at
+  // its corner a ball could take into the claimed ground beyond. Inside a
+  // breakable, breakableBorderingClaimed above has the say.
   const solidWalls = game.walls.filter(w => w.isObstacleBoundary);
-  const breakablePolys = new Set((game.destructibles ?? []).map(d => d.obstaclePolygon).filter((p): p is Polygon => !!p));
-  const solidPolys = game.obstaclePolygons.filter(p => !breakablePolys.has(p));
-  const besideSolid = (x: number, y: number): boolean => {
-    // Judged at the cell's centre, as claimedAt judges "held".
+  const standing = (game.destructibles ?? []).filter(d => !d.destroyed && d.obstaclePolygon).map(d => d.obstaclePolygon as Polygon);
+  const band = (6 / 2) + cs / 2;
+  const cellCentre = (x: number, y: number): Vector2 | null => {
     const i = worldToGridIndex(grid, x, y);
-    if (i < 0) return false;
+    if (i < 0) return null;
     const col = i % grid.width, row = (i - col) / grid.width;
-    const p = { x: grid.originX + (col + 0.5) * cs, y: grid.originY + (row + 0.5) * cs };
-    if (solidPolys.some(poly => pointInPolygon(p, poly))) return false;
-    return solidWalls.some(w => pointToSegmentDistance(p, w.start, w.end) <= (w.thickness ?? 6) / 2 + cs / 2);
+    return { x: grid.originX + (col + 0.5) * cs, y: grid.originY + (row + 0.5) * cs };
+  };
+  // Judged at the cell's centre, as claimedAt judges "held".
+  const besideSolid = (x: number, y: number): boolean => {
+    const p = cellCentre(x, y);
+    if (!p || game.obstaclePolygons.some(poly => pointInPolygon(p, poly))) return false;
+    if (solidWalls.some(w => pointToSegmentDistance(p, w.start, w.end) <= (w.thickness ?? 6) / 2 + cs / 2)) return true;
+    return standing.some(poly => nearOutline(p, poly, band));
+  };
+  const solidAt = (x: number, y: number): Polygon | undefined => {
+    const p = cellCentre(x, y);
+    return p ? game.obstaclePolygons.find(poly => pointInPolygon(p, poly)) : undefined;
   };
   for (const seam of seams) {
     const dx = seam.b.x - seam.a.x, dy = seam.b.y - seam.a.y;
@@ -382,11 +394,16 @@ export function carveBlast(game: CanvasGameState, centre: Vector2, radius: numbe
         const dx2 = mx - s * nx * cs * 2.5, dy2 = my - s * ny * cs * 2.5;
         const inside = liveAt(ix, iy) || (insideBreakable(ix, iy) && liveAt(dx2, dy2));
         // Beside a solid, the first ground clear of its band decides: claimed,
-        // and the rim runs on to the solid's corner.
+        // and the rim runs on to the solid's corner. Where the edge runs along
+        // the solid's face, the band is a strip a ball could follow round the
+        // corner, so the solid itself decides: one that borders claimed ground
+        // gets the rim along its face.
         let beyond = false;
         if (besideSolid(ox, oy)) {
-          for (let k = 2; k <= 4 && !beyond; k++) {
+          for (let k = 2; k <= 4; k++) {
             const bx = mx + s * nx * rimOff * k, by = my + s * ny * rimOff * k;
+            const solid = solidAt(bx, by);
+            if (solid) { beyond = polyBordersClaimed(solid); break; }
             if (besideSolid(bx, by)) continue;
             beyond = claimedAt(bx, by);
             break;
