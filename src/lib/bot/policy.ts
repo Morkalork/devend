@@ -300,3 +300,142 @@ function closestOnSegment(p: Vector2, a: Vector2, b: Vector2): Vector2 {
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * abx + (p.y - a.y) * aby) / len2));
   return { x: a.x + abx * t, y: a.y + aby * t };
 }
+
+// ── The toolbox's specials (TOOLBOX_PLAN.md step 4) ─────────────────────────
+//
+// One rule a tool, each the use the map hands it out for, so the sweep can
+// read a map that deals a special at all. The bot is still not a good player:
+// it never chooses a special the rule does not name.
+
+/** A fence picked for a planned cut: the tool id, or null for whatever is left. */
+export interface ToolFencePick {
+  id: string;
+  reason: "clock" | "fastBall" | "closeCut" | "slab" | "standard";
+}
+
+const FAST_BALL = 1.3;          // of the ball's base speed: the bumpers' work
+const CLOSE_CUT = BALL_CLEARANCE * 1.5;
+const SLAB_HITS = 2;            // a breakable that takes more than one hit (a brittle brick goes on one, whatever its budget)
+
+interface ToolboxLike { id: string; left: number; kind: "fence" | "ability" }
+
+function left(tools: readonly ToolboxLike[], id: string): number {
+  return tools.find(t => t.id === id)?.left ?? 0;
+}
+
+/**
+ * Which fence to draw a planned cut with, from what the toolbox still has:
+ *
+ * - the Tripwire when the clock is under a third (it builds 40% faster, and
+ *   the first touch breaks it, which late in a map is a price worth paying);
+ * - the Ice beside a ball moving well above its base speed (the bumper map);
+ * - the Guardrail for a cut drawn close to a ball (its shield pays for the
+ *   fence the ball runs into, not a life);
+ * - the Flare in a room with a standing slab (a faster ball is a better
+ *   hammer, and the slab is what the Flare was built around);
+ * - the standard fence otherwise, and whatever is left when that is out.
+ */
+export function pickToolFence(
+  game: CanvasGameState, tools: readonly ToolboxLike[], plan: CutPlan, clockFraction: number | null,
+): ToolFencePick {
+  const live = (game.balls ?? []).filter(b => b.state === "active");
+  if (clockFraction !== null && clockFraction < 1 / 3 && left(tools, "tripwire") > 0) {
+    return { id: "tripwire", reason: "clock" };
+  }
+  const region = findRegionContainingPoint(game.regions, plan.origin.x, plan.origin.y);
+  const inRoom = region
+    ? live.filter(b => findRegionContainingPoint(game.regions, b.position.x, b.position.y)?.id === region.id)
+    : live;
+  const fast = inRoom.some(b => Math.hypot(b.velocity.x, b.velocity.y) > FAST_BALL * (b.baseSpeed || 1));
+  if (fast && left(tools, "ice") > 0) {
+    return { id: "ice", reason: "fastBall" };
+  }
+  let clearance = Infinity;
+  for (const b of live) {
+    const d = plan.direction.x !== 0 ? Math.abs(b.position.y - plan.origin.y) : Math.abs(b.position.x - plan.origin.x);
+    clearance = Math.min(clearance, d);
+  }
+  if (clearance < CLOSE_CUT && left(tools, "guardrail") > 0) {
+    return { id: "guardrail", reason: "closeCut" };
+  }
+  if (left(tools, "flare") > 0 && region && standingSlabIn(game, region.id)) {
+    return { id: "flare", reason: "slab" };
+  }
+  if (left(tools, "standard") > 0) {
+    return { id: "standard", reason: "standard" };
+  }
+  const any = tools.find(t => t.kind === "fence" && t.left > 0);
+  return { id: any?.id ?? "standard", reason: "standard" };
+}
+
+/** A slab (a breakable of more than one hit) standing in this region. */
+function standingSlabIn(game: CanvasGameState, regionId: string): boolean {
+  return (game.destructibles ?? []).some(d => {
+    if (d.kind !== "breakable" || d.brittle || d.destroyed || d.buried || !d.obstaclePolygon || d.maxHits < SLAB_HITS) {
+      return false;
+    }
+    const c = polygonCentroid(d.obstaclePolygon);
+    return findRegionContainingPoint(game.regions, c.x, c.y)?.id === regionId;
+  });
+}
+
+/** How far a ball counts as "at" a breakable, for the Magnet's trigger. */
+const NEAR_BREAKABLE = 150;
+/** Frames with no ball near a breakable before the Magnet pulls them to one. */
+export const MAGNET_AFTER_FRAMES = 180;
+
+/** Is any live ball within reach of a standing breakable? */
+export function ballNearBreakable(game: CanvasGameState): boolean {
+  const live = (game.balls ?? []).filter(b => b.state === "active");
+  if (live.length === 0) {
+    return true;
+  }
+  return (game.destructibles ?? []).some(d => {
+    if (d.kind !== "breakable" || d.destroyed || d.buried || !d.obstaclePolygon) {
+      return false;
+    }
+    const c = polygonCentroid(d.obstaclePolygon);
+    return live.some(b => Math.hypot(b.position.x - c.x, b.position.y - c.y) < NEAR_BREAKABLE);
+  });
+}
+
+export type ToolAbilityPlan =
+  | { kind: "ability"; abilityId: string }
+  | { kind: "abilityTarget"; abilityId: string; target: Vector2 };
+
+/**
+ * An ability tool to fire now, if its trigger is on the board:
+ *
+ * - Freeze All (or Slow All) when a ball is about to break a growing fence,
+ *   the same moment a freeze tap is spent on (planFreeze);
+ * - the Magnet when no ball has been near a breakable for a while
+ *   (`farFrames`), pulled to a standing bomb if there is one, else to the
+ *   nearest standing breakable.
+ */
+export function planToolboxAbility(
+  game: CanvasGameState, tools: readonly ToolboxLike[], farFrames: number,
+): ToolAbilityPlan | null {
+  if ((left(tools, "freezeAll") > 0 || left(tools, "slowAll") > 0) && planFreeze(game)) {
+    return { kind: "ability", abilityId: left(tools, "freezeAll") > 0 ? "freezeAll" : "slowAll" };
+  }
+  if (left(tools, "magnet") > 0 && farFrames >= MAGNET_AFTER_FRAMES) {
+    const live = (game.balls ?? []).filter(b => b.state === "active");
+    const standing = (game.destructibles ?? []).filter(d => d.kind === "breakable" && !d.destroyed && !d.buried && d.obstaclePolygon);
+    const bombs = standing.filter(d => d.shardBomb || d.bomb);
+    const pool = bombs.length > 0 ? bombs : standing;
+    let best: Vector2 | null = null;
+    let bestDist = Infinity;
+    for (const d of pool) {
+      const c = polygonCentroid(d.obstaclePolygon!);
+      const dist = Math.min(...live.map(b => Math.hypot(b.position.x - c.x, b.position.y - c.y)));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = c;
+      }
+    }
+    if (best) {
+      return { kind: "abilityTarget", abilityId: "magnet", target: best };
+    }
+  }
+  return null;
+}

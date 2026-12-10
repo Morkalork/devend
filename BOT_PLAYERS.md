@@ -21,15 +21,16 @@ freeze). What differs is the build.
 |---|---|---|
 | Fleet | `fleet` | Buys every ball as soon as it can, then spreads rungs evenly across the fleet (weight first, then worth). Saves up for the next ball. |
 | Super Ball | `superball` | Never buys a second ball. Every hour goes into ball 1: weight, worth and grace to rank three, then the rest. Saves up for the next rung. |
-| Fence Engineer | `fencer` | The fences branch: build speed, fences at once, head starts, then the Guardrail and Tripwire, drawn with once owned. |
+| Fence Engineer | `fencer` | The fences branch: build speed, fences at once, head starts, then the rungs that make the map's fences better (Crash Barrier, Tensioned Wire, Afterburner). |
 | Overtime Earner | `earner` | Pay first: Performance Bonus and its +, Compound Interest, Expense Account. Then a moderate mix: a second ball, low rungs of worth and weight, a fence node, a freeze. |
-| Safe Hands | `guardian` | Survival: Feature Freeze, shields, extra lives, grace on every ball, the Guardrail fence. Starts with grace. |
+| Safe Hands | `guardian` | Survival: Feature Freeze, shields, extra lives, grace on every ball, the Crash Barrier where a map hands out Guardrails. Starts with grace. |
 | Casual | `casual` | No plan: buys something affordable at random every visit. The baseline the other five are read against. |
 
 A player names only the nodes it wants; the path to a locked node is bought on
 the way (a player who wants Stash buys Feature Freeze+ and Breakpoint first). Adding a
-player is one entry in `ARCHETYPES`: a score for each offer, a trait order, a
-fence order, and whether it saves up.
+player is one entry in `ARCHETYPES`: a score for each offer, a trait order,
+and whether it saves up. (A fence order went with the tree's fence-type nodes,
+TOOLBOX_PLAN.md step 4: the map's toolbox says what a player draws with.)
 
 Each run has its own deal of the tree (BALL_TREE_PLAN.md section 11,
 `lib/treeDeal.ts`), drawn from the run's seed, and the players shop from it.
@@ -256,10 +257,32 @@ own timer, a fence every 45 frames: spreading the fences over the clock was
 tried first and halved the wins on map 2, because the early fences are what
 make the room small enough for the ball to do anything.
 
+**The specials (step 4).** A map hands out the tool it was built around, and
+the bot has one rule a tool, each the use the map deals it for
+(`pickToolFence`, `planToolboxAbility` in policy.ts; `toolboxSpecials.test.ts`):
+
+| Tool | When the bot uses it |
+|---|---|
+| Tripwire | The clock under a third: the fence that builds 40% faster, for the cut that has to finish before the clock does. |
+| Ice | A ball in the cut's room moving above 1.3x its base speed: the bumpers' work, taken back. |
+| Guardrail | A cut drawn within 105 of a ball: the shield pays for the fence the ball runs into. |
+| Flare | A standing slab in the cut's room: a faster ball is a better hammer. |
+| Freeze All, Slow All | A ball about to break a growing fence, the same moment a freeze tap is spent on. |
+| Magnet | No ball within 150 of a standing breakable for three seconds: pulled onto a bomb if one stands, else the nearest breakable. |
+
+The standard fence otherwise, and whatever is left when it is out. A rule
+fires only for a tool the map handed out, so a player's build never changes
+which tools these are; the Fence Engineer and Safe Hands buy the rungs that
+make them better (Crash Barrier, Tensioned Wire, Afterburner) instead of the
+fences themselves, which the tree no longer sells.
+
 ## Limits
 
 The bot never pushes its luck, never holds an object (Control Freak, the
 Redeploy throw), and never uses Rate Limiter, Breakpoint, Refactor or Stash.
-On a toolbox map it spends only the standard fence and no ability tool.
+On a toolbox map it plays the standard fence, the Tripwire, the Ice, the
+Guardrail, the Flare, Freeze All, Slow All and the Magnet by the rules above,
+and no other tool: a map that hands out the Redeploy, a Mutex, a Semaphore or
+a targeted ability other than the Magnet is not read by the sweep.
 Nodes that only act through those are bought but do nothing in its hands (see
 UPGRADE_SWEEP_REPORT.md for the same list on the cards).

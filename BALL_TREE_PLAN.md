@@ -150,6 +150,10 @@ a fleet of three weight-ones, which is a build worth having.
 - One more fence at a time (`additionalConcurrentFences`), twice.
 - The fence payoffs as rungs on their fence: Afterburner on Flare, Crash
   Barrier on Guardrail, Tensioned Wire on Tripwire, Hot Reload on Redeploy.
+- Since TOOLBOX_PLAN.md step 4 (2026-12-10) the tree sells no fence type: the
+  map's toolbox hands them out. The payoffs stay as the roots of their
+  families (Crash Barrier then Tensioned Wire; Afterburner), and Hot Reload
+  went with the Redeploy, which no ladder map deals yet.
 
 ### 4.3 Hands
 
@@ -342,7 +346,8 @@ own** (`lib/treeDeal.ts`). The fixed tree made every run start the same way
 (Fast Compile, then a second and third ball), so:
 
 - The nodes come in **families**, short chains such as Fast Compile then Fast
-  Compile+ (`family` in `tree.yml`), fourteen of them with the fleet. A
+  Compile+ (`family` in `tree.yml`), thirteen of them with the fleet since the
+  fence-type nodes retired (TOOLBOX_PLAN.md step 4). A
   family's edges never leave it; the cross-links of the "grows in steps" rule
   above (Afterburner needing Multithreading, Stash needing Scrum Master) are
   gone, and `tree.test.ts` now holds one root a family and every edge inside.
@@ -355,7 +360,7 @@ own** (`lib/treeDeal.ts`). The fixed tree made every run start the same way
 - Buying **any end** of an open family (a node nothing else in it requires)
   opens the next family in the run's order, once per family, hanging off that
   end and continuing its lane. Four families are never among the first four:
-  Multithreading, the Guardrail, the Ice fence and **the fleet** (the second
+  Multithreading, the Guardrail's payoffs, the Flare's and **the fleet** (the second
   ball, then the third, at the same 100h and 150h). So a run cannot always
   start with faster fences or more balls.
 - The deal is per RUN, not per map, since what a finished family opens has to

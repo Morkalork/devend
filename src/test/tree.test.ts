@@ -41,7 +41,7 @@ describe("the tree's words in every language", () => {
 describe("tree.yml", () => {
   it("is the tree rule set's catalogue", () => {
     expect(catalogueFileFor("tree")).toBe("/tree.yml");
-    expect(nodes.length).toBeGreaterThanOrEqual(30);
+    expect(nodes.length).toBeGreaterThanOrEqual(28); // 28 since the fence-type nodes retired (TOOLBOX_PLAN.md step 4)
     expect(new Set(nodes.map(n => n.id)).size).toBe(nodes.length);
   });
 
@@ -127,10 +127,13 @@ describe("tree.yml", () => {
     expect(DEFAULT_TREE.rungBase[2]).toBeLessThanOrEqual(47);
   });
 
-  it("files every fence type and every verb", () => {
-    const fences = nodesOf("fences", nodes).map(n => n.grantsFenceType).filter(Boolean);
-    for (const id of ["ice", "flare", "tripwire", "guardrail", "redeploy", "mutex", "semaphore"]) {
-      expect(fences).toContain(id);
+  it("grants no fence type, and files every verb", () => {
+    // The map's toolbox hands out the fence types (TOOLBOX_PLAN.md step 4);
+    // the tree keeps the rungs that make them better.
+    expect(nodes.filter(n => n.grantsFenceType).map(n => n.id)).toEqual([]);
+    const payoffs = nodesOf("fences", nodes).map(n => n.id);
+    for (const id of ["crash_barrier", "tensioned_wire", "afterburner"]) {
+      expect(payoffs).toContain(id);
     }
     const hands = nodesOf("hands", nodes).map(n => n.id);
     for (const id of ["breakpoint", "stash", "refactor", "rate_limiter", "feature_freeze", "control_freak"]) {

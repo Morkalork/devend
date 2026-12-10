@@ -2809,43 +2809,10 @@
         "name": "Multitrådning+",
         "description": "Rita två stängsel till samtidigt."
       },
-      "add_guardrails": {
-        "name": "Skyddsräcke",
-        "description": "Skyddsräcke: en gång per bana kostar en boll stängslet, inte ett liv.",
-        "detail": "Det byggs 15% långsammare."
-      },
-      "cold_storage_ice": {
-        "name": "Isstängsel",
-        "description": "Isstängsel: bollar som studsar mot det tappar fart.",
-        "detail": "Det byggs 30% långsammare."
-      },
-      "incident_flare": {
-        "name": "Blosstängsel",
-        "description": "Blosstängsel: bollar som studsar får fart och är värda mer.",
-        "downside": "Snabba bollar är svårare att stängsla in, och det byggs 30% långsammare."
-      },
-      "hotfix_tripwire": {
-        "name": "Snubbeltråd",
-        "description": "Lägger till snubbeltråden: den byggs 40% snabbare.",
-        "downside": "Den första bollen som rör en färdig snubbeltråd bryter den."
-      },
-      "acquire_the_mutex": {
-        "name": "Mutex-stängsel",
-        "description": "Mutex-stängsel: låser bara en ensam boll, och betalar extra."
-      },
-      "rolling_redeploy": {
-        "name": "Redeploy-stängsel",
-        "description": "Redeploy-stängsel: ta tag i ett färdigt och slunga bollarna.",
-        "downside": "Det byggs 40% långsammare."
-      },
-      "raise_the_semaphore": {
-        "name": "Semafor-stängsel",
-        "description": "Semafor-stängsel: låser bara 2+ bollar, med enorm bonus.",
-        "downside": "Det kan inte låsa en ensam boll, och det byggs 40% långsammare."
-      },
       "crash_barrier": {
         "name": "Krockbarriär",
-        "description": "Skyddsräcket har två sköldar till per bana."
+        "description": "Skyddsräcket har två sköldar till per bana.",
+        "detail": "Lönar sig på en bana som delar ut skyddsräcket."
       },
       "afterburner": {
         "name": "Efterbrännare",
@@ -2855,10 +2822,6 @@
       "tensioned_wire": {
         "name": "Spänd tråd",
         "description": "En snubbeltråd tål två beröringar till."
-      },
-      "hot_reload": {
-        "name": "Omladdning",
-        "description": "Ett Redeploy-stängsel kan kastas två gånger."
       },
       "feature_freeze": {
         "name": "Feature Freeze",

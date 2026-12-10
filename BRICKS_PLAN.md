@@ -232,6 +232,25 @@ through maps 1-12, 20 runs):
 | 11 | 66% | Fence Engineer 80% | out of tools 94% | 86h | one knob: out of tools |
 | 12 | 100% | Fleet 100% | - | 81h | too easy for a bot that locks the board without the trail; read it by hand |
 
+Step 4 of the toolbox (2026-12-10) dealt each map its special beside the
+standard fences and taught the bot one rule a tool. Measured the same way
+(every player through maps 1-12, 20 runs):
+
+| Map | Toolbox | Casual | Best | Top loss | Pay | Checklist |
+|---|---|---|---|---|---|---|
+| 1 | 7 standard | 100% | Fleet 100% | - | 27h | meets all |
+| 2 | 5 standard, 2 Tripwire | 50% | Overtime Earner 66% | out of tools 83% | 29h | one knob: out of tools |
+| 3 | 2 standard, 2 Flare | 73% | Super Ball 91% | clock 76% | 32h | one knob: the clock |
+| 4 | 5 standard, 3 Flare | 63% | Fleet 76% | walled-off slabs 52% | 48h | meets all but the build gap (14 points) |
+| 5 | 7 standard, 2 Freeze All | 39% | Fence Engineer 66% | out of tools 77% | 48h | in the boss band; one knob: out of tools |
+| 6 | 5 standard, 2 Magnet | 71% | Fence Engineer 100% | out of tools 100% | 46h | one knob: out of tools |
+| 7 | 4 standard, 2 Tripwire | 62% | Fleet 80% | out of tools 78% | 49h | one knob: out of tools |
+| 8 | 4 standard, 2 Ice | 53% | Super Ball 83% | out of tools 94% | 65h | one knob: out of tools |
+| 9 | 6 standard, 2 Guardrail, 1 Freeze All | 30% | Fleet 80% | out of tools 57% | 70h | too hard for a bot that does not cross the door; read it by hand |
+| 10 | 4 standard, 1 Freeze All | 100% (70% the sweep before, unchanged) | Fleet 100% | out of tools 69% | 78h | too easy for a bot that locks the board without the Payload; read it by hand |
+| 11 | 4 standard, 2 Flare | 80% | Fleet 95% | out of tools 94% | 85h | one knob: out of tools |
+| 12 | 7 standard | 100% | Fleet 100% | - | 81h | read it by hand |
+
 ## The balls are the player's
 
 Decided 2026-11-22 (BALL_TREE_PLAN.md, the upgrade tree that replaces the

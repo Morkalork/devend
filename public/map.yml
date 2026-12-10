@@ -139,6 +139,9 @@ levels:
   # ball starting inside it cleared the box with no fence in 14 to 16 deals of
   # 16 at every count and clock tried, and every fence through it would have
   # buried half the box (BRICKS_PLAN.md).
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): five standard fences and two
+  # Tripwires, the fence for a cut that has to finish before the clock does.
   - id: level-2
     name: Unit Tests
     level: 2
@@ -151,7 +154,9 @@ levels:
     expectedCuts: 4
     toolbox:
       - tool: standard
-        count: 7
+        count: 5
+      - tool: tripwire
+        count: 2
     points: 22
     variety: 0
     randomShapes: 0
@@ -283,6 +288,9 @@ levels:
   # not the board: it cuts where the ball is not and never reads where the
   # ball is going, and a corridor brings the ball straight back into a fence
   # it has just started. That is the one thing this map asks a player to read.
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): two standard fences and two Flares,
+  # for the alcove whose slab wants a fast ball.
   - id: level-3
     name: Code Review
     level: 3
@@ -295,7 +303,9 @@ levels:
     expectedCuts: 2
     toolbox:
       - tool: standard
-        count: 4
+        count: 2
+      - tool: flare
+        count: 2
     points: 10
     variety: 0
     randomShapes: 0
@@ -429,6 +439,9 @@ levels:
   #
   # Measured (practice, par +60, 20 runs): Casual wins 73% of attempts, the
   # Fence Engineer 91%; the clock takes 63% of losses; pays about 38h.
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): five standard fences and three
+  # Flares: box the ball in behind the wall with a Flare, and the slabs crack.
   - id: level-4
     name: Firewall
     level: 4
@@ -441,7 +454,9 @@ levels:
     expectedCuts: 5
     toolbox:
       - tool: standard
-        count: 8
+        count: 5
+      - tool: flare
+        count: 3
     points: 40
     variety: 0
     randomShapes: 0
@@ -618,6 +633,9 @@ levels:
   #
   # The checklist flags one knob: the clock takes 71% of losses. The same
   # blind spot as map 3: the bot never walls the Core off, and a person will.
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): seven standard fences and two
+  # Freeze Alls, for the cut the incident is about to break.
   - id: level-5
     name: The Monolith
     level: 5
@@ -630,7 +648,9 @@ levels:
     expectedCuts: 6
     toolbox:
       - tool: standard
-        count: 8
+        count: 7
+      - tool: freezeAll
+        count: 2
     points: 40
     variety: 0
     randomShapes: 0
@@ -814,6 +834,9 @@ levels:
   # take 62% of losses and the clock the rest, the best spread on the ladder;
   # pays about 56h, as the Monolith does. Drawn first at 18 of 27 and 45
   # seconds: Casual 37%, too hard.
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): five standard fences and two
+  # Magnets: pull the balls onto a cluster's bomb.
   - id: level-6
     name: Load Test
     level: 6
@@ -826,7 +849,9 @@ levels:
     expectedCuts: 5
     toolbox:
       - tool: standard
-        count: 7
+        count: 5
+      - tool: magnet
+        count: 2
     points: 40
     variety: 0
     randomShapes: 0
@@ -1087,6 +1112,9 @@ levels:
   # The vault is the map's precision reward in place of a one-fence nook: a
   # ball shut in with the bricks does the rest. Measured (16 seeds, the tree's
   # one ball, and BOT_PLAYERS.md): see BRICKS_PLAN.md.
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): four standard fences and two
+  # Tripwires, for the cut behind the door that has to finish NOW.
   - id: level-7
     name: Race Condition
     level: 7
@@ -1099,7 +1127,9 @@ levels:
     expectedCuts: 4
     toolbox:
       - tool: standard
-        count: 6
+        count: 4
+      - tool: tripwire
+        count: 2
     points: 40
     variety: 0
     randomShapes: 0
@@ -1235,6 +1265,9 @@ levels:
   #
   # Nothing else is new: the slab is map 3's. The corner bumpers stand 12 from
   # each wall (the gap rule), so no ball slips behind one.
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): four standard fences and two Ice
+  # fences, which take the bumpers' speed back.
   - id: level-8
     name: Hot Path
     level: 8
@@ -1247,7 +1280,9 @@ levels:
     expectedCuts: 4
     toolbox:
       - tool: standard
-        count: 5
+        count: 4
+      - tool: ice
+        count: 2
     points: 45
     variety: 0
     randomShapes: 0
@@ -1347,6 +1382,9 @@ levels:
   #
   # The bomb is pinned and the roll is off, so every deal is this map. Dealt in
   # four rotations.
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): six standard fences, two
+  # Guardrails for the close cuts on both sides at once, and one Freeze All.
   - id: level-9
     name: Merge Window
     level: 9
@@ -1359,7 +1397,11 @@ levels:
     expectedCuts: 5
     toolbox:
       - tool: standard
-        count: 8
+        count: 6
+      - tool: guardrail
+        count: 2
+      - tool: freezeAll
+        count: 1
     points: 50
     variety: 0
     randomShapes: 0
@@ -1518,6 +1560,9 @@ levels:
   # is drawn close to a moving ball, on purpose), and weight for the player
   # who batters instead. Nothing else is new: the slab is map 3's, the brick
   # map 2's. Dealt in four rotations; the brief shows the guest.
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): four standard fences and one
+  # Freeze All, to hold the Payload while the pocket is drawn round it.
   - id: level-10
     name: Hotfix
     level: 10
@@ -1531,7 +1576,9 @@ levels:
     expectedCuts: 4
     toolbox:
       - tool: standard
-        count: 6
+        count: 4
+      - tool: freezeAll
+        count: 1
     points: 55
     variety: 0
     randomShapes: 0
@@ -1646,6 +1693,9 @@ levels:
   # bricks one bounce at a time. Tests a build: freezes and Sight (the line),
   # Pace (a slow ball is easier to line up), balls (more hammers at the plug).
   # Dealt in four rotations; the brief shows the guest.
+  #
+  # Toolbox (TOOLBOX_PLAN.md step 4): four standard fences and two
+  # Flares: the Plow loses a step a brick, and a Flare gives it back.
   - id: level-11
     name: Bulldozer
     level: 11
@@ -1659,7 +1709,9 @@ levels:
     expectedCuts: 4
     toolbox:
       - tool: standard
-        count: 6
+        count: 4
+      - tool: flare
+        count: 2
     points: 60
     variety: 0
     randomShapes: 0

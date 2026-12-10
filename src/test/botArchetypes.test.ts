@@ -46,14 +46,10 @@ describe("the six players", () => {
     }
   });
 
-  it("name only rungs, fence types and tree nodes that exist", () => {
-    const fenceIds = new Set(getAllFenceTypes().map(f => f.id));
+  it("name only rungs and tree nodes that exist", () => {
     for (const a of ARCHETYPES) {
       for (const t of a.traits) {
         expect(RUNG_IDS, `${a.id} trait ${t}`).toContain(t);
-      }
-      for (const f of a.fences) {
-        expect(fenceIds.has(f), `${a.id} fence ${f}`).toBe(true);
       }
     }
     // Every node any player would ever want, found by asking each about every node.

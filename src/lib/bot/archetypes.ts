@@ -45,8 +45,6 @@ export interface Archetype {
   plan: string;
   /** The run-start trait, first choice first; the offer always holds weight. */
   traits: readonly RungId[];
-  /** Fence types to draw, first owned one wins; the standard fence otherwise. */
-  fences: readonly string[];
   /** Save for the top want rather than spend down on lesser ones. */
   patient: boolean;
   /** How much this player wants an offer; 0 or less is "never". */
@@ -71,7 +69,6 @@ const FLEET: Archetype = {
   name: "Fleet",
   plan: "Buys every ball as soon as it can, then spreads rungs evenly across the fleet: weight for bricks, worth for pay.",
   traits: ["weight", "worth", "pace"],
-  fences: [],
   patient: true,
   score: (offer, view) => {
     if (offer.kind === "ball") {
@@ -93,7 +90,6 @@ const SUPER_BALL: Archetype = {
   name: "Super Ball",
   plan: "Never buys a second ball. Every hour goes into the first one: weight, worth and grace to rank three, then the rest.",
   traits: ["weight", "worth", "grace"],
-  fences: [],
   patient: true,
   score: (offer) => {
     if (offer.kind !== "rung" || offer.slot !== 1) {
@@ -107,14 +103,12 @@ const SUPER_BALL: Archetype = {
 const FENCER: Archetype = {
   id: "fencer",
   name: "Fence Engineer",
-  plan: "The fences branch: build speed, fences at once and head starts first, then the Guardrail and the Tripwire to draw with.",
+  plan: "The fences branch: build speed, fences at once and head starts first, then the rungs that make the map's fences better (Crash Barrier, Tensioned Wire, Afterburner).",
   traits: ["weight", "grace", "pace"],
-  fences: ["tripwire", "guardrail"],
   patient: false,
   score: (offer) => nodeScore({
     fast_compile: 100, multithreading: 92, hot_start: 88, fast_compile_plus: 84,
-    scaffolding: 78, multithreading_plus: 74, add_guardrails: 64, crash_barrier: 52,
-    hotfix_tripwire: 58, tensioned_wire: 40, cold_storage_ice: 30, incident_flare: 26,
+    scaffolding: 78, multithreading_plus: 74, crash_barrier: 52, tensioned_wire: 40, afterburner: 30,
   }, offer),
 };
 
@@ -124,7 +118,6 @@ const EARNER: Archetype = {
   name: "Overtime Earner",
   plan: "The office branch's pay first (Performance Bonus, its +, Compound Interest, Expense Account), then a moderate mix: a second ball, a rung or two, a fence and a freeze.",
   traits: ["worth", "weight", "pace"],
-  fences: [],
   patient: true,
   score: (offer, view) => {
     const economy = nodeScore({
@@ -154,9 +147,8 @@ const EARNER: Archetype = {
 const GUARDIAN: Archetype = {
   id: "guardian",
   name: "Safe Hands",
-  plan: "Survival: Feature Freeze, shields, extra lives, grace on every ball and the Guardrail fence. Slow and hard to kill.",
+  plan: "Survival: Feature Freeze, shields, extra lives, grace on every ball and the Crash Barrier where a map hands out Guardrails. Slow and hard to kill.",
   traits: ["grace", "pace", "weight"],
-  fences: ["guardrail"],
   patient: false,
   score: (offer) => {
     if (offer.kind === "rung") {
@@ -165,7 +157,7 @@ const GUARDIAN: Archetype = {
     return nodeScore({
       feature_freeze: 100, defensive_programming: 95, fault_tolerance: 90,
       defensive_programming_plus: 85, fault_tolerance_2: 80, feature_freeze_plus: 50,
-      add_guardrails: 45, crash_barrier: 40,
+      crash_barrier: 40,
     }, offer);
   },
 };
@@ -176,7 +168,6 @@ const CASUAL: Archetype = {
   name: "Casual",
   plan: "No plan: buys something affordable at random every visit. The baseline the other five are measured against.",
   traits: ["weight", "worth", "frost", "pace", "sight", "grace"],
-  fences: ["guardrail", "tripwire", "ice", "flare"],
   patient: false,
   score: (_offer, view) => 1 + view.rng() * 10,
 };

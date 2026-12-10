@@ -21,7 +21,12 @@
 #               ball, which is the roster's and not listed here) only ever
 #               arrives that way. No node slows, shrinks or steadies all
 #               balls: those were the cards the player could not feel, and
-#               under the tree the balls are theirs.
+#               under the tree the balls are theirs. No node grants a fence
+#               type or an ability either (TOOLBOX_PLAN.md step 4): the
+#               map's toolbox hands those out, and the tree keeps only the
+#               rungs that make the map's tools better (Crash Barrier on the
+#               Guardrail, Tensioned Wire on the Tripwire, Afterburner on the
+#               Flare).
 #
 # Prices: a node's tier through the pricing block, with no inflation; depth
 # is priced by the stack factor on a ball, and by the ladder on a branch.
@@ -113,128 +118,36 @@ upgrades:
   prerequisites: [multithreading]
   description: Draw two more fences at the same time.
   modifiers: {additionalConcurrentFences: 1}
-- id: add_guardrails
-  branch: fences
-  family: guardrail
-  name: Guardrail Fence
-  tier: Senior
-  icon: fence
-  tags: [safety]
-  description: 'Guardrail fence: once a map, a ball breaks it, not a life.'
-  detail: It builds 15% slower.
-  grantsFenceType: guardrail
-  modifiers: {}
 - id: crash_barrier
   branch: fences
   family: guardrail
   name: Crash Barrier
-  tier: Principal
+  tier: Senior
   icon: shield-check
   tags: [safety]
-  prerequisites: [add_guardrails]
   description: Guardrail fences carry two more shields a map.
+  detail: A map that hands out the Guardrail is where it pays.
   modifiers: {guardrailExtraShields: 2}
-- id: hotfix_tripwire
-  branch: fences
-  family: guardrail
-  name: Tripwire Fence
-  tier: Principal
-  icon: zap
-  tags: [tempo, risk]
-  prerequisites: [add_guardrails]
-  description: 'Adds the Tripwire fence: it builds 40% faster.'
-  downside: The first ball to touch a finished Tripwire breaks it.
-  grantsFenceType: tripwire
-  modifiers: {}
 - id: tensioned_wire
   branch: fences
   family: guardrail
   name: Tensioned Wire
-  tier: Architect
+  tier: Principal
   icon: spline
   tags: [tempo]
-  prerequisites: [hotfix_tripwire]
+  prerequisites: [crash_barrier]
   description: A Tripwire survives two more touches.
   modifiers: {fenceExtraHits: 2}
-- id: cold_storage_ice
-  branch: fences
-  family: cold
-  name: Ice Fence
-  tier: Senior
-  icon: refrigerator
-  tags: [freeze]
-  description: 'Ice fence: balls bouncing off it slow down.'
-  detail: It builds 30% slower.
-  grantsFenceType: ice
-  modifiers: {}
-- id: incident_flare
-  branch: fences
-  family: cold
-  name: Flare Fence
-  tier: Principal
-  icon: flame-kindling
-  tags: [risk]
-  prerequisites: [cold_storage_ice]
-  description: 'Flare fence: bounced balls speed up and pay more.'
-  downside: Faster balls are harder to fence, and it builds 30% slower.
-  grantsFenceType: flare
-  modifiers: {}
 - id: afterburner
   branch: fences
   family: cold
   name: Afterburner
-  tier: Architect
+  tier: Senior
   icon: rocket
   tags: [risk, lock]
-  prerequisites: [incident_flare]
   description: 'Lock a ball above its normal speed: triple lock bonus.'
-  detail: A Flare fence is what makes one that fast.
+  detail: A Flare fence, where a map hands one out, is what makes one that fast.
   modifiers: {fastLockBonus: 2}
-- id: acquire_the_mutex
-  branch: fences
-  family: head_start
-  name: Mutex Fence
-  tier: Principal
-  icon: lock-keyhole
-  tags: [lock, safety]
-  prerequisites: [hot_start]
-  description: 'Mutex fence: locks one ball alone, and pays extra.'
-  grantsFenceType: mutex
-  modifiers: {}
-- id: raise_the_semaphore
-  branch: fences
-  family: head_start
-  name: Semaphore Fence
-  tier: Architect
-  icon: flag
-  tags: [lock, risk]
-  prerequisites: [acquire_the_mutex]
-  description: 'Semaphore fence: locks only 2+ balls, for a huge bonus.'
-  downside: It cannot lock a ball on its own, and it builds 40% slower.
-  grantsFenceType: semaphore
-  modifiers: {}
-- id: rolling_redeploy
-  branch: fences
-  family: deploy
-  name: Redeploy Fence
-  tier: Principal
-  icon: rotate-ccw
-  tags: [risk, tempo]
-  prerequisites: [scaffolding]
-  description: 'Redeploy fence: grab a finished one and fling the balls.'
-  downside: It builds 40% slower.
-  grantsFenceType: redeploy
-  modifiers: {}
-- id: hot_reload
-  branch: fences
-  family: deploy
-  name: Hot Reload
-  tier: Architect
-  icon: refresh-cw
-  tags: [risk, tempo]
-  prerequisites: [rolling_redeploy]
-  description: A Redeploy fence can be thrown twice.
-  modifiers: {slingExtraThrows: 1}
 - id: feature_freeze
   branch: hands
   family: freeze

@@ -104,7 +104,7 @@ describe("the tree's map", () => {
       expect(Math.hypot(to.x, to.y)).toBeGreaterThan(Math.hypot(from.x, from.y) + NODE_W / 4);
     }
     expect(layout.edges).toContainEqual({ from: "fast_compile", to: "fast_compile_plus" });
-    expect(layout.edges).toContainEqual({ from: "add_guardrails", to: "crash_barrier" });
+    expect(layout.edges).toContainEqual({ from: "crash_barrier", to: "tensioned_wire" });
     expect(layout.edges).toContainEqual({ from: "refactor", to: "control_freak" });
     expect(layout.edges).toContainEqual({ from: "fleet:2", to: "fleet:3" });
     expect(noOverlaps(layout.nodes)).toEqual([]);
@@ -115,7 +115,8 @@ describe("the tree's map", () => {
     const byId = new Map(input.map(n => [n.id, n]));
     expect(depthOf("fast_compile", byId)).toBe(0);
     expect(depthOf("fast_compile_plus", byId)).toBe(1);
-    expect(depthOf("tensioned_wire", byId)).toBe(2);
+    expect(depthOf("tensioned_wire", byId)).toBe(1);
+    expect(depthOf("control_freak", byId)).toBe(2);
     const loop = new Map<string, LayoutNode>([["a", { id: "a", lane: "right", requires: ["b"] }], ["b", { id: "b", lane: "right", requires: ["a"] }]]);
     expect(depthOf("a", loop)).toBeLessThanOrEqual(2);
   });

@@ -38,7 +38,7 @@ describe("the tree's families", () => {
       { id: fleetNodeId(3), requires: [fleetNodeId(2)] },
     ]);
     expect(fam(FLEET_FAMILY).cheap).toBe(false);
-    expect(familyEnds(fam("guardrail")).sort()).toEqual(["crash_barrier", "tensioned_wire"]);
+    expect(familyEnds(fam("guardrail")).sort()).toEqual(["tensioned_wire"]);
   });
 });
 

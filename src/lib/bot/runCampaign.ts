@@ -112,7 +112,6 @@ export interface CampaignResult {
   purchases: Purchase[];
   roster: Roster;
   owned: string[];
-  fence: string | null;
   /** The families the run had open at the end, in the order they opened. */
   families: string[];
 }
@@ -281,11 +280,6 @@ function withOpeningWants(
   };
 }
 
-/** The fence an archetype draws with: its first preference the build has granted. */
-export function fenceFor(archetype: Archetype, owned: ReadonlySet<string>, nodes: readonly UpgradeConfig[]): string | null {
-  const granted = new Set(nodes.filter(n => owned.has(n.id) && n.grantsFenceType).map(n => n.grantsFenceType!));
-  return archetype.fences.find(f => granted.has(f)) ?? null;
-}
 
 /**
  * Play one run. `levels` is the ladder in order; map numbers are 1-based
@@ -352,7 +346,6 @@ export function runCampaign(
           modifiers, maxFrames, lives: endless ? CAMPAIGN_LIVES : lives,
           bugs: DEFAULT_BUG_CONFIG, pickups: DEFAULT_PICKUP_CONFIG,
           useFreezes: true,
-          fenceTypeId: fenceFor(archetype, owned, catalogue.nodes) ?? undefined,
         });
         won = r.won;
         // A map that ran out of play without the game saying why still cost
@@ -427,7 +420,6 @@ export function runCampaign(
     purchases,
     roster,
     owned: [...owned],
-    fence: fenceFor(archetype, owned, catalogue.nodes),
     families: tree.deal.opened.map(o => o.family),
   };
 }

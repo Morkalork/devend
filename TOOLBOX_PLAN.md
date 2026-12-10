@@ -198,6 +198,38 @@ clock (timeUp 75%), not the toolbox, and map 12 reads 100% because the bot
 locks the board without the trail. A map's "usually cleared with fences"
 pin in `brickLadder.test.ts` dropped to the measured 12 of 16 with seven.
 
+**Step 4 (2026-12-10).** Each ladder map hands out the special it was built
+around, beside its standard fences: map 2 two Tripwires (the clock), map 3
+two Flares and map 4 three (the slabs), map 5 two Freeze Alls (the
+incidents), map 6 two Magnets (the bombs), map 7 two Tripwires (the cut
+behind the door), map 8 two Ice fences (the bumpers), map 9 two Guardrails
+and a Freeze All (both sides at once), map 10 a Freeze All (the Payload's
+pocket), map 11 two Flares (the Plow's lost steps); maps 1 and 12 standard
+only. The tree sells no fence type any more: the seven `grantsFenceType`
+nodes and Hot Reload are gone from `tree.yml`, the payoff rungs stay as the
+roots of their families (Crash Barrier then Tensioned Wire; Afterburner),
+and no node grants an ability (the tree never did). The archetypes lost
+their fence orders with it. The bot has one rule a tool (BOT_PLAYERS.md,
+"The specials": Tripwire under a third of the clock, Ice beside a fast ball,
+Guardrail for a close cut, Flare in a slab's room, Freeze All when a ball is
+about to break a growing fence, Magnet onto a bomb when no ball has been
+near a breakable for three seconds; `toolboxSpecials.test.ts`).
+
+Swept (six players, 20 runs, practice, par +60), Casual won 1: 100%,
+2: 50%, 3: 73%, 4: 63%, 5: 29%, 6: 71%, 7: 53%, 8: 40%, 9: 35%, 10: 70%,
+11: 64%, 12: 100%: the specials put maps 3, 4, 6, 7, 10 and 11 in the band
+that standard fences alone had not. Maps 5, 8 and 9 got one more standard
+fence (seven, four and six). Swept again: 1: 100%, 2: 50%, 3: 73%, 4: 63%,
+5: 39%, 6: 71%, 7: 62%, 8: 53%, 9: 30%, 10: 100%, 11: 80%, 12: 100%; maps
+won per player 10.1 to 11.8 of 12, Casual 11.1. Map 5 is in the boss band
+and map 8 in the band; map 9 stays short (its losses now split between out
+of tools and the clock: one ball has to cross the door, and the counting bot
+does not aim for it). Maps 10 and 12 read 100% because the bot locks the
+board without the guest's tactic; read them by hand. A read at 20 runs moves
+by ten to thirty points between sweeps on the same map (map 10 read 70%
+and 100% with nothing changed on it), so a band miss of a few points is not
+a reason to move a count.
+
 ## Open decisions (the owner's)
 
 - **May the tree add to a count?** A node "one more of every tool the map

@@ -2809,43 +2809,10 @@
         "name": "Multihilo+",
         "description": "Dibuja dos vallas más al mismo tiempo."
       },
-      "add_guardrails": {
-        "name": "Valla quitamiedos",
-        "description": "Valla quitamiedos: una vez por mapa, la bola rompe la valla, no una vida.",
-        "detail": "Se construye un 15% más lento."
-      },
-      "cold_storage_ice": {
-        "name": "Valla de hielo",
-        "description": "Valla de hielo: las bolas que rebotan en ella frenan.",
-        "detail": "Se construye un 30% más lento."
-      },
-      "incident_flare": {
-        "name": "Valla bengala",
-        "description": "Valla bengala: las bolas que rebotan aceleran y valen más.",
-        "downside": "Las bolas rápidas son más difíciles de cercar, y se construye un 30% más lento."
-      },
-      "hotfix_tripwire": {
-        "name": "Valla trampa",
-        "description": "Añade la valla trampa: se construye un 40% más rápido.",
-        "downside": "La primera bola que toca una valla trampa terminada la rompe."
-      },
-      "acquire_the_mutex": {
-        "name": "Valla mutex",
-        "description": "Valla mutex: solo bloquea una bola sola, y paga extra."
-      },
-      "rolling_redeploy": {
-        "name": "Valla de redespliegue",
-        "description": "Valla de redespliegue: agarra una terminada y lanza las bolas.",
-        "downside": "Se construye un 40% más lento."
-      },
-      "raise_the_semaphore": {
-        "name": "Valla semáforo",
-        "description": "Valla semáforo: solo bloquea 2 o más bolas, con un bono enorme.",
-        "downside": "No puede bloquear una bola sola, y se construye un 40% más lento."
-      },
       "crash_barrier": {
         "name": "Barrera de choque",
-        "description": "La valla quitamiedos lleva dos escudos más por mapa."
+        "description": "La valla quitamiedos lleva dos escudos más por mapa.",
+        "detail": "Rinde en un mapa que reparte el quitamiedos."
       },
       "afterburner": {
         "name": "Postcombustión",
@@ -2855,10 +2822,6 @@
       "tensioned_wire": {
         "name": "Cable tensado",
         "description": "Una valla trampa aguanta dos toques más."
-      },
-      "hot_reload": {
-        "name": "Recarga en caliente",
-        "description": "Una valla de redespliegue puede lanzarse dos veces."
       },
       "feature_freeze": {
         "name": "Congelación de funciones",

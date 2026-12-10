@@ -14,7 +14,7 @@ import { readWinSnapshot } from "@/lib/physics/applyCut";
 import { resolveWinSpec, requirementsMet, metAlternative, evaluateWinCondition } from "@/lib/winSpec";
 import { fireLauncher, fencesBlockedByLauncher } from "@/lib/physics/launcher";
 import { bearingVector, LAUNCH_MIN_POWER, LAUNCH_MAX_POWER } from "@/lib/launcher";
-import { planCut, planFreeze, seededRandom } from "./policy";
+import { planCut, planFreeze, seededRandom, pickToolFence, planToolboxAbility, ballNearBreakable } from "./policy";
 import { fenceWouldLoseTheBricks } from "./lookBeforeFencing";
 import { concurrentFenceLimit } from "@/lib/concurrentFences";
 import { enqueueCommand } from "@/lib/net/commands";
@@ -174,6 +174,11 @@ export function runBot(
   // those.
   const toolbox = ctx.game.toolbox ?? null;
   const clockSeconds = getMapTimeLimit(level, levelNumber);
+  // The specials (step 4): a fence tool is picked per cut by its rule
+  // (pickToolFence), an ability tool fired when its trigger is on the board
+  // (planToolboxAbility). `farFrames` is the Magnet's: how long no ball has
+  // been near a breakable.
+  let farFrames = 0;
 
   try {
   for (let f = 0; f < maxFrames; f++) {
@@ -185,6 +190,15 @@ export function runBot(
     // read a `launcherPrematureLock` loss on some seed that no player can
     // reach - level 11 on seed 7, level 17 on three of eight - and the sweep
     // was measuring the harness rather than the map.
+    // The toolbox's abilities, by their triggers.
+    if (toolbox !== null) {
+      farFrames = ballNearBreakable(ctx.game) ? 0 : farFrames + 1;
+      const tool = planToolboxAbility(ctx.game, toolbox, farFrames);
+      if (tool) {
+        enqueueCommand(ctx.game, { ...tool, player: 0 });
+        farFrames = 0;
+      }
+    }
     // A freeze, before the cut: the ball about to break a growing fence.
     if (opts.useFreezes && canFreeze(ctx.game, ctx.modifiers)) {
       const target = planFreeze(ctx.game);
@@ -222,6 +236,10 @@ export function runBot(
       // Not a fence that walls off bricks the win still owes: the game lets
       // it land and the map is lost, and a player sees that coming.
       if (plan && !fenceWouldLoseTheBricks(ctx.game, spec, plan.origin, plan.direction, WALL_THICKNESS)) {
+        if (toolbox !== null) {
+          const clockFraction = clockSeconds ? 1 - ctx.game.activePlaySeconds / clockSeconds : null;
+          ctx.game.selectedFenceTypeId = pickToolFence(ctx.game, toolbox, plan, clockFraction).id;
+        }
         tryCut(ctx, plan.origin, plan.direction);
       }
     }
