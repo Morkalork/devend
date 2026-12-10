@@ -139,6 +139,20 @@ export const FENCE_INFO_FOOTER_KEY = "fenceTypes.staysSelected";
 /** The heading over a card's "how to use" line, shared by fence and ability cards. */
 export const HOW_TO_USE_KEY = "abilityInfo.howToUse";
 
+// ── The toolbox (TOOLBOX_PLAN.md) ───────────────────────────────────────────
+
+/** What a toolbox tile looks like: lit when it is the mode or armed, outlined otherwise, greyed at zero. */
+export function toolTileLook(tool: { kind: "fence" | "ability"; left: number }, active: boolean): { fillAlpha: number; alpha: number; ring: boolean } {
+  if (tool.left <= 0) {
+    return { fillAlpha: 0, alpha: 0.35, ring: false };
+  }
+  if (tool.kind === "fence") {
+    return fenceSlotLook(active);
+  }
+  const look = abilityButtonLook(active);
+  return { fillAlpha: look.fillAlpha, alpha: 1, ring: look.ring };
+}
+
 // ── Abilities ──────────────────────────────────────────────────────────────
 
 /** One button per ability the player has a charge of, in catalogue order. */

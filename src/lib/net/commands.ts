@@ -36,6 +36,7 @@ import type { GameMessageId } from "@/lib/gameMessages";
 import { vec2Length, vec2Normalize, vec2Sub } from "@/lib/polygon";
 import { WALL_THICKNESS, castRayWithReflections, cuttableWalls } from "@/lib/wallGeometry";
 import { STANDARD_FENCE_ID, getFenceType } from "@/lib/fences";
+import { canDrawFence, nextFence, spendTool, toolLeft, toolboxExhausted } from "@/lib/toolbox";
 import { reportFreezeTap } from "@/lib/gameTelemetry";
 import { cutAnchorsBreakable } from "@/lib/physics/destructibles";
 import { joinProjection, outgoingDirection, incomingDirection } from "@/lib/physics/bentCut";
@@ -193,6 +194,36 @@ export interface CommandDeps {
    * moved for no reason.
    */
   onAbilityFired?: (abilityId: string, player: PlayerId) => void;
+  /** The map's toolbox was spent (lib/toolbox.ts): the row redraws. */
+  onToolboxChanged?: () => void;
+  /**
+   * An ability spent the toolbox's last tool with the map unwon
+   * (TOOLBOX_PLAN.md): out of moves, as the last fence completing is.
+   */
+  onToolboxExhausted?: () => void;
+}
+
+/**
+ * A toolbox map hands out its abilities by count (lib/toolbox.ts). One that
+ * is not in the toolbox, or is used up, does not fire; one that fired is
+ * spent here, on both devices, and the last tool going is out of moves.
+ */
+function toolboxAllowsAbility(game: CanvasGameState, abilityId: string): boolean {
+  if (!game.toolbox) {
+    return true;
+  }
+  return toolLeft(game.toolbox, abilityId) > 0;
+}
+
+function spendToolboxAbility(game: CanvasGameState, abilityId: string, deps: CommandDeps): void {
+  if (!game.toolbox) {
+    return;
+  }
+  spendTool(game.toolbox, abilityId);
+  deps.onToolboxChanged?.();
+  if (toolboxExhausted(game.toolbox) && !game.levelComplete && !game.gameOver) {
+    deps.onToolboxExhausted?.();
+  }
 }
 
 /** Put a command where it should go: the local queue, or the pair's lockstep. */
@@ -260,7 +291,10 @@ export function applyCommand(game: CanvasGameState, cmd: GameCommand, rawDeps: C
     case "moverGrab":    applyMoverGrab(game, cmd, deps); break;
     case "moverMove":    applyMoverMove(game, cmd); break;
     case "moverRelease": applyMoverRelease(game, cmd, deps); break;
-    case "selectFence":  game.selectedFenceTypeId = cmd.fenceTypeId; break;
+    case "selectFence":
+      // A toolbox map refuses a fence tool that is used up (lib/toolbox.ts).
+      if (!game.toolbox || toolLeft(game.toolbox, cmd.fenceTypeId) > 0) game.selectedFenceTypeId = cmd.fenceTypeId;
+      break;
     case "ability":      applyAbility(game, cmd, deps); break;
     case "abilityTarget": applyAbilityTarget(game, cmd, deps); break;
     case "rubberBand":   applyRubberBand(game, cmd, deps); break;
@@ -325,11 +359,15 @@ function applyAbility(
 ): void {
   // An ability that found nothing to do spends nothing, which is the rule the
   // single-player path already had; it just used to be decided in a component.
+  if (!toolboxAllowsAbility(game, cmd.abilityId)) return;
   const fired = fireAbility(cmd.abilityId, game, simNow(), deps.clearFences ?? {
     repaintRegionCanvas: () => {},
     setRemainingPercent: () => {},
   });
-  if (fired) deps.onAbilityFired?.(cmd.abilityId, cmd.player);
+  if (fired) {
+    deps.onAbilityFired?.(cmd.abilityId, cmd.player);
+    spendToolboxAbility(game, cmd.abilityId, deps);
+  }
 }
 
 function applyAbilityTarget(
@@ -337,8 +375,10 @@ function applyAbilityTarget(
   cmd: Extract<GameCommand, { kind: "abilityTarget" }>,
   deps: CommandDeps,
 ): void {
+  if (!toolboxAllowsAbility(game, cmd.abilityId)) return;
   if (fireTargetedAbility(cmd.abilityId, game, simNow(), cmd.target)) {
     deps.onAbilityFired?.(cmd.abilityId, cmd.player);
+    spendToolboxAbility(game, cmd.abilityId, deps);
   }
 }
 
@@ -350,8 +390,10 @@ function applyRubberBand(
   // A band that caught nothing spends nothing. The player could see the ring
   // of what it would catch while they dragged, so an empty release is a change
   // of mind rather than a miss to charge them for.
+  if (!toolboxAllowsAbility(game, "rubberBand")) return;
   if (fireRubberBand(game, cmd.shape, simNow())) {
     deps.onAbilityFired?.("rubberBand", cmd.player);
+    spendToolboxAbility(game, "rubberBand", deps);
   }
 }
 
@@ -362,6 +404,19 @@ function applyCut(
   cmd: Extract<GameCommand, { kind: "cut" }>,
   deps: CommandDeps,
 ): void {
+  // A toolbox map (lib/toolbox.ts): no fence left is no cut, said so; and
+  // the cut draws a fence the toolbox still has, whatever the command named
+  // (the selection is kept valid, but a stale one must not draw a free fence).
+  let fenceTypeId = cmd.fenceTypeId;
+  if (game.toolbox) {
+    if (!canDrawFence(game.toolbox)) {
+      game.lastDudAt = simNow();
+      deps.onMessage?.("noFenceLeft");
+      deps.vibrate?.([8, 30, 8]);
+      return;
+    }
+    fenceTypeId = nextFence(game.toolbox, cmd.fenceTypeId) ?? cmd.fenceTypeId;
+  }
   const bent = cmd.path && cmd.path.length > 1 ? cmd.path : null;
   const origin    = bent ? { ...bent[0] } : { ...cmd.start };
   const direction = bent ? outgoingDirection(bent) : vec2Normalize(vec2Sub(cmd.end, cmd.start));
@@ -383,7 +438,7 @@ function applyCut(
   // Anchoring on a breakable is refused HERE rather than in the pointer layer,
   // because it depends on where the rays landed, which is state both devices
   // share. The buzz and the message are the local player's alone.
-  const mayAnchor = getFenceType(cmd.fenceTypeId).anchorOnBreakable;
+  const mayAnchor = getFenceType(fenceTypeId).anchorOnBreakable;
   if (!mayAnchor && cutAnchorsBreakable(game, targetStart, targetEnd, WALL_THICKNESS + 6)) {
     game.lastDudAt = simNow();
     deps.onMessage?.("breakableAnchor");
@@ -415,7 +470,7 @@ function applyCut(
     startTime:          isInstant ? undefined : simNow(),
     // Platform: the fence opens part built (applied on its first update).
     headStart:          isInstant || !(deps.modifiers.fenceHeadStart > 0) ? undefined : deps.modifiers.fenceHeadStart,
-    fenceTypeId:        cmd.fenceTypeId ?? STANDARD_FENCE_ID,
+    fenceTypeId:        fenceTypeId ?? STANDARD_FENCE_ID,
     player:             cmd.player,
   } as GrowingWall);
 

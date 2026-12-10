@@ -9,6 +9,7 @@ import { lockedInsideUnarmedLauncher } from "./launcher";
 import { handleGameOverFn } from "./handleGameOver";
 import { ballStruckFence } from "./fenceStrike";
 import { fenceBudgetOutcome } from "@/lib/fenceBudget";
+import { nextFence, spendTool, toolboxExhausted } from "@/lib/toolbox";
 import { mapFailure, type MapFailure, type MapFailKind } from "@/lib/mapFailure";
 import { criterionMet, winConditions } from "@/lib/winConditions";
 import type { TFunction } from "i18next";
@@ -611,6 +612,19 @@ export function applyCutFn(
   // budget (only successful cuts do).
   game.completedCuts += 1;
   callbacks.setCompletedCuts?.(game.completedCuts);
+  // The toolbox (lib/toolbox.ts): a completed cut spends one of its fence
+  // type, and the next cut draws the same type while any is left, else the
+  // first fence tool that has some. Spent here, with the budget, for the same
+  // reason the budget counts completed cuts only: a fence a ball destroys
+  // mid-draw was never built.
+  if (game.toolbox) {
+    spendTool(game.toolbox, wall.fenceTypeId ?? STANDARD_FENCE_ID);
+    const next = nextFence(game.toolbox, game.selectedFenceTypeId);
+    if (next !== null) {
+      game.selectedFenceTypeId = next;
+    }
+    callbacks.onToolboxChanged?.();
+  }
 
   const percent = evaluateWinConditions(game, level, levelNumber, activeModifiers, callbacks);
 
@@ -638,10 +652,15 @@ export function applyCutFn(
   // a winning final cut wins instead of failing here). Mid-PUSH it banks
   // instead: the map was already won when the prompt opened, so running out of
   // fences ends the bet rather than taking back the win.
-  const budget = fenceBudgetOutcome(level.fenceBudget, game.completedCuts, {
+  // A toolbox map's budget is the toolbox: every count at zero is the last
+  // allowed fence completing. The same outcome rules (fail, or bank mid-push).
+  const flags = {
     levelComplete: game.levelComplete, gameOver: game.gameOver,
     pushMode: game.pushMode, pushPromptPending: game.pushPromptPending,
-  });
+  };
+  const budget = game.toolbox
+    ? (toolboxExhausted(game.toolbox) ? fenceBudgetOutcome(1, 1, flags) : "none")
+    : fenceBudgetOutcome(level.fenceBudget, game.completedCuts, flags);
   if (budget === "fail") {
     // Out of moves. Name the budget AND what was still outstanding, or the map
     // just stops with the player's last fence looking like it did nothing.
@@ -650,7 +669,7 @@ export function applyCutFn(
     // it with a better opening, which is the same argument the deadline makes,
     // and the deadline has always docked one life.
     failMapCostingALife(game, level, levelNumber, activeModifiers, callbacks,
-      mapFailure("outOfFences", resolveWinSpec(level, activeModifiers), readWinSnapshot(game, level)));
+      mapFailure(game.toolbox ? "outOfTools" : "outOfFences", resolveWinSpec(level, activeModifiers), readWinSnapshot(game, level)));
   } else if (budget === "bank") {
     triggerLevelComplete(game, level, levelNumber, activeModifiers, callbacks, 'space');
   }
@@ -689,7 +708,7 @@ export function applyCutFn(
  * a mistake you learn from by replaying it, not one that should cost twenty
  * minutes of progress.
  */
-function failMapCostingALife(
+export function failMapCostingALife(
   game: CanvasGameState,
   level: LevelConfig,
   levelNumber: number,

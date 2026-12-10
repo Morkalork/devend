@@ -695,6 +695,23 @@ export interface LevelConfig {
    * count (a fence a ball destroys mid-draw is free). Absent = unlimited.
    */
   fenceBudget?: number;
+  /**
+   * The toolbox (TOOLBOX_PLAN.md): at most four tools the map hands out, each
+   * a fence type (fences.yml) or an ability (abilities.yml) with a count. The
+   * row below the board shows them counting down; a completed cut or a fired
+   * ability spends one; every count at zero with the map unwon is a life
+   * lost. The standard fence is a tool like the others, and a map may hand
+   * out none of it. Absent = the map plays as before: the owned fence slots,
+   * the run's ability charges, no budget. Where present, `fenceBudget` and
+   * `expectedCuts` are not read.
+   */
+  toolbox?: ToolboxEntry[];
+}
+
+/** One tool the map hands out: a catalogue id and how many. */
+export interface ToolboxEntry {
+  tool: string;
+  count: number;
 }
 
 /**

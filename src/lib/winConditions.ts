@@ -31,6 +31,7 @@
  * Pure w.r.t. rendering; takes `t` so the strings stay translatable.
  */
 import type { TFunction } from "i18next";
+import { toolboxTotal } from "@/lib/toolbox";
 import type { LevelConfig } from "@/types/level";
 import { getMapTimeLimit } from "@/lib/mapTiming";
 import { areaStyle, gateAreas, normalizeAreaKind } from "@/lib/coloredAreas";
@@ -271,7 +272,11 @@ function winConditionParts(
     // player can see; a map that sets its own timer is the exception.
     if (level.timeLimit != null) noteworthy = true;
   }
-  if (level.fenceBudget != null) {
+  if (level.toolbox) {
+    // The toolbox is the budget (TOOLBOX_PLAN.md): the fence budget is not read.
+    say("fail", t("winConditions.tools", { count: toolboxTotal(level.toolbox) }), { kind: "fail", on: ["outOfTools"] });
+    noteworthy = true;
+  } else if (level.fenceBudget != null) {
     say("fail", t("winConditions.fences", { count: level.fenceBudget }), { kind: "fail", on: ["outOfFences"] });
     noteworthy = true;
   }

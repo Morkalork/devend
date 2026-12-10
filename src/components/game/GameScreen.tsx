@@ -28,6 +28,7 @@ import type { MapFailure } from '@/lib/mapFailure';
 import { ShipEarlyBar } from '@/ui/game/ShipEarlyBar';
 import { AbilityBar } from '@/ui/game/AbilityBar';
 import { FenceSlotBar } from '@/ui/game/FenceSlotBar';
+import { ToolboxBar } from '@/ui/game/ToolboxBar';
 import { STANDARD_FENCE_ID } from '@/lib/fences';
 import { GameMessageBar } from '@/ui/game/GameMessageBar';
 import { AbilityCountdownBar } from '@/ui/game/AbilityCountdownBar';
@@ -910,7 +911,12 @@ export function GameScreen({
     hasHandler: gameState.onBankAndContinue != null,
   });
   const hasAbilities = getAllAbilities().some(a => ((abilityCharges ?? {})[a.id] ?? 0) > 0);
-  const stackHeight = bottomStackHeight({ mapComplete, hasFenceTypes: ownsSpecialFence, hasAbilities, pushExit: pushExitShown });
+  // A toolbox map (TOOLBOX_PLAN.md): one row of the map's tools in place of
+  // the fence slots and the ability bar, always drawn, since the count is the point.
+  const toolbox = gameState.toolbox ?? null;
+  const stackHeight = bottomStackHeight({
+    mapComplete, hasFenceTypes: toolbox ? true : ownsSpecialFence, hasAbilities: toolbox ? false : hasAbilities, pushExit: pushExitShown,
+  });
   const chip = (left: number, total: number) => ({ left, total: Math.round(total) });
 
   return (
@@ -1046,7 +1052,7 @@ export function GameScreen({
                     ? chip(gameState.moverDerailsRemaining, activeModifiers.moverDerailPerMap) : null}
                   bands={activeModifiers.moverBandPerMap > 0 && !mapComplete
                     ? chip(gameState.moverBandsRemaining, activeModifiers.moverBandPerMap) : null}
-                  fenceBudget={level.fenceBudget != null && !mapComplete
+                  fenceBudget={level.fenceBudget != null && !level.toolbox && !mapComplete
                     ? chip(fencesLeft(level.fenceBudget, gameState.completedCuts ?? 0), level.fenceBudget) : null}
                 />
                 {/* The map's rule, centred in the gutter between the top bar and
@@ -1095,8 +1101,21 @@ export function GameScreen({
             bottom={
               // Gone the instant the map is won: the bars must never outlive the board.
               <View visible={!mapComplete} layout={{ alignSelf: "stretch" }}>
+                {/* The toolbox: the map's tools with their counts, counting down. */}
+                {!mapComplete && toolbox && (
+                  <ToolboxBar
+                    tools={toolbox}
+                    selectedFenceId={gameState.selectedFenceTypeId ?? STANDARD_FENCE_ID}
+                    accentColor={accentColor}
+                    onSelectFence={gameState.onSelectFenceType ?? (() => {})}
+                    onUseAbility={gameState.onUseAbility ?? (() => {})}
+                    armedAbilityId={gameState.armedAbility}
+                    onInfoOpenChange={setFenceInfoOpen}
+                    noInfo={noCards}
+                  />
+                )}
                 {/* Only once there is something to choose: Standard alone is no choice. */}
-                {!mapComplete && ownsSpecialFence && (
+                {!mapComplete && !toolbox && ownsSpecialFence && (
                   <FenceSlotBar
                     slotIds={gameState.fenceSlotIds ?? []}
                     selectedId={gameState.selectedFenceTypeId ?? STANDARD_FENCE_ID}
@@ -1108,7 +1127,7 @@ export function GameScreen({
                     noInfo={noCards}
                   />
                 )}
-                {!mapComplete && (
+                {!mapComplete && !toolbox && (
                   <AbilityBar
                     charges={abilityCharges ?? {}}
                     accentColor={accentColor}

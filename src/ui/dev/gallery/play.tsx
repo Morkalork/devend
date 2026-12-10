@@ -20,9 +20,10 @@ import { AbilityIcon } from "../../game/AbilityIcon";
 import { AbilityCountdownBar } from "../../game/AbilityCountdownBar";
 import { PushExitBar } from "../../game/PushExitBar";
 import { topBarHeight } from "../../game/hudMetrics";
-import { ACCENT, BASIC_GOALS, CHARGES, GRAVITY, LONG_GOALS, TAGS, noop, timers } from "./playData";
+import { ACCENT, BASIC_GOALS, CHARGES, GRAVITY, LONG_GOALS, TAGS, TOOLBOX_SAMPLE, TOOLBOX_SPENT, noop, timers } from "./playData";
 import {
   AbilitySample, Bottom, ControlsSample, FenceSample, InLocale, MessageSample, Samples, ShipEarlySample, Stack, TopBarSample, WholeHud,
+  ToolboxSample,
 } from "./playSamples";
 
 // ── Entries ────────────────────────────────────────────────────────────────
@@ -47,6 +48,8 @@ export const entries: GalleryEntry[] = [
         <FenceSample ids={getAllFenceTypes().map(f => f.id)} initial="standard" />
         <FenceSlotBar slotIds={["guardrail", "mutex"]} selectedId="guardrail" accentColor={ACCENT} onSelect={noop} shieldSpent deferAutoInfo />
         <AbilitySample charges={CHARGES} armed="magnet" />
+        <ToolboxSample tools={TOOLBOX_SAMPLE} initial="flare" />
+        <ToolboxSample tools={TOOLBOX_SPENT} initial="flare" armed="magnet" />
         <AbilityCountdownBar timers={timers(1)} visible />
         <AbilityCountdownBar timers={timers(3)} visible />
         <MessageSample id="cutWouldTrapBall" />
@@ -251,6 +254,8 @@ export const entries: GalleryEntry[] = [
     ),
   },
 
+  { id: "ToolboxBar", group: "play", render: () => <Bottom><ToolboxSample tools={TOOLBOX_SAMPLE} initial="flare" /></Bottom> },
+  { id: "ToolboxBar-spent", group: "play", render: () => <Bottom><ToolboxSample tools={TOOLBOX_SPENT} initial="flare" armed="magnet" /></Bottom> },
   { id: "AbilityBar", group: "play", render: () => <Bottom><AbilitySample charges={CHARGES} armed="magnet" /></Bottom> },
   {
     id: "AbilityBar-full", group: "play", render: () => (

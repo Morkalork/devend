@@ -95,8 +95,11 @@ describe("what a fence break is allowed to cost", () => {
       // mistake a replay fixes.
       // bossOutside costs a life too: a boss trapped outside the boxes is
       // locked and unshipped, so the map is over, and a replay fixes it.
+      // outOfTools costs a life, as outOfFences does: the toolbox is the
+      // budget on a map that has one (TOOLBOX_PLAN.md), and running it out is
+      // the same puzzle solved by a replay with a better opening.
       "areaUnreachable", "ballHitFence", "bossOutside", "launcherPrematureLock",
-      "lockedOut", "moverHitFence", "objectiveBuried", "outOfFences",
+      "lockedOut", "moverHitFence", "objectiveBuried", "outOfFences", "outOfTools",
       "requirementUnreachable", "timeUp",
     ]);
   });

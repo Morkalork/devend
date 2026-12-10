@@ -58,6 +58,8 @@ export type GameMessageId =
    * started. Reported from play on level 9, with the cut sketched on a
    * screenshot and the question "could there be an invisible object there?".
    */
+  /** The map's toolbox has no fence left to draw with (TOOLBOX_PLAN.md). */
+  | "noFenceLeft"
   | "cutWouldTrapBall"
   /** The finished cut would have left no ball that can still get into the zone the win needs. */
   | "cutWouldBuryArea"
@@ -134,6 +136,7 @@ const ALL_MESSAGE_IDS: Record<GameMessageId, true> = {
   refactorFused: true,
   stashRestored: true,
   guardrailCaught: true,
+  noFenceLeft: true,
   cutWouldTrapBall: true,
   cutWouldBuryArea: true,
   partnersTurn: true,

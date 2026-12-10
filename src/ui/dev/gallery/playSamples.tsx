@@ -12,6 +12,8 @@ import { GameTopBar } from "../../game/GameTopBar";
 import { PlayChips } from "../../game/PlayChips";
 import { FenceSlotBar } from "../../game/FenceSlotBar";
 import { AbilityBar } from "../../game/AbilityBar";
+import { ToolboxBar } from "../../game/ToolboxBar";
+import type { ToolboxTool } from "@/lib/toolbox";
 import { ShipEarlyBar } from "../../game/ShipEarlyBar";
 import { GameMessageBar } from "../../game/GameMessageBar";
 import { PushExitBar } from "../../game/PushExitBar";
@@ -159,6 +161,13 @@ export function FenceSample({ ids, initial }: { ids: string[]; initial: string }
   );
 }
 
+/** A toolbox row (TOOLBOX_PLAN.md): the map's tools with their counts; tapping a fence selects it. */
+export function ToolboxSample({ tools, initial, armed }: { tools: ToolboxTool[]; initial: string; armed?: string }) {
+  const [selected, setSelected] = useState(initial);
+  return (
+    <ToolboxBar tools={tools} selectedFenceId={selected} accentColor={ACCENT} onSelectFence={setSelected} onUseAbility={noop} armedAbilityId={armed ?? null} noInfo />
+  );
+}
 export function AbilitySample({ charges, armed }: { charges: Record<string, number>; armed?: string }) {
   return (
     <AbilitiesSeen ids={Object.keys(charges)}>

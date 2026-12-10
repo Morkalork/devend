@@ -235,6 +235,12 @@ export interface CanvasGameState {
    */
   selectedFenceTypeId?: string;
   /**
+   * The map's toolbox as it is being spent (lib/toolbox.ts), or null/absent
+   * for a map without one. Set at map start from the level, refilled on a
+   * restart. The bars read it; applyCut and the ability command spend it.
+   */
+  toolbox?: import("@/lib/toolbox").ToolboxTool[] | null;
+  /**
    * The types in the player's four swappable slots, standard excluded.
    *
    * Slot 1 is always standard and is not stored here - it cannot be unequipped,

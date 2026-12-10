@@ -145,6 +145,38 @@ running out, as they did on map 12. They are rebuilt rather than patched:
 Step 1 is a day's work and changes nothing for a map that does not opt in.
 Steps 3 and 4 are the tuning, and they are where the time goes.
 
+## Build record
+
+**Step 1 (2026-12-10).** `toolbox` on `LevelConfig` (`ToolboxEntry`:
+tool, count); `src/lib/toolbox.ts` reads it against both catalogues
+(`resolveToolbox`: unknown ids dropped, a repeated id kept once, capped at
+four, counts floored at zero), spends it (`spendTool`), picks the next
+fence (`nextFence`), refills it (`refillToolbox`) and knows when it is
+empty (`toolboxExhausted`). `game.toolbox` is set at map start and
+refilled on a restart (GameCanvas, headlessGame). A completed cut spends
+its fence type in `applyCutFn`, moves the selection on when that type runs
+out, and treats every count at zero as the last budgeted fence completing,
+with the budget's own outcomes (fail, or bank mid-push): the failure kind
+is `outOfTools`. The cut command refuses to start a fence when no fence
+tool is left (`noFenceLeft`, a message with words), and draws a fence the
+toolbox still has whatever a stale selection named; `selectFence` refuses
+a used-up tool. An ability command fires only by count on a toolbox map,
+is spent by the command on both devices (never from the run's bank), and
+the last tool going is out of moves. The ticket's fail row names the
+tools' total. `ToolboxBar` stands in for both bars on a toolbox map: one
+row, a tile per tool with the fence's stripe or the ability's glyph, its
+name and its count large, lit when selected or armed, greyed at zero, the
+house hold for the two explainers that exist. The Map Builder has the
+editor (both catalogues, a count, a fifth refused, problems named), which
+is the Playground's editor too; the gallery shows the row full and spent.
+Tests: `toolbox.test.ts`, `adminCoverage.test.ts`. A map without a
+toolbox is untouched, which `toolbox.test.ts` also pins.
+
+**Step 2 (2026-12-10).** The brief's HOW panel becomes TOOLS on a toolbox
+map: a tile per tool in its colour with its count, and behind a hold the
+list of tools and the rule in words, in all four languages. Gallery:
+`MapBrief-toolbox`.
+
 ## Open decisions (the owner's)
 
 - **May the tree add to a count?** A node "one more of every tool the map

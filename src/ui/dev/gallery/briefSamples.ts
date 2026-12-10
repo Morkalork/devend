@@ -41,3 +41,9 @@ export const LADDER_SAMPLE_TRAIL: LevelConfig = {
   ...LADDER_SAMPLE_BRICKS, id: "level-trail-sample", name: "Tracer", guest: "trailblazer",
   brief: { action: "layTrail", how: "fenceDown" },
 };
+
+/** Map 2's board with a toolbox (TOOLBOX_PLAN.md): two standard fences, four Flares, a Freeze All. */
+export const LADDER_SAMPLE_TOOLBOX: LevelConfig = {
+  ...LADDER_SAMPLE_BRICKS, id: "level-toolbox-sample", name: "Toolbox",
+  toolbox: [{ tool: "standard", count: 2 }, { tool: "flare", count: 4 }, { tool: "freezeAll", count: 1 }],
+};

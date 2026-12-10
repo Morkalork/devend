@@ -439,3 +439,20 @@ describe("a guest ball can be dealt on purpose", () => {
     expect(PLAYGROUND).toMatch(/getGuestBallTypes\(\)/);
   });
 });
+
+describe("a toolbox can be authored and dealt", () => {
+  // TOOLBOX_PLAN.md: the Map Builder's toolbox editor picks from both
+  // catalogues and refuses a fifth tool; the Playground edits the same level.
+  it("the Map Builder's toolbox editor reads fences.yml and abilities.yml, not a list", () => {
+    expect(LEVEL_PANEL).toMatch(/level\.toolbox/);
+    expect(LEVEL_PANEL).toMatch(/getAllFenceTypes\(\)/);
+    expect(LEVEL_PANEL).toMatch(/getAllAbilities\(\)/);
+    expect(LEVEL_PANEL).toMatch(/TOOLBOX_MAX/);
+    expect(LEVEL_PANEL).toMatch(/toolboxProblems\(/);
+  });
+  it("the row is in the gallery, full and spent", () => {
+    const gallery = read("src/ui/dev/gallery/play.tsx");
+    expect(gallery).toMatch(/id: "ToolboxBar"/);
+    expect(gallery).toMatch(/id: "ToolboxBar-spent"/);
+  });
+});

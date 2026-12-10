@@ -1,6 +1,9 @@
 import type { BriefAction, BriefHow } from '@/types/level';
 import { BRIEF_ACTIONS, BRIEF_HOWS } from '@/ui/game/mapBriefModel';
 import { getGuestBallTypes } from '@/lib/ballTypes';
+import { getAllFenceTypes } from '@/lib/fences';
+import { getAllAbilities } from '@/lib/abilities';
+import { TOOLBOX_MAX, toolboxProblems } from '@/lib/toolbox';
 import { useState } from 'react';
 import { LevelConfig } from '@/types/level';
 import { MIN_MAP_LIGHT } from "@/lib/rendering/sleek/boardWash";
@@ -289,6 +292,75 @@ export function LevelPanel({ level, onUpdateLevel }: LevelPanelProps) {
               {getGuestBallTypes().map(b => <option key={b.id} value={b.id}>{b.name} ({b.id})</option>)}
             </select>
           </label>
+          {/* The toolbox (TOOLBOX_PLAN.md): at most four tools the map hands
+              out, each a fence type or an ability from its catalogue with a
+              count. The pickers read both catalogues, never a list. Blank =
+              the map plays as before (owned slots, run charges, no budget). */}
+          <div className="space-y-1">
+            <span className="text-muted-foreground">Toolbox (blank = none; at most {TOOLBOX_MAX} tools)</span>
+            {(level.toolbox ?? []).map((entry, i) => (
+              <div key={i} className="flex gap-1 items-center">
+                <select
+                  value={entry.tool}
+                  onChange={(e) => {
+                    const toolbox = [...(level.toolbox ?? [])];
+                    toolbox[i] = { ...toolbox[i], tool: e.target.value };
+                    onUpdateLevel({ ...level, toolbox });
+                  }}
+                  className="flex-1 px-2 py-1 rounded bg-background border border-border"
+                >
+                  <optgroup label="Fences">
+                    {getAllFenceTypes().map(f => <option key={f.id} value={f.id}>{f.name} ({f.id})</option>)}
+                  </optgroup>
+                  <optgroup label="Abilities">
+                    {getAllAbilities().map(a => <option key={a.id} value={a.id}>{a.name} ({a.id})</option>)}
+                  </optgroup>
+                </select>
+                <input
+                  type="number"
+                  value={entry.count}
+                  min={0}
+                  max={99}
+                  onChange={(e) => {
+                    const toolbox = [...(level.toolbox ?? [])];
+                    toolbox[i] = { ...toolbox[i], count: Math.max(0, Math.floor(Number(e.target.value) || 0)) };
+                    onUpdateLevel({ ...level, toolbox });
+                  }}
+                  className="w-16 px-2 py-1 rounded bg-background border border-border"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const toolbox = (level.toolbox ?? []).filter((_, j) => j !== i);
+                    const next = { ...level };
+                    if (toolbox.length === 0) delete next.toolbox;
+                    else next.toolbox = toolbox;
+                    onUpdateLevel(next);
+                  }}
+                  className="px-2 py-1 rounded border border-border text-muted-foreground"
+                  title="Remove this tool"
+                >
+                  x
+                </button>
+              </div>
+            ))}
+            {(level.toolbox?.length ?? 0) < TOOLBOX_MAX && (
+              <button
+                type="button"
+                onClick={() => {
+                  const used = new Set((level.toolbox ?? []).map(e => e.tool));
+                  const first = getAllFenceTypes().find(f => !used.has(f.id)) ?? getAllFenceTypes()[0];
+                  onUpdateLevel({ ...level, toolbox: [...(level.toolbox ?? []), { tool: first.id, count: 3 }] });
+                }}
+                className="px-2 py-1 rounded border border-border text-muted-foreground"
+              >
+                + tool
+              </button>
+            )}
+            {toolboxProblems(level.toolbox).map(problem => (
+              <div key={problem} className="text-xs text-red-400">{problem}</div>
+            ))}
+          </div>
           {/* The brief in pictures at map start (MAP_BRIEF_PLAN.md): the
               action loop and the how glyph. Blank = guessed from the board
               (mapBriefModel.briefOf); the goal panels read the win spec. */}

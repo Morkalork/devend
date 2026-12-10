@@ -4,6 +4,9 @@ import { launcherHandSeen, markLauncherHandSeen } from "@/lib/launcherHand";
 import { devFenceSlots } from "@/lib/devFlags";
 import { resolveSelection } from "@/lib/fenceOwnership";
 import { STANDARD_FENCE_ID } from "@/lib/fences";
+import { nextFence, refillToolbox, resolveToolbox, toolLeft, type ToolboxTool } from "@/lib/toolbox";
+import { failMapCostingALife } from "@/lib/physics/applyCut";
+import { mapFailure } from "@/lib/mapFailure";
 /**
  * GameCanvas — the playable game board.
  *
@@ -266,6 +269,8 @@ export interface GameStateInfo {
   onSelectFenceType?: (fenceTypeId: string) => void;
   /** The Guardrail fence's shield has been spent on this map (guardrailFence.ts). */
   guardrailSpent?: boolean;
+  /** The map's toolbox as it stands (TOOLBOX_PLAN.md), or null for a map without one. */
+  toolbox?: ToolboxTool[] | null;
   /**
    * Whose turn it is, from this phone's side, in a pair (net/pairTurn.ts);
    * null in solo play. `seq` changes on every hand-over, so the screen can
@@ -828,6 +833,15 @@ export function GameCanvas({
   const [remainingPercent, setRemainingPercent] = useState(100);
   const [cutCount, setCutCount] = useState(0);
   const [completedCuts, setCompletedCuts] = useState(0);
+  // The toolbox as the row draws it: a copy taken whenever the sim spends it.
+  const [toolboxSnapshot, setToolboxSnapshot] = useState<ToolboxTool[] | null>(null);
+  const syncToolbox = useCallback(() => {
+    const g = gameRef.current;
+    setToolboxSnapshot(g.toolbox ? g.toolbox.map(t => ({ ...t })) : null);
+    if (g.toolbox && g.selectedFenceTypeId) setSelectedFenceTypeId(g.selectedFenceTypeId);
+  }, []);
+  /** Out of tools with the map unwon: the same loss as the last budgeted fence (applyCut). */
+  const toolboxFailRef = useRef<(() => void) | null>(null);
   const [wallShieldCount, setWallShieldCount] = useState(0);
   // The Guardrail's per-map shield, for the slot bar: lit until it is spent.
   const [guardrailSpent, setGuardrailSpent] = useState(false);
@@ -1534,6 +1548,17 @@ export function GameCanvas({
       // Which shards carry a bomb (lib/bombCore.ts), after the bugs: a shard
       // already holding a bug is skipped. Before the first frame for the same
       // reason: a bomb shard is drawn as one.
+      // The map's toolbox (lib/toolbox.ts): its counts, and the fence the
+      // first cut draws, which is the first fence tool the map hands out.
+      {
+        game.toolbox = resolveToolbox(level);
+        if (game.toolbox) {
+          const first = nextFence(game.toolbox, undefined) ?? STANDARD_FENCE_ID;
+          game.selectedFenceTypeId = first;
+          setSelectedFenceTypeId(first);
+        }
+        setToolboxSnapshot(game.toolbox ? game.toolbox.map(t => ({ ...t })) : null);
+      }
       {
         const cfg = shardBombConfigRef.current;
         game.shardBombBlast = cfg ? { radius: cfg.blastRadius, damage: cfg.blastDamage, ballBoost: cfg.ballBoost } : null;
@@ -1651,6 +1676,13 @@ export function GameCanvas({
       game.wallCount = 0;
       game.completedCuts = 0;
       setCompletedCuts(0);
+      // A fresh map refills the toolbox (TOOLBOX_PLAN.md: a lost life is a fresh map).
+      if (game.toolbox) {
+        game.toolbox = refillToolbox(game.toolbox);
+        game.selectedFenceTypeId = nextFence(game.toolbox, undefined) ?? STANDARD_FENCE_ID;
+        setSelectedFenceTypeId(game.selectedFenceTypeId);
+        setToolboxSnapshot(game.toolbox.map(t => ({ ...t })));
+      }
       madeLockThisMapRef.current = false; // fresh map: no locks yet (#zero-lock explainer)
       clearWallImpacts();
       clearObstacleImpacts();
@@ -1841,6 +1873,7 @@ export function GameCanvas({
       setIsRecovering,
       setWallShieldCount,
       setCompletedCuts,
+      onToolboxChanged: syncToolbox,
       setDisplayLives,
       onLevelComplete: d => deliverLevelComplete(d),
       // The ticket opens over the finished board (Admin's Full debrief shatters it).
@@ -1912,6 +1945,11 @@ export function GameCanvas({
     const winSpec = resolveWinSpec(level, activeModifiers);
 
     // The board the per-frame win check last saw (checkWinCondition below).
+    toolboxFailRef.current = () => {
+      const g = gameRef.current;
+      failMapCostingALife(g, level, levelNumber, activeModifiersRef.current, callbacks,
+        mapFailure("outOfTools", resolveWinSpec(level, activeModifiersRef.current), readWinSnapshot(g, level)));
+    };
     const winKeyRef = { current: "" };
     const gameLoopCallbacks: GameLoopCallbacks = {
       updateWall: (dt: number) => updateWall(dt),
@@ -1933,6 +1971,8 @@ export function GameCanvas({
           fenceColor: accentColorRef.current,
         },
         onAbilityFired: (abilityId) => abilityFiredRef.current?.(abilityId),
+        onToolboxChanged: syncToolbox,
+        onToolboxExhausted: () => toolboxFailRef.current?.(),
         onTapRemove: (info) => handleTapRemoveRef.current?.(info),
         vibrate: (pattern) => { if (navigator.vibrate) navigator.vibrate(pattern); },
       }),
@@ -2319,6 +2359,15 @@ export function GameCanvas({
   }, []);
 
   const handleSelectFenceType = useCallback((fenceTypeId: string) => {
+    // A toolbox map's fences are the map's (lib/toolbox.ts): any fence tool
+    // with something left, and none other.
+    const tb = gameRef.current.toolbox;
+    if (tb) {
+      if (toolLeft(tb, fenceTypeId) <= 0) return;
+      setSelectedFenceTypeId(fenceTypeId);
+      gameRef.current.selectedFenceTypeId = fenceTypeId;
+      return;
+    }
     // Refuse a type that is not actually in a slot. The bar cannot produce one,
     // but a stale save or a dev flag can, and a selection the player cannot see
     // would draw fences they never chose.
@@ -2331,6 +2380,7 @@ export function GameCanvas({
   // loads, a dev flag is edited. Fall back rather than leave the player drawing
   // with a fence no button on the bar is lit for.
   useEffect(() => {
+    if (gameRef.current.toolbox) return;
     setSelectedFenceTypeId(prev => resolveSelection(prev, fenceSlotIds));
   }, [fenceSlotIds]);
 
@@ -2377,7 +2427,11 @@ export function GameCanvas({
   const handleAbilityFired = useCallback((abilityId: string) => {
     const game = gameRef.current;
     const now = simNow();
-    onSpendAbility?.(abilityId);
+    // A toolbox ability is the map's, spent by the command (net/commands.ts),
+    // never from the run's bank.
+    if (!game.toolbox?.some(t => t.id === abilityId)) {
+      onSpendAbility?.(abilityId);
+    }
     const def = getAbility(abilityId);
     // Icon burst at the board centre so each ability reads at a glance.
     if (def) {
@@ -2531,11 +2585,12 @@ export function GameCanvas({
         fenceSlotIds,
         onSelectFenceType: handleSelectFenceType,
         guardrailSpent,
+        toolbox: toolboxSnapshot,
         pairTurn,
         onPassTurn: handlePassTurn,
       });
     }
-  }, [pairTurn, handlePassTurn, cutCount, completedCuts, remainingPercent, pushMode, creepPercent, ballCount, pickupPresent, handleBankAndContinue, pushBonusSoFar, goals, ballsInPlay, handleUseAbility, onGameStateChange, lockedBallsCount, freezeUsesRemaining, moverDerailsRemaining, moverBandsRemaining, bossHud, abilityTimers, armedAbility, gameMessage, selectedFenceTypeId, fenceSlotIds, handleSelectFenceType, guardrailSpent]);
+  }, [toolboxSnapshot, pairTurn, handlePassTurn, cutCount, completedCuts, remainingPercent, pushMode, creepPercent, ballCount, pickupPresent, handleBankAndContinue, pushBonusSoFar, goals, ballsInPlay, handleUseAbility, onGameStateChange, lockedBallsCount, freezeUsesRemaining, moverDerailsRemaining, moverBandsRemaining, bossHud, abilityTimers, armedAbility, gameMessage, selectedFenceTypeId, fenceSlotIds, handleSelectFenceType, guardrailSpent]);
 
   const handlePushYourLuck = useCallback(() => {
     const game = gameRef.current;

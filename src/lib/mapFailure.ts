@@ -32,6 +32,8 @@ export type MapFailKind =
   | "timeUp"
   /** The last fence in the map's budget completed without winning (WIP Limit). */
   | "outOfFences"
+  /** The map's toolbox is empty with the map unwon (TOOLBOX_PLAN.md). */
+  | "outOfTools"
   /** A gate Colored Area with no target ball left that could still reach it. */
   | "areaUnreachable"
   /** A ball sealed inside a launcher barrel before it had finished ejecting. */
@@ -118,6 +120,7 @@ export type MapFailKind =
 const ALL_FAIL_KINDS: Record<MapFailKind, true> = {
   timeUp: true,
   outOfFences: true,
+  outOfTools: true,
   areaUnreachable: true,
   launcherPrematureLock: true,
   ballHitFence: true,

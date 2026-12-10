@@ -111,10 +111,19 @@ describe("how much the HUD is allowed to say at once", () => {
    * positioned bars"), and it is the one worth a ceiling.
    */
   const CONTEXT_LANE_BARS = ["GameMessageBar", "ShipEarlyBar", "AbilityCountdownBar"];
+  /**
+   * The toolbox row (TOOLBOX_PLAN.md) STANDS IN for the fence slots and the
+   * ability bar on a map that hands out a toolbox, and is never drawn beside
+   * them (GameScreen gates all three on the one `toolbox` value), so it adds a
+   * name to the stack and no row to the screen.
+   */
+  const STANDS_IN_FOR: Record<string, string[]> = { ToolboxBar: ["FenceSlotBar", "AbilityBar"] };
   function simultaneousBars(): string[] {
     const bars = bottomStackSurfaces();
     const shared = bars.filter(b => CONTEXT_LANE_BARS.includes(b));
-    return [...bars.filter(b => !CONTEXT_LANE_BARS.includes(b)), ...(shared.length ? ["<contextLane>"] : [])];
+    const own = bars.filter(b => !CONTEXT_LANE_BARS.includes(b))
+      .filter(b => !(STANDS_IN_FOR[b] && STANDS_IN_FOR[b].every(other => bars.includes(other))));
+    return [...own, ...(shared.length ? ["<contextLane>"] : [])];
   }
 
   it("keeps the bottom stack inside its budget", () => {
@@ -130,8 +139,13 @@ describe("how much the HUD is allowed to say at once", () => {
     // empty slots rather than hiding them, and appears only once a special type
     // is owned, which is decided between maps: neither moves a board in play,
     // which is the failure this whole budget exists to stop.
+    //
+    // ToolboxBar is the next such decision (TOOLBOX_PLAN.md): one row of the
+    // map's tools with their counts, in PLACE of the two bars above on a map
+    // that hands out a toolbox. It raises this count by one name and the
+    // screen by nothing, which the test below holds.
     const bars = bottomStackSurfaces();
-    expect(bars.length, `bottom stack: ${bars.join(", ")}`).toBeLessThanOrEqual(6);
+    expect(bars.length, `bottom stack: ${bars.join(", ")}`).toBeLessThanOrEqual(7);
   });
 
   it("keeps the number that can be on screen at once lower still", () => {
@@ -243,7 +257,9 @@ describe("the fence slot row", () => {
     expect(bottomStackHeight({ ...base, mapComplete: true, hasFenceTypes: true }))
       .toBe(bottomStackHeight({ ...base, mapComplete: true, hasFenceTypes: false }));
     const src = read("GameScreen.tsx");
-    expect(src).toContain("{!mapComplete && ownsSpecialFence && (\n                  <FenceSlotBar");
-    expect(src).toContain("hasFenceTypes: ownsSpecialFence");
+    expect(src).toContain("{!mapComplete && !toolbox && ownsSpecialFence && (\n                  <FenceSlotBar");
+    expect(src).toContain("hasFenceTypes: toolbox ? true : ownsSpecialFence");
+    // And the toolbox row takes that same row when it stands in for the slots.
+    expect(src).toContain("{!mapComplete && toolbox && (\n                  <ToolboxBar");
   });
 });

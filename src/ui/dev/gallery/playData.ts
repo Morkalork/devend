@@ -4,6 +4,7 @@ import type { AbilityTimer } from "@/components/game/GameCanvas";
 import { simNow } from "@/lib/simClock";
 import type { ActiveMapMutator } from "@/types/mapMutator";
 import type { UpgradeTag } from "@/types/upgrade";
+import type { ToolboxTool } from "@/lib/toolbox";
 
 export const ACCENT = "#00ff88";
 export const noop = () => {};
@@ -48,3 +49,17 @@ export function timers(n: number): AbilityTimer[] {
     { kind: "fenceShield", name: "Fence Shield", color: "#a78bfa", endMs: now + 9000, durationMs: 12000 },
   ].slice(0, n);
 }
+
+/** A toolbox (TOOLBOX_PLAN.md): two standard fences and four Flares, with a Freeze All, the plan's own example. */
+export const TOOLBOX_SAMPLE: ToolboxTool[] = [
+  { id: "standard", kind: "fence", count: 2, left: 2 },
+  { id: "flare", kind: "fence", count: 4, left: 4 },
+  { id: "freezeAll", kind: "ability", count: 1, left: 1 },
+];
+/** The same row late in the map: the standard fences spent, one Flare left, the Freeze All gone. */
+export const TOOLBOX_SPENT: ToolboxTool[] = [
+  { id: "standard", kind: "fence", count: 2, left: 0 },
+  { id: "flare", kind: "fence", count: 4, left: 1 },
+  { id: "freezeAll", kind: "ability", count: 1, left: 0 },
+  { id: "magnet", kind: "ability", count: 2, left: 2 },
+];

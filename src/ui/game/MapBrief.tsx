@@ -31,6 +31,9 @@ import { AcceptanceTicket } from "./AcceptanceTicket";
 import { actionText, briefGoals, briefOf, goalFigure, howText, loopPhase, type BriefGoal } from "./mapBriefModel";
 import { drawAction, drawGoal, drawGuest, drawHow, GLYPH_H, GLYPH_W, GUEST_H, GUEST_W, SCENE_H, SCENE_W } from "./mapBriefScenes";
 import { getBallType } from "@/lib/ballTypes";
+import { resolveToolbox, type ToolboxTool } from "@/lib/toolbox";
+import { getFenceType } from "@/lib/fences";
+import { getAbility } from "@/lib/abilities";
 
 export interface MapBriefProps {
   level: LevelConfig;
@@ -110,6 +113,9 @@ export function MapBrief({ level, levelNumber, spec, clockSeconds, accent, width
   const glyphWidth = Math.min(GLYPH_W, panelWidth - PANEL_PAD * 2);
   const panel = { flex: 1, padding: PANEL_PAD, gap: 6, alignItems: "center" as const, borderRadius: RADIUS.md, backgroundColor: ROLE.surface, borderWidth: 1, borderColor: ROLE.edge };
   const drawHowGlyph = useCallback((g: Graphics) => drawHow(g, brief.how), [brief.how]);
+  // A toolbox map (TOOLBOX_PLAN.md): the HOW panel shows the map's tools with
+  // their counts, since the tools ARE the how; the hold says what each is.
+  const tools = resolveToolbox(level);
   // The map's guest (GUEST_BALLS_PLAN.md): the ball the map deals on top of
   // the player's own, shown before the clock starts so it changes the plan
   // rather than surprising it.
@@ -174,11 +180,19 @@ export function MapBrief({ level, levelNumber, spec, clockSeconds, accent, width
           <GoalPanel key={i} goal={goal} width={panelWidth} glyphWidth={glyphWidth} panel={panel} accent={accent}
             onHold={() => onExplain(criterionTextFor(goal, level, t))} onTap={onTap} />
         ))}
-        <Pressable label="brief-how" onHold={() => onExplain(howText(t, brief.how))} onTap={onTap} pressedAlpha={0.9} layout={{ ...panel, width: panelWidth, flex: 0 }}>
-          <Caption text={t("brief.how")} />
-          <Glyph draw={drawHowGlyph} width={glyphWidth} />
-          <Icon icon={Info} size={12} color={ROLE.muted} />
-        </Pressable>
+        {tools ? (
+          <Pressable label="brief-tools" onHold={() => onExplain(toolsText(t, tools))} onTap={onTap} pressedAlpha={0.9} layout={{ ...panel, width: panelWidth, flex: 0 }}>
+            <Caption text={t("brief.tools")} />
+            <ToolTiles tools={tools} width={glyphWidth} accent={accent} />
+            <Icon icon={Info} size={12} color={ROLE.muted} />
+          </Pressable>
+        ) : (
+          <Pressable label="brief-how" onHold={() => onExplain(howText(t, brief.how))} onTap={onTap} pressedAlpha={0.9} layout={{ ...panel, width: panelWidth, flex: 0 }}>
+            <Caption text={t("brief.how")} />
+            <Glyph draw={drawHowGlyph} width={glyphWidth} />
+            <Icon icon={Info} size={12} color={ROLE.muted} />
+          </Pressable>
+        )}
       </View>
 
       {/* The words, one tap away; and the hint that a hold works. */}
@@ -197,6 +211,42 @@ export function MapBrief({ level, levelNumber, spec, clockSeconds, accent, width
       </View>
     </Pressable>
   );
+}
+
+/** A tool's colour and name, from its catalogue. */
+function toolFace(tool: ToolboxTool, t: ReturnType<typeof useTranslation>["t"], accent: number): { color: number; name: string } {
+  if (tool.kind === "fence") {
+    const f = getFenceType(tool.id);
+    return { color: f.color ? parseInt(f.color.replace("#", ""), 16) : accent, name: contentText.fenceName(t, f) };
+  }
+  const a = getAbility(tool.id);
+  return { color: a?.color ? parseInt(a.color.replace("#", ""), 16) : accent, name: a ? contentText.abilityName(t, a) : tool.id };
+}
+
+/** The toolbox in the brief: a tile per tool, its colour and its count, at most four across. */
+function ToolTiles({ tools, width, accent }: { tools: ToolboxTool[]; width: number; accent: number }) {
+  const { t } = useTranslation();
+  const gap = 4;
+  const tile = Math.floor((width - gap * Math.max(0, tools.length - 1)) / Math.max(1, tools.length));
+  return (
+    <View layout={{ width, height: GLYPH_H * (width / GLYPH_W), flexDirection: "row", gap, alignItems: "center", justifyContent: "center" }}>
+      {tools.map(tool => {
+        const face = toolFace(tool, t, accent);
+        return (
+          <View key={tool.id} layout={{ width: tile, height: 54, borderRadius: 6, borderWidth: 1, borderColor: face.color, backgroundColor: tint(face.color, 0.12), alignItems: "center", justifyContent: "center", gap: 2 }}>
+            <View layout={{ width: tile - 12, height: 3, borderRadius: 1.5, backgroundColor: face.color }} />
+            <Label text={String(tool.count)} size={TEXT.lg} font="display" weight="700" color={face.color} />
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** The words behind a hold on the TOOLS panel: each tool and its count, then the rule. */
+function toolsText(t: ReturnType<typeof useTranslation>["t"], tools: ToolboxTool[]): string {
+  const list = tools.map(tool => `${tool.count} x ${toolFace(tool, t, 0).name}`).join(", ");
+  return `${list}. ${t("brief.toolsRule")}`;
 }
 
 function criterionTextFor(goal: BriefGoal, level: LevelConfig, t: ReturnType<typeof useTranslation>["t"]): string {

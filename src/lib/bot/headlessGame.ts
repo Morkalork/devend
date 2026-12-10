@@ -83,6 +83,7 @@ import { resolveBoardEdges } from "@/lib/physics/boardEdges";
 import { advanceSimClock, setSimNow, simNow, SIM_CLOCK_START_MS } from "@/lib/simClock";
 import { drainCommands, enqueueCommand } from "@/lib/net/commands";
 import { STANDARD_FENCE_ID } from "@/lib/fences";
+import { nextFence, resolveToolbox } from "@/lib/toolbox";
 import { applyMapStartBoons, mapStartShields, mapStartFreezeUses } from "@/lib/physics/mapStartBoons";
 import { tickAutoFreeze } from "@/lib/physics/autoFreeze";
 import { tickBreakpoints, tickStickyPatches } from "@/lib/physics/verbCards";
@@ -384,6 +385,12 @@ export function createBotGame(
   // Bombs, after the bugs as in the browser: a shard holding a bug is skipped.
   // Without a config every blast is null, so a bomb box still breaks on its
   // last hit but strikes, carves and throws nothing.
+  // The map's toolbox (lib/toolbox.ts), and the first fence tool as the
+  // selected fence, as GameCanvas sets them.
+  game.toolbox = resolveToolbox(level);
+  if (game.toolbox) {
+    game.selectedFenceTypeId = nextFence(game.toolbox, undefined) ?? STANDARD_FENCE_ID;
+  }
   {
     const cfg = opts.bombs ?? null;
     game.shardBombBlast = cfg ? { radius: cfg.blastRadius, damage: cfg.blastDamage, ballBoost: cfg.ballBoost } : null;

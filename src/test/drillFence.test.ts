@@ -239,7 +239,10 @@ describe("anchoring", () => {
     // The cut is built in the command layer now (TWO_PLAYER_PLAN step 3), so
     // the anchor exception lives there with it.
     const src = read("src/lib/net/commands.ts");
-    expect(src).toMatch(/getFenceType\(cmd\.fenceTypeId\)\.anchorOnBreakable/);
+    // `fenceTypeId` is the command's, resolved against the map's toolbox first
+    // (TOOLBOX_PLAN.md): a stale selection must not draw a fence the map did
+    // not hand out, and the anchor rule reads the fence that will be drawn.
+    expect(src).toMatch(/getFenceType\(fenceTypeId\)\.anchorOnBreakable/);
     expect(src, "the refusal was removed for everyone rather than excepted")
       .toMatch(/!mayAnchor && cutAnchorsBreakable\(/);
   });
