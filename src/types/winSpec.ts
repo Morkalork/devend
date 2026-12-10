@@ -243,7 +243,8 @@ export interface WinSnapshot {
   /** True when no ball is still in play. */
   allLocked: boolean;
   cuts: number;
-  par: number;
+  /** The map's par, or null on a map without one (the ladder since TOOLBOX_PLAN.md step 5). */
+  par: number | null;
   activeSeconds: number;
 }
 

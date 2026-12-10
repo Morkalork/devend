@@ -91,8 +91,11 @@ export function selectMapObjective(
   rng: Rng,
   pool: MapObjective[] = liveObjectives,
   noneWeight: number = liveNoneWeight,
+  /** The map has a par; without one an underPar objective has nothing to read. */
+  hasPar = true,
 ): ActiveMapObjective | null {
-  return weightedPick(eligibleObjectives(levelNumber, pool), noneWeight, rng);
+  const eligible = eligibleObjectives(levelNumber, pool).filter(o => hasPar || o.kind !== "underPar");
+  return weightedPick(eligible, noneWeight, rng);
 }
 
 // ── Pure evaluator ───────────────────────────────────────────────────────────
@@ -113,7 +116,7 @@ export function evaluateObjective(obj: ActiveMapObjective, snap: ObjectiveSnapsh
       return { kind: obj.kind, mode: "accumulate", current: snap.superiorLocks, target, met: snap.superiorLocks >= target };
     }
     case "underPar": {
-      const target = Math.max(1, snap.par + Math.round(obj.params?.delta ?? 0));
+      const target = Math.max(1, (snap.par ?? 0) + Math.round(obj.params?.delta ?? 0));
       return { kind: obj.kind, mode: "limit", current: snap.cuts, target, met: snap.cuts <= target };
     }
     case "speedClear": {

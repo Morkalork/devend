@@ -63,6 +63,14 @@ const roughScore: LevelScoreData = {
   winReason: "space",
 };
 
+/** A ladder map, which has no par (TOOLBOX_PLAN.md step 5): the fences are counted, lined against nothing. */
+const noParScore: LevelScoreData = {
+  ...fullScore, levelNumber: 4, levelId: "level-4", levelName: "Firewall",
+  levelPremise: "The one where the slabs stand behind a wall of bricks, so you break in before you break them.",
+  cutCount: 7, expectedCuts: null, fencesUnderPar: 0, underParBonus: 0,
+  axes: { ...fullScore.axes, thrift: 0, total: 49, ratios: { ...fullScore.axes.ratios, thrift: 0 }, ceilings: { ...fullScore.axes.ceilings, thrift: 0 } },
+};
+
 /** The map's Acceptance Criteria, marked, as the ticket Debrief draws them. */
 const ticketScore: LevelScoreData = {
   ...fullScore,
@@ -202,6 +210,10 @@ export const entries: GalleryEntry[] = [
     id: "LevelCompleteOverlay", group: "screen",
     render: () => <LevelCompleteOverlay onSkipStore={noop} scoreData={fullScore} totalScore={1284} onContinue={noop} accentColor={ACCENT}
       newlyUnlockedCerts={[certs[0]]} />,
+  },
+  {
+    id: "LevelCompleteOverlay-noPar", group: "screen",
+    render: () => <LevelCompleteOverlay onSkipStore={noop} scoreData={noParScore} totalScore={640} onContinue={noop} accentColor={ACCENT} />,
   },
   {
     id: "LevelCompleteOverlay-rough", group: "screen",

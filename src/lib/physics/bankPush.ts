@@ -46,7 +46,7 @@ export function scoreBankedPush(
   const zoneShareMissed = missedAreaShare(level, game.coloredAreas);
 
   const { levelScore, breakdown, shipEarlyBonus, ...rest } = calculateScore(
-    game.wallCount, level.expectedCuts, game.bestRemainingPercent, level.sizeThreshold, level.points, {
+    game.wallCount, level.expectedCuts ?? null, game.bestRemainingPercent, level.sizeThreshold, level.points, {
       zoneShareMissed,
       scoreMultiplier: activeModifiers.scoreMultiplier,
       locks: readLockAxes(game),

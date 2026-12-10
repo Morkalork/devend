@@ -27,7 +27,8 @@ export const DEBRIEF_COLORS = {
 export interface DebriefSummary {
   underParBonus: number;
   fencesUsed: number;
-  par: number;
+  /** Null on a map without par: no fences box, nothing came in under it. */
+  par: number | null;
   spaceBonus: number;
   remainingPercent: number;
   thresholdPercent: number;
@@ -132,7 +133,9 @@ function smashItems(game: CanvasGameState): DebriefItem[] {
 
 /** The player's fences, boxed together, when they came in under par. */
 function fenceItem(game: CanvasGameState, s: DebriefSummary): DebriefItem | null {
-  if (!(s.underParBonus > 0)) return null;
+  if (!(s.underParBonus > 0) || s.par === null) {
+    return null;
+  }
   const fences = game.walls.filter(w => isPlayerFence(w) && !w.isMirror && !w.isObstacleBoundary);
   const box = boxOf(fences.flatMap(w => [w.start, w.end]), 8);
   if (!box) return null;

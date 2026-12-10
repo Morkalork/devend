@@ -66,7 +66,9 @@ describe("the new ladder", () => {
     void _brief;
     void _toolbox;
     expect({ ...board, expectedCuts: old.expectedCuts, points: old.points }).toEqual(old);
-    expect(now.expectedCuts).toBe(5);
+    // Par is retired on the ladder (TOOLBOX_PLAN.md step 5); the archive keeps its own.
+    expect(now.expectedCuts).toBeUndefined();
+    expect(old.expectedCuts).toBe(3);
     expect(now.points).toBe(8);
   });
 });

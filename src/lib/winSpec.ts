@@ -290,7 +290,9 @@ export function evaluateWinCondition(
     case "harvested":
       return accumulate(snap.harvested, condition.count);
     case "underPar":
-      return limit(snap.cuts, snap.par + condition.delta);
+      // A map without par cannot be over it; authoring the clause on one is a
+      // problem winSpecProblems names.
+      return limit(snap.cuts, snap.par === null ? Number.POSITIVE_INFINITY : snap.par + condition.delta);
     case "speedClear":
       return limit(snap.activeSeconds, condition.seconds);
   }
@@ -563,7 +565,9 @@ export function winSpecProblems(spec: WinSpec, level: LevelConfig): string[] {
           `Asks for ${c.count} delivered, but the map's boxes hold ${capacity}.`);
       }
     }
-    if (c.kind === "underPar" && level.expectedCuts + c.delta < 1) {
+    if (c.kind === "underPar" && level.expectedCuts === undefined) {
+      problems.push("An \"underPar\" clause needs a par, and this map has none (its toolbox is its budget).");
+    } else if (c.kind === "underPar" && (level.expectedCuts ?? 0) + c.delta < 1) {
       problems.push("The cut budget this allows is less than one cut.");
     }
     if (c.kind === "speedClear" && c.seconds <= 0) {

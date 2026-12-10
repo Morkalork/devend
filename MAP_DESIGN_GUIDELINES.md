@@ -627,8 +627,9 @@ threshold of 5 there is almost no ground left to demand, and a map that asks for
 dial; they raise the stakes with the roster, the clock, and combinations of
 mechanics the player has met twice.
 
-`expectedCuts` is deliberately **not** monotone: it says how many seals a map's
-topology is built around, so a map of fewer, larger chambers legitimately wants
+`expectedCuts` (the archive's par; a ladder map has none since TOOLBOX_PLAN.md
+step 5, its toolbox being the budget) is deliberately **not** monotone: it
+says how many seals a map's topology is built around, so a map of fewer, larger chambers legitimately wants
 fewer cuts than its neighbour. What is forbidden is a collapse, so a map may sit
 at most one cut below its act's high-water mark.
 
@@ -2665,7 +2666,8 @@ A map is not done until:
 - [ ] Nothing it authors overlaps anything else it authors.
 - [ ] There are open **drawing lanes** everywhere a cut is expected: the probe's
       "room to draw" at 95% or more (every shipped map measured 99.9+).
-- [ ] `expectedCuts` and `sizeThreshold` match the intended seals and the spine.
+- [ ] `sizeThreshold` matches the intended spine, and the toolbox's counts the
+      intended seals (`expectedCuts` only on an archive map).
 - [ ] Its new mechanic (if any) is the **only** new thing, and its ledger row is
       updated.
 - [ ] Any mechanic it combines has had its Meet **at least two maps earlier**.

@@ -974,7 +974,7 @@ export function readWinSnapshot(game: CanvasGameState, level: LevelConfig): WinS
     bossDefeated: game.bossDefeated,
     allLocked: areAllBallsWon(game),
     cuts: game.wallCount,
-    par: level.expectedCuts,
+    par: level.expectedCuts ?? null,
     activeSeconds: game.activePlaySeconds,
   };
 }

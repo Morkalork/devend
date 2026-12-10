@@ -123,8 +123,9 @@ export function useLevelManager() {
             throw new Error(`Invalid level configuration for: ${level.id || 'unknown'}`);
           }
 
-          if (typeof level.expectedCuts !== 'number' || typeof level.points !== 'number') {
-            throw new Error(`Level "${level.id}" is missing expectedCuts or points`);
+          // Par is optional since TOOLBOX_PLAN.md step 5 (the ladder has none).
+          if (typeof level.points !== 'number') {
+            throw new Error(`Level "${level.id}" is missing points`);
           }
 
           // Default level number from id if not specified

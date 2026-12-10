@@ -174,11 +174,15 @@ export function mapGoals(spec: WinSpec, snap: WinSnapshot): Goal[] {
   // `snap.par`. Two copies of one number, free to disagree the day anything
   // adjusts par - which is the bug class this codebase keeps finding. One
   // source, and the chip cannot contradict the clause.
-  goals.push({
-    key: "par", kind: "par", tier: "budget", labelKey: labelKeyFor("par"),
-    current: snap.cuts, target: snap.par,
-    done: false, over: snap.cuts > snap.par, progress: null,
-  });
+  // A map without par (the ladder, TOOLBOX_PLAN.md step 5) has no row: the
+  // toolbox below the board is its budget, counting down where it is spent.
+  if (snap.par !== null) {
+    goals.push({
+      key: "par", kind: "par", tier: "budget", labelKey: labelKeyFor("par"),
+      current: snap.cuts, target: snap.par,
+      done: false, over: snap.cuts > snap.par, progress: null,
+    });
+  }
   return goals;
 }
 

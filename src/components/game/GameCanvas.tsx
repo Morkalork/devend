@@ -2251,7 +2251,7 @@ export function GameCanvas({
     game.debrief = buildScoreDebrief(game, {
       underParBonus: breakdown.underParBonus,
       fencesUsed: game.wallCount,
-      par: level.expectedCuts,
+      par: level.expectedCuts ?? null,
       spaceBonus: breakdown.spaceBonus,
       remainingPercent: game.bestRemainingPercent,
       thresholdPercent: level.sizeThreshold,
@@ -2274,7 +2274,7 @@ export function GameCanvas({
           // it cannot drift from the board; undefined solo, which hides the
           // row rather than showing everything under one name.
           fencesByPlayer: fencesByPlayer(game, !!lockstepRef.current?.()),
-          expectedCuts: level.expectedCuts, basePoints: level.points,
+          expectedCuts: level.expectedCuts ?? null, basePoints: level.points,
           zoneShareWithheld: breakdown.zoneShareWithheld ?? 0,
           multipliedBase: breakdown.multipliedBase,
           mapCeiling: breakdown.mapCeiling,

@@ -42,7 +42,6 @@ levels:
       action: lockBall
       how: lockNook
     sizeThreshold: 40
-    expectedCuts: 5
     toolbox:
       - tool: standard
         count: 7
@@ -151,7 +150,6 @@ levels:
       how: fenceDown
     sizeThreshold: 15
     timeLimit: 30
-    expectedCuts: 4
     toolbox:
       - tool: standard
         count: 5
@@ -300,7 +298,6 @@ levels:
       how: shutInWithSlab
     sizeThreshold: 15
     timeLimit: 60
-    expectedCuts: 2
     toolbox:
       - tool: standard
         count: 2
@@ -451,7 +448,6 @@ levels:
       how: fenceIn
     sizeThreshold: 15
     timeLimit: 55
-    expectedCuts: 5
     toolbox:
       - tool: standard
         count: 5
@@ -645,7 +641,6 @@ levels:
       how: fenceIn
     sizeThreshold: 15
     timeLimit: 70
-    expectedCuts: 6
     toolbox:
       - tool: standard
         count: 7
@@ -846,7 +841,6 @@ levels:
       how: fenceDown
     sizeThreshold: 15
     timeLimit: 55
-    expectedCuts: 5
     toolbox:
       - tool: standard
         count: 5
@@ -1124,7 +1118,6 @@ levels:
       how: fenceBehindDoor
     sizeThreshold: 15
     timeLimit: 60
-    expectedCuts: 4
     toolbox:
       - tool: standard
         count: 4
@@ -1277,7 +1270,6 @@ levels:
       how: fenceDown
     sizeThreshold: 15
     timeLimit: 60
-    expectedCuts: 4
     toolbox:
       - tool: standard
         count: 4
@@ -1394,7 +1386,6 @@ levels:
       how: fenceDown
     sizeThreshold: 15
     timeLimit: 75
-    expectedCuts: 5
     toolbox:
       - tool: standard
         count: 6
@@ -1573,7 +1564,6 @@ levels:
       how: fenceIn
     sizeThreshold: 15
     timeLimit: 50
-    expectedCuts: 4
     toolbox:
       - tool: standard
         count: 4
@@ -1706,7 +1696,6 @@ levels:
       how: fenceDown
     sizeThreshold: 15
     timeLimit: 30
-    expectedCuts: 4
     toolbox:
       - tool: standard
         count: 4
@@ -1867,7 +1856,6 @@ levels:
       how: fenceDown
     sizeThreshold: 45
     timeLimit: 45
-    expectedCuts: 4
     toolbox:
       - tool: standard
         count: 7

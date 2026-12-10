@@ -376,7 +376,7 @@ export interface GameResult {
   totalScore?: number;
   levelScore?: number;
   cutCount?: number;
-  expectedCuts?: number;
+  expectedCuts?: number | null;
   basePoints?: number;
 }
 
@@ -699,7 +699,8 @@ export interface LevelScoreData {
   activeSeconds?: number;
   /** The map's mutator id, or null, for analytics. */
   mutatorId?: string | null;
-  expectedCuts: number;
+  /** The map's par, or null for a map without one: no fences line against it. */
+  expectedCuts: number | null;
   basePoints: number;
   levelScore: number;
   remainingPercent: number;

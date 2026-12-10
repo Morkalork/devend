@@ -36,9 +36,13 @@ export function getOvertimeCap(basePoints: number, headroom: number): number {
  */
 export function getPerformanceMultiplier(
   usedFences: number,
-  parFences: number,
+  parFences: number | null,
   config: ScoringConfig,
 ): { multiplier: number; fencesOverPar: number; fencesUnderPar: number } {
+  // No par (a ladder map, TOOLBOX_PLAN.md step 5): nothing to be over or under.
+  if (parFences === null) {
+    return { multiplier: 1, fencesOverPar: 0, fencesUnderPar: 0 };
+  }
   const fencesOverPar = Math.max(0, usedFences - parFences);
   const fencesUnderPar = Math.max(0, parFences - usedFences);
   const perf = config.scoring.performanceMultiplier;
@@ -153,7 +157,7 @@ export function getShipEarlyThresholds(): ShipEarlyThreshold[] {
  */
 export function calculateScoreBreakdown(
   usedFences: number,
-  parFences: number,
+  parFences: number | null,
   actualRemovedRatio: number,
   requiredRemovedRatio: number,
   config: ScoringConfig,
@@ -177,7 +181,8 @@ export function calculateScoreBreakdown(
     totalCapacity: axisInput.totalCapacity ?? 0,
     premiumEarned: axisInput.premiumEarned ?? 0,
     premiumAvailable: axisInput.premiumAvailable ?? 0,
-    usedFences, parFences, actualRemovedRatio, requiredRemovedRatio,
+    // Thrift reads a par of 0 as "no par" and banks nothing (scoreAxes.thriftRatio).
+    usedFences, parFences: parFences ?? 0, actualRemovedRatio, requiredRemovedRatio,
     shipEarlyPercent: axisInput.shipEarlyPercent ?? 0,
     shipEarlyMaxPercent: getShipEarlyMaxPercent(config),
     flatGreedBonus: axisInput.flatGreedBonus ?? 0,
@@ -488,7 +493,7 @@ export interface ScoreOptions {
  */
 export function calculateScore(
   usedFences: number,
-  parFences: number,
+  parFences: number | null,
   remainingPercent: number,
   thresholdPercent: number,
   basePoints: number,

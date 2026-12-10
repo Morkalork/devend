@@ -177,11 +177,17 @@ export function LevelPanel({ level, onUpdateLevel }: LevelPanelProps) {
           </label>
           
           <label className="space-y-1">
-            <span className="text-muted-foreground">Expected Cuts (Par)</span>
+            <span className="text-muted-foreground">Par (fences), blank for none</span>
             <input
               type="number"
-              value={level.expectedCuts}
-              onChange={(e) => onUpdateLevel({ ...level, expectedCuts: Number(e.target.value) })}
+              value={level.expectedCuts ?? ""}
+              placeholder="none"
+              onChange={(e) => {
+                // Blank retires par (TOOLBOX_PLAN.md step 5): the toolbox is the budget.
+                const { expectedCuts: _par, ...rest } = level;
+                void _par;
+                onUpdateLevel(e.target.value === "" ? rest : { ...rest, expectedCuts: Number(e.target.value) });
+              }}
               className="w-full px-2 py-1 rounded bg-background border border-border"
               min={1}
             />

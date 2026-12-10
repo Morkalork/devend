@@ -141,7 +141,9 @@ React callbacks the physics needs (setters, game-over handling) are bundled in `
 
 **Tune scoring** — [public/scoring-config.yml](public/scoring-config.yml), logic in [lib/scoring.ts](src/lib/scoring.ts) and [lib/scoreAxes.ts](src/lib/scoreAxes.ts).
 
-A map's payout is its flat base (scaled by the over-par multiplier) plus six
+A map's payout is its flat base (scaled by the over-par multiplier, where the
+map has a par: the ladder's maps have none since TOOLBOX_PLAN.md step 5, so
+the multiplier is 1 and Thrift banks nothing there) plus six
 independently-capped **Performance Review axes**: `delivery` (did you lock the
 balls), `engagement` (did you operate the features the map put on the board:
 breakables smashed, syntax areas locked into, terminals lit, seams harvested,

@@ -38,7 +38,8 @@ interface GameTopBarProps {
   noInfo?: boolean;
   levelNumber: number;
   cutsUsed: number;
-  parCuts: number;
+  /** Null on a map without par (the ladder). */
+  parCuts: number | null;
   lives: number;
   continuesRemaining?: number;
   spaceRemaining: number;

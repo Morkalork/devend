@@ -548,8 +548,8 @@ export function GameScreen({
   // map from the run seed. A boss map (#56) uses its authored objective as the
   // MANDATORY win gate instead. Live progress is a pure read of mirrored counters.
   const mapObjective = useMemo(
-    () => level.boss?.objective ?? selectMapObjective(levelNumber, getRunRng(`objective:${level.id}`)),
-    [levelNumber, level.id, level.boss],
+    () => level.boss?.objective ?? selectMapObjective(levelNumber, getRunRng(`objective:${level.id}`), undefined, undefined, level.expectedCuts !== undefined),
+    [levelNumber, level.id, level.boss, level.expectedCuts],
   );
   // The clock, read only on a map that shows time (lib/activeClock.ts).
   const activeSeconds = useActiveSeconds(mapTimeLimit != null || !!level.boss || mapObjective?.kind === "speedClear");
@@ -559,7 +559,7 @@ export function GameScreen({
           lockedBalls: gameState.lockedBalls,
           superiorLocks: gameState.superiorLocks,
           cuts: gameState.cutsUsed,
-          par: level.expectedCuts,
+          par: level.expectedCuts ?? null,
           activeSeconds: activeSeconds,
           bossDefeated: gameState.bossDefeated,
         })
@@ -1015,7 +1015,7 @@ export function GameScreen({
                 noInfo={noCards}
                 levelNumber={levelNumber}
                 cutsUsed={gameState.cutsUsed}
-                parCuts={level.expectedCuts}
+                parCuts={level.expectedCuts ?? null}
                 lives={lives}
                 continuesRemaining={continuesRemaining}
                 spaceRemaining={gameState.spaceRemaining}
@@ -1333,7 +1333,7 @@ export function GameScreen({
                   onClose={() => { setTopPanelOpen(false); setTopPanelFocus(null); }}
                   levelNumber={levelNumber}
                   cutsUsed={gameState.cutsUsed}
-                  parCuts={level.expectedCuts}
+                  parCuts={level.expectedCuts ?? null}
                   lives={lives}
                   continuesRemaining={continuesRemaining}
                   spaceRemaining={gameState.spaceRemaining}

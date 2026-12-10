@@ -184,7 +184,6 @@ const PLAYGROUND_LEVEL: LevelConfig = {
   id: 'playground',
   level: 1,
   sizeThreshold: 5,
-  expectedCuts: 10,
   points: 5,   // what every shipped map pays; was 100, stale since before the deflation
   balls: [
     { id: 'test-1', initialSpeed: 80, topSpeed: 80, color: 'ff4444' },

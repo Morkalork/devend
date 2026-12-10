@@ -169,7 +169,7 @@ export function PlaytestPanel({ level }: { level: LevelConfig }) {
           {live.medianWinningCuts !== null && (
             <div className="text-[10px] text-muted-foreground leading-relaxed">
               Bot needed a median of <b className="text-foreground">{live.medianWinningCuts}</b> cuts
-              (par is {live.expectedCuts}).
+              (par is {live.expectedCuts ?? "none"}).
               {' '}The bot plays deliberately badly so it wanders into odd states, so this is
               not your par - it is useful compared against other maps, not against this number.
             </div>

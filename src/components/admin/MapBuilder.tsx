@@ -210,7 +210,6 @@ export function MapBuilder({ onBack }: MapBuilderProps) {
       id: `level-${levels.length + 1}`,
       level: levels.length + 1,
       sizeThreshold: 40,
-      expectedCuts: 5,
       // Every shipped map is 5 (map.yml, DEFAULT_MAP_BASE_POINTS). At 100 the
       // builder started every new map on a base twenty times the ladder's,
       // which is how a stale economy gets authored into new content.

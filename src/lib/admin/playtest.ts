@@ -56,7 +56,7 @@ export interface PlaytestVerdict {
   stalled: number;
   /** Median cuts across the runs that were WON - the honest "what does it cost". */
   medianWinningCuts: number | null;
-  expectedCuts: number;
+  expectedCuts?: number;
   byRotation: RotationSummary[];
   hard: { seed: number; rotation: MapRotation; rule: string; detail: string }[];
   /** Orientations this map can actually be dealt in (L1-3 never rotate). */

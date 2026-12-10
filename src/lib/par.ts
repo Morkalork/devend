@@ -19,11 +19,16 @@
 import type { GameModifiers } from "@/hooks/useActiveModifiers";
 
 /** A map's par after Padded Estimate. Never below 1: a par of 0 would make
- *  every possible clear over par, which is not a difficulty, it is a wall. */
+ *  every possible clear over par, which is not a difficulty, it is a wall.
+ *  Null for a map without par (the ladder, TOOLBOX_PLAN.md step 5): no bonus
+ *  can give one, since nothing is scored against it. */
 export function effectivePar(
-  expectedCuts: number,
+  expectedCuts: number | undefined | null,
   modifiers?: Pick<GameModifiers, "parBonus">,
-): number {
+): number | null {
+  if (expectedCuts === undefined || expectedCuts === null) {
+    return null;
+  }
   const base = Number.isFinite(expectedCuts) ? expectedCuts : 0;
   const bonus = Math.floor(Math.max(0, modifiers?.parBonus ?? 0));
   return Math.max(1, Math.round(base) + bonus);

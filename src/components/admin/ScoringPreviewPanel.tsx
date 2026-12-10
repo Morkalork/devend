@@ -12,12 +12,22 @@ export function ScoringPreviewPanel({ level }: ScoringPreviewPanelProps) {
   const { config, loading } = useScoringConfig();
 
   const requiredRemovedRatio = (100 - level.sizeThreshold) / 100;
-  const parFences = level.expectedCuts;
+  const parFences = level.expectedCuts ?? null;
   const basePoints = level.points;
 
   const preview = useMemo(() => {
-    return generateScoringPreview(parFences, requiredRemovedRatio, config, basePoints);
+    return parFences === null ? [] : generateScoringPreview(parFences, requiredRemovedRatio, config, basePoints);
   }, [parFences, requiredRemovedRatio, config, basePoints]);
+
+  if (parFences === null) {
+    return (
+      <div className="p-3 border-b border-border">
+        <div className="text-xs text-muted-foreground">
+          No par on this map (TOOLBOX_PLAN.md step 5): the pay is the locks and the bricks, with no fence multiplier and no Thrift. The toolbox is the budget.
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

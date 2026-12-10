@@ -50,7 +50,8 @@ export interface ObjectiveSnapshot {
   lockedBalls: number;
   superiorLocks: number;
   cuts: number;
-  par: number;
+  /** Null on a map without par; an underPar objective is never dealt to one. */
+  par: number | null;
   activeSeconds: number;
   /** Boss defeated this map (issue #56); only the defeatBoss objective reads it. */
   bossDefeated?: boolean;

@@ -230,6 +230,26 @@ by ten to thirty points between sweeps on the same map (map 10 read 70%
 and 100% with nothing changed on it), so a band miss of a few points is not
 a reason to move a count.
 
+**Step 5 (2026-12-10).** Par is retired from the ladder: no map in `map.yml`
+carries `expectedCuts` (or `fenceBudget`, gone since step 3), and "no par" is
+a state the game knows. `LevelConfig.expectedCuts` is optional; where it is
+absent `effectivePar` is null whatever Padded Estimate adds, the scoring's
+fence multiplier is 1 and Thrift banks nothing (the pay is the locks, the
+bricks and the board: twelve fences pay what two do), the ticket has no
+budget row and the details panel no scissors card, the results screen counts
+the fences against nothing and draws no under- or over-par line, the debrief
+boxes no fences, an `underPar` clause is a Map Builder problem and an
+`underPar` objective is never dealt. The Map Builder's par field can be left
+blank (blank is none; a new map starts with none), the loader no longer
+demands one, the Playground's base map and the map tuning modal lose the
+field where there is no par, and the scoring preview says so instead of
+tabulating scenarios. The archive's 45 maps keep their pars and the
+Playground plays them with the old bonus and penalty, as does the onboarding
+map (a map in code, before the ladder, scored for its one lesson). The bot's
+sweep passes par +60 to nothing now; its pay readings drop by Thrift's share
+(about five hours a map) and are not comparable with step 4's.
+Gallery: `LevelCompleteOverlay-noPar`. Tests: `parRetired.test.ts`.
+
 ## Open decisions (the owner's)
 
 - **May the tree add to a count?** A node "one more of every tool the map

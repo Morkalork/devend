@@ -180,7 +180,8 @@ export function MapTuningModal({ level, onClose }: MapTuningModalProps) {
               )}
             </View>
 
-            {TUNING_FIELDS.map(spec => (
+            {/* No par field on a map without par (the ladder, TOOLBOX_PLAN.md step 5). */}
+            {TUNING_FIELDS.filter(spec => level[spec.key] !== undefined).map(spec => (
               <TuningField
                 key={spec.key}
                 spec={spec}

@@ -679,8 +679,15 @@ export function territoryCard(t: TFunction, spaceRemaining: number, spaceRequire
   };
 }
 
-/** Fence cuts against par; `met` here means over par (the card turns red). */
-export function cutsCard(t: TFunction, cutsUsed: number, parCuts: number): ObjectiveCard & { overPar: boolean } {
+/**
+ * Fence cuts against par; `met` here means over par (the card turns red).
+ * Null for a map without par (the ladder, TOOLBOX_PLAN.md step 5): the
+ * panel draws no card, the toolbox row is the budget.
+ */
+export function cutsCard(t: TFunction, cutsUsed: number, parCuts: number | null): (ObjectiveCard & { overPar: boolean }) | null {
+  if (parCuts === null) {
+    return null;
+  }
   const overPar = cutsUsed > parCuts;
   return {
     met: overPar,

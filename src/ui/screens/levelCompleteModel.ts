@@ -235,7 +235,8 @@ export function levelCompleteModel(scoreData: LevelScoreData, t: TFunction): Lev
     totalBonus,
     showRemaining: !wonByAllLocked,
     flawless,
-    fencesText: `${cutCount} / ${expectedCuts}`,
+    // No par (the ladder, TOOLBOX_PLAN.md step 5): the count alone, nothing to line it against.
+    fencesText: expectedCuts === null ? `${cutCount}` : `${cutCount} / ${expectedCuts}`,
     underPar: fencesUnderPar > 0
       ? { text: t("levelComplete.underPar", { count: fencesUnderPar }), bonusText: `+${underParBonus}h` }
       : null,

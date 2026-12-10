@@ -49,7 +49,7 @@ interface TopBarDetailsPanelProps {
   onClose: () => void;
   levelNumber: number;
   cutsUsed: number;
-  parCuts: number;
+  parCuts: number | null;
   lives: number;
   continuesRemaining?: number;
   spaceRemaining: number;
@@ -245,12 +245,14 @@ export function TopBarDetailsPanel({
           <SpecsPara text={territory.detail} color={SPECS.ink} alpha={0.6} />
         </View>
 
-        {/* Cuts / Par */}
-        <View layout={cuts.overPar ? cardLayout(accent, tint(SPECS.danger, 0x44 / 255)) : card}>
-          <StatHead icon={Scissors} title={t('topBarDetails.fenceCuts')} titleColor={cuts.overPar ? SPECS.danger : accent}
-            value={cuts.value} valueColor={cuts.overPar ? SPECS.danger : COLOR.foreground} />
-          <SpecsPara text={cuts.detail} color={SPECS.ink} alpha={0.6} />
-        </View>
+        {/* Cuts / Par: only on a map that has a par (the archive); the ladder's budget is the toolbox row. */}
+        {cuts && (
+          <View layout={cuts.overPar ? cardLayout(accent, tint(SPECS.danger, 0x44 / 255)) : card}>
+            <StatHead icon={Scissors} title={t('topBarDetails.fenceCuts')} titleColor={cuts.overPar ? SPECS.danger : accent}
+              value={cuts.value} valueColor={cuts.overPar ? SPECS.danger : COLOR.foreground} />
+            <SpecsPara text={cuts.detail} color={SPECS.ink} alpha={0.6} />
+          </View>
+        )}
 
         {/* Thread Locks: this map's count, the one the win gate reads. */}
         <View layout={locks.met ? cardHigh : card}>

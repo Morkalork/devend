@@ -245,7 +245,7 @@ function winConditionParts(
         must(t("winConditions.delivered", { count: c.count }), clause(c));
         break;
       case "underPar":
-        must(t("winConditions.underPar", { count: level.expectedCuts + c.delta }), clause(c));
+        must(t("winConditions.underPar", { count: (level.expectedCuts ?? 0) + c.delta }), clause(c));
         break;
       case "speedClear":
         must(t("winConditions.speedClear", { seconds: c.seconds }), clause(c));
@@ -351,7 +351,7 @@ export function clauseText(t: TFunction, c: WinCondition, level: LevelConfig): s
     case "terminals": return t("winConditions.shortTerminals", { count: c.count });
     case "harvested": return t("winConditions.shortHarvested", { count: c.count });
     case "delivered": return t("winConditions.shortDelivered", { count: c.count });
-    case "underPar": return t("winConditions.shortUnderPar", { count: level.expectedCuts + c.delta });
+    case "underPar": return t("winConditions.shortUnderPar", { count: (level.expectedCuts ?? 0) + c.delta });
     case "speedClear": return t("winConditions.shortSpeed", { seconds: c.seconds });
   }
 }

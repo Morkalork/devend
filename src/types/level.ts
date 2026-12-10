@@ -412,7 +412,14 @@ export interface LevelConfig {
   brief?: MapBrief;
   level: number; // logical level number (multiple maps can share the same level)
   sizeThreshold: number; // percentage
-  expectedCuts: number; // expected number of cuts to complete the level
+  /**
+   * Par: the fence count a map was scored against. Retired from the ladder
+   * (TOOLBOX_PLAN.md step 5): a ladder map has a toolbox and no par, so the
+   * pay is the locks and the bricks, the goal row and the scissors are gone,
+   * and nothing scales by fences drawn. Still read where present (the archive
+   * in `maps-archive.yml`, the Playground), with the old bonus and penalty.
+   */
+  expectedCuts?: number;
   points: number; // base points for the level
   variety?: number; // 0-100: controlled randomness for organic variation (default 0)
   randomShapes?: number; // 0-100: percentage of random mini-obstacles added (default 20)
@@ -693,6 +700,8 @@ export interface LevelConfig {
    * COMPLETED fences allowed on this map. Running out before the map is
    * finished loses a life and restarts the map. Only successful partitions
    * count (a fence a ball destroys mid-draw is free). Absent = unlimited.
+   * Retired from the ladder (TOOLBOX_PLAN.md step 5): a ladder map's budget
+   * is its toolbox; the archive's four budgeted maps still read it.
    */
   fenceBudget?: number;
   /**

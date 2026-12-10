@@ -251,6 +251,11 @@ standard fences and taught the bot one rule a tool. Measured the same way
 | 11 | 4 standard, 2 Flare | 80% | Fleet 95% | out of tools 94% | 85h | one knob: out of tools |
 | 12 | 7 standard | 100% | Fleet 100% | - | 81h | read it by hand |
 
+Par went with step 5 of the toolbox (2026-12-10): no ladder map carries
+`expectedCuts`, the pay no longer scales by fences drawn, and the scissors
+are gone from the ticket and the top bar's panel. The counts in the table
+above are the budget now.
+
 ## The balls are the player's
 
 Decided 2026-11-22 (BALL_TREE_PLAN.md, the upgrade tree that replaces the
