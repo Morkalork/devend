@@ -17,6 +17,7 @@ import type { Vector2 } from "@/types/game";
 import { isPositionActive } from "@/lib/spaceGrid";
 import { findRegionContainingPoint } from "@/lib/gameUtils";
 import { gateAreas } from "@/lib/coloredAreas";
+import { polygonCentroid } from "@/lib/polygon";
 
 /** Small deterministic PRNG (mulberry32), so a seed replays a whole run. */
 export function seededRandom(seed: number): () => number {
@@ -60,10 +61,21 @@ export function planCut(
   game: CanvasGameState, rng: () => number, desperation = 0,
   /** The win still needs a ball locked in a gate zone (an unmet `area` clause). */
   wantZone = false,
+  /**
+   * Every fence counts (a toolbox map, TOOLBOX_PLAN.md): take the safe cut
+   * that CLAIMS the most, which is the one closest to the ball that still
+   * clears it, rather than the one furthest from the ball, which sits by the
+   * far wall and claims a sliver. The free-fence policy needed twenty fences
+   * where a player uses four, and that was why.
+   */
+  thrifty = false,
 ): CutPlan | null {
   // 0 = pick freely, 1 = take almost anything.
   const required = Math.max(MIN_CLEARANCE, BALL_CLEARANCE * (1 - Math.min(1, desperation)));
   const live = (game.balls ?? []).filter(b => b.state === "active");
+  if (thrifty) {
+    return planThriftyCut(game, rng, live, required, wantZone);
+  }
 
   // A ZONE THE WIN NEEDS comes first. Without this the bot was blind to the
   // one objective that says WHERE: it locked balls wherever its random lines
@@ -115,6 +127,73 @@ export function planCut(
   // Everything on offer ran right through a ball: wait a beat and look again
   // rather than cutting into one. Returning null is a real move.
   if (bestClearance < required) return null;
+  return best;
+}
+
+/**
+ * The thrifty planner: the cut that claims the most of the ball's room while
+ * clearing every ball. The claim of an axis-aligned cut is the strip of the
+ * room's bounding box on the side with no ball in it; so for one ball the
+ * best cut sits a clearance away from it on the room's long side, and the
+ * room halves and halves again rather than losing a sliver per fence.
+ */
+function planThriftyCut(
+  game: CanvasGameState, rng: () => number, live: CanvasGameState["balls"], required: number, wantZone: boolean,
+): CutPlan | null {
+  if (wantZone) {
+    const seal = planZoneSeal(game, live);
+    if (seal) return seal;
+  }
+  let best: CutPlan | null = null;
+  let bestClaim = -Infinity;
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const origin = {
+      x: 40 + rng() * (BOARD_WIDTH - 80),
+      y: 40 + rng() * (BOARD_HEIGHT - 80),
+    };
+    const direction = rng() < 0.5 ? { x: 1, y: 0 } : { x: 0, y: 1 };
+    if (!game.spaceGrid || !isPositionActive(game.spaceGrid, origin)) continue;
+    const region = findRegionContainingPoint(game.regions, origin.x, origin.y);
+    if (!region) continue;
+    // The room: the region's bounding box. The balls in it decide which side
+    // the cut keeps; a ball on each side keeps both, and claims nothing.
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const v of region.polygon.vertices) {
+      x0 = Math.min(x0, v.x); y0 = Math.min(y0, v.y); x1 = Math.max(x1, v.x); y1 = Math.max(y1, v.y);
+    }
+    const inRoom = live.filter(b => b.position.x >= x0 && b.position.x <= x1 && b.position.y >= y0 && b.position.y <= y1);
+    if (inRoom.length === 0) continue;
+    const along = (p: Vector2) => (direction.x !== 0 ? p.y : p.x);
+    const lo = direction.x !== 0 ? y0 : x0, hi = direction.x !== 0 ? y1 : x1;
+    const line = along(origin);
+    let clearance = Infinity;
+    let below = 0, above = 0;
+    for (const b of inRoom) {
+      const d = along(b.position) - line;
+      clearance = Math.min(clearance, Math.abs(d));
+      if (d < 0) below++; else above++;
+    }
+    if (clearance < required) continue;
+    if (below > 0 && above > 0) continue;
+    // Nothing breakable on the claimed side: a thrifty cut claims a lot, and
+    // a lot is where the bricks are. The free planner buried the win's bricks
+    // on one deal in four; this one would have buried them on most.
+    const keepsAbove = below > 0;
+    const buries = (game.destructibles ?? []).some(d => {
+      if (d.destroyed || d.buried || !d.obstaclePolygon) return false;
+      const c = polygonCentroid(d.obstaclePolygon);
+      if (c.x < x0 || c.x > x1 || c.y < y0 || c.y > y1) return false;
+      const a = along(c);
+      return keepsAbove ? a > line : a < line;
+    });
+    if (buries) continue;
+    const span = direction.x !== 0 ? (x1 - x0) : (y1 - y0);
+    const claim = (keepsAbove ? (hi - line) : (line - lo)) * span;
+    if (claim > bestClaim) {
+      bestClaim = claim;
+      best = { origin, direction };
+    }
+  }
   return best;
 }
 

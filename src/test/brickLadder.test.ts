@@ -59,9 +59,12 @@ describe("the new ladder", () => {
     // first run can buy something after it. Everything else is the old map.
     const now = byLevel(LADDER, 1)!;
     const old = byLevel(ARCHIVE, 1)!;
-    // The brief in pictures is a layer on the ticket, not the board (MAP_BRIEF_PLAN.md).
-    const { brief: _brief, ...board } = now;
+    // The brief in pictures is a layer on the ticket, not the board
+    // (MAP_BRIEF_PLAN.md), and the toolbox is the map's hand of fences, not
+    // its board either (TOOLBOX_PLAN.md).
+    const { brief: _brief, toolbox: _toolbox, ...board } = now;
     void _brief;
+    void _toolbox;
     expect({ ...board, expectedCuts: old.expectedCuts, points: old.points }).toEqual(old);
     expect(now.expectedCuts).toBe(5);
     expect(now.points).toBe(8);
@@ -127,7 +130,10 @@ describe("map 2: nine bricks, one ball, thirty seconds", () => {
   });
 
   it("is usually cleared with fences, inside the clock", () => {
-    // Measured 13 of 16 (2026-11-24); the losses are bricks walled off.
+    // Measured 13 of 16 (2026-11-24) with fences unlimited; 12 of 16 since the
+    // toolbox (TOOLBOX_PLAN.md step 3) gives the map seven and the bot plays
+    // by count (8 of 16 at six). The losses are bricks walled off and the
+    // last fence spent short.
     const wins = play(45).filter(r => r.won);
     expect(wins.length).toBeGreaterThanOrEqual(10);
     for (const r of wins) {

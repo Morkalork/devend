@@ -177,6 +177,27 @@ map: a tile per tool in its colour with its count, and behind a hold the
 list of tools and the rule in words, in all four languages. Gallery:
 `MapBrief-toolbox`.
 
+**Step 3 (2026-12-10).** Every ladder map hands out standard fences and
+nothing else, its par plus two to start (map 12 keeps the seven its premise
+names, in place of its old `fenceBudget`). The bot counts (BOT_PLAYERS.md,
+"The toolbox"): on a toolbox map it takes the safe cut that claims the most,
+never claims a side with a standing breakable on it, and holds its last
+fence until the clock's last fifth. Swept at par plus two (six players,
+20 runs, practice, par +60), Casual won 1: 100%, 2: 33%, 3: 52%, 4: 28%,
+5: 50%, 6: 54%, 7: 62%, 8: 87%, 9: 33%, 10: 55%, 11: 66%, 12: 100%, out of
+tools the top loss nearly everywhere, so the counts moved: maps 2, 4 and 9
+to par plus three, map 8 to par plus one. Swept again: Casual 1: 100%,
+2: 55%, 3: 43%, 4: 30%, 5: 44%, 6: 68%, 7: 66%, 8: 59%, 9: 30%, 10: 60%,
+11: 66%, 12: 100%; maps won per player 9.9 to 11.9 of 12 (from 7.3 to 8.6
+before the bot counted). Maps 2 and 8 now meet the band. Maps 4 and 9 did
+not move with the extra fence (out of tools 56% and 96% of their losses):
+the counting bot wastes fences on those two boards, so their counts wait
+for step 4, where each gets its special and the sweep reads them again,
+rather than drifting to par plus four to suit the bot. Map 3's miss is the
+clock (timeUp 75%), not the toolbox, and map 12 reads 100% because the bot
+locks the board without the trail. A map's "usually cleared with fences"
+pin in `brickLadder.test.ts` dropped to the measured 12 of 16 with seven.
+
 ## Open decisions (the owner's)
 
 - **May the tree add to a count?** A node "one more of every tool the map

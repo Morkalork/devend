@@ -211,6 +211,27 @@ and 6. The vault, the diamond and the two sides are each reached by a loose
 ball on some deals and not others, which is where the fence and the build
 come in.
 
+The toolbox (TOOLBOX_PLAN.md step 3, 2026-12-10) put every ladder map's
+fences in a hand: standard fences at par plus two, maps 2, 4 and 9 at par
+plus three, map 8 at par plus one, map 12 at seven. Measured on the six
+players, each now counting its fences (practice, par +60, every player
+through maps 1-12, 20 runs):
+
+| Map | Casual | Best | Top loss | Pay | Checklist |
+|---|---|---|---|---|---|
+| 1 | 100% | Fleet 100% | - | 27h | meets all |
+| 2 | 55% | Fence Engineer 64% | out of tools 80% | 29h | one knob: out of tools |
+| 3 | 43% | Super Ball 91% | clock 75% | 32h | too hard by the clock, not the toolbox |
+| 4 | 30% | Fence Engineer 60% | out of tools 56% | 47h | too hard; the bot wastes fences here, read again in step 4 |
+| 5 | 44% | Super Ball 87% | out of tools 90% | 48h | one knob: out of tools |
+| 6 | 68% | Fleet 91% | out of tools 95% | 45h | one knob: out of tools |
+| 7 | 66% | Fence Engineer 83% | out of tools 66% | 49h | meets all |
+| 8 | 59% | Fleet 95% | out of tools 86% | 52h | one knob: out of tools |
+| 9 | 30% | Overtime Earner 74% | out of tools 96% | 59h | too hard; the bot wastes fences here, read again in step 4 |
+| 10 | 60% | Fleet 87% | walled-off bricks 50% | 78h | meets all |
+| 11 | 66% | Fence Engineer 80% | out of tools 94% | 86h | one knob: out of tools |
+| 12 | 100% | Fleet 100% | - | 81h | too easy for a bot that locks the board without the trail; read it by hand |
+
 ## The balls are the player's
 
 Decided 2026-11-22 (BALL_TREE_PLAN.md, the upgrade tree that replaces the

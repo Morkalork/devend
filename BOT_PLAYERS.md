@@ -242,9 +242,24 @@ found for the cards, and it is worth reading again once the ladder has maps
 designed for the roster. With 12 runs a share moves by about 14 points from
 luck alone, so only the gaps on maps 6 and 9 are clearly larger than noise.
 
+## The toolbox (2026-12-10)
+
+On a map that hands out a toolbox (TOOLBOX_PLAN.md) every fence counts, so
+the bot plays by count: it takes the safe cut that CLAIMS the most (the one
+closest to the ball that still clears it, which halves the room, where the
+free-fence cut sat by the far wall and claimed a sliver), it never claims a
+side with a standing breakable on it, and it holds its last fence back until
+the clock's last fifth, since spending it unwon ends the map where waiting
+lets the balls finish the job (`planCut`'s `thrifty` mode in policy.ts,
+`lastFenceHeld` in runBot.ts; `thriftyCut.test.ts`). It still cuts on its
+own timer, a fence every 45 frames: spreading the fences over the clock was
+tried first and halved the wins on map 2, because the early fences are what
+make the room small enough for the ball to do anything.
+
 ## Limits
 
 The bot never pushes its luck, never holds an object (Control Freak, the
 Redeploy throw), and never uses Rate Limiter, Breakpoint, Refactor or Stash.
+On a toolbox map it spends only the standard fence and no ability tool.
 Nodes that only act through those are bought but do nothing in its hands (see
 UPGRADE_SWEEP_REPORT.md for the same list on the cards).

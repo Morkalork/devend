@@ -43,6 +43,9 @@ levels:
       how: lockNook
     sizeThreshold: 40
     expectedCuts: 5
+    toolbox:
+      - tool: standard
+        count: 7
     points: 8
     variety: 0
     randomShapes: 0
@@ -146,6 +149,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 30
     expectedCuts: 4
+    toolbox:
+      - tool: standard
+        count: 7
     points: 22
     variety: 0
     randomShapes: 0
@@ -287,6 +293,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 60
     expectedCuts: 2
+    toolbox:
+      - tool: standard
+        count: 4
     points: 10
     variety: 0
     randomShapes: 0
@@ -430,6 +439,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 55
     expectedCuts: 5
+    toolbox:
+      - tool: standard
+        count: 8
     points: 40
     variety: 0
     randomShapes: 0
@@ -616,6 +628,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 70
     expectedCuts: 6
+    toolbox:
+      - tool: standard
+        count: 8
     points: 40
     variety: 0
     randomShapes: 0
@@ -809,6 +824,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 55
     expectedCuts: 5
+    toolbox:
+      - tool: standard
+        count: 7
     points: 40
     variety: 0
     randomShapes: 0
@@ -1079,6 +1097,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 60
     expectedCuts: 4
+    toolbox:
+      - tool: standard
+        count: 6
     points: 40
     variety: 0
     randomShapes: 0
@@ -1224,6 +1245,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 60
     expectedCuts: 4
+    toolbox:
+      - tool: standard
+        count: 5
     points: 45
     variety: 0
     randomShapes: 0
@@ -1333,6 +1357,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 75
     expectedCuts: 5
+    toolbox:
+      - tool: standard
+        count: 8
     points: 50
     variety: 0
     randomShapes: 0
@@ -1502,6 +1529,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 50
     expectedCuts: 4
+    toolbox:
+      - tool: standard
+        count: 6
     points: 55
     variety: 0
     randomShapes: 0
@@ -1627,6 +1657,9 @@ levels:
     sizeThreshold: 15
     timeLimit: 30
     expectedCuts: 4
+    toolbox:
+      - tool: standard
+        count: 6
     points: 60
     variety: 0
     randomShapes: 0
@@ -1756,7 +1789,7 @@ levels:
 
   # 12 "Tracer" - MEET the Trailblazer.
   #
-  # A wide board with two lips for nooks, seven fences in the budget and 55%
+  # A wide board with two lips for nooks, seven fences in the toolbox and 55%
   # to claim in 45 seconds: a lot of ground for seven straight cuts drawn
   # with a loose ball about. The map deals the Trailblazer, which lays a fence
   # behind it that stands four seconds and fades, and a pocket closed by its
@@ -1770,9 +1803,8 @@ levels:
   # the roster ball behind a lip instead. Dealt in four rotations; the brief
   # shows the guest.
   #
-  # Not measurable by the bot players: they fence on a timer (a cut every 45
-  # frames) and spend the budget in three seconds whatever the board, so the
-  # sweep reads every loss here as outOfFences. Read it by hand.
+  # The bot paces its fences by the toolbox since TOOLBOX_PLAN.md step 3, so
+  # the sweep can read this map; it still cannot ride the trail.
   - id: level-12
     name: Tracer
     level: 12
@@ -1784,7 +1816,9 @@ levels:
     sizeThreshold: 45
     timeLimit: 45
     expectedCuts: 4
-    fenceBudget: 7
+    toolbox:
+      - tool: standard
+        count: 7
     points: 65
     variety: 0
     randomShapes: 0

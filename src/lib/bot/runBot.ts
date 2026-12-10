@@ -26,6 +26,8 @@ import type { CanvasGameState } from "@/types/gameState";
 import { DEFAULT_SHARD_BOMB_CONFIG, type ShardBombConfig } from "@/lib/bombCore";
 import type { GameModifiers } from "@/hooks/useActiveModifiers";
 import type { MapFailKind } from "@/lib/mapFailure";
+import { getMapTimeLimit } from "@/lib/mapTiming";
+import { fencesLeft as toolboxFencesLeft } from "@/lib/toolbox";
 
 export interface BotRunResult {
   levelId: string;
@@ -161,6 +163,18 @@ export function runBot(
   const spec = resolveWinSpec(level, opts.modifiers ?? plainModifiers());
   let framesWon = 0;
 
+  // The toolbox (TOOLBOX_PLAN.md step 3): a map that hands out its fences by
+  // count is played by count. The bot used to spend a budget of seven in
+  // three seconds and lose by running out; now it cuts at its own pace but
+  // holds the LAST fence back until nothing has moved for a while, since
+  // spending it unwon ends the map where waiting lets the balls finish the
+  // job. Spreading every fence over the clock was tried first and halved the
+  // wins on map 2: the early fences are what make the room small enough for
+  // the ball to do anything, and the bot's own pace is the right pace for
+  // those.
+  const toolbox = ctx.game.toolbox ?? null;
+  const clockSeconds = getMapTimeLimit(level, levelNumber);
+
   try {
   for (let f = 0; f < maxFrames; f++) {
     if (ctx.game.levelComplete || ctx.game.gameOver) break;
@@ -187,15 +201,24 @@ export function runBot(
     // input layer's own rule). The bot used to wait for the board to be empty,
     // so Multithreading could never be measured.
     const fenceRoom = ctx.game.activeWalls.length < concurrentFenceLimit(ctx.game, ctx.modifiers);
-    if (f % cutEvery === 0 && fenceRoom && !fencesBlockedByLauncher(ctx.game)) {
-      // Desperation rises while nothing is happening, so a bot pinned in a
-      // nearly-cleared board eventually takes the cut a player would take
-      // rather than standing still and calling the map broken.
-      const desperation = Math.min(1, framesSinceProgress / 900);
+    // Desperation rises while nothing is happening, so a bot pinned in a
+    // nearly-cleared board eventually takes the cut a player would take
+    // rather than standing still and calling the map broken.
+    const desperation = Math.min(1, framesSinceProgress / 900);
+    // Held until the clock's last fifth (or, unclocked, until nothing has
+    // moved for the whole stall window): three seconds of no progress is not
+    // a reason to end the map by hand.
+    const lateEnough = clockSeconds
+      ? ctx.game.activePlaySeconds >= clockSeconds * 0.8
+      : desperation >= 1;
+    const lastFenceHeld = toolbox !== null
+      && toolboxFencesLeft(toolbox).reduce((n, t) => n + t.left, 0) <= 1
+      && !lateEnough;
+    if (f % cutEvery === 0 && fenceRoom && !lastFenceHeld && !fencesBlockedByLauncher(ctx.game)) {
       const areaClause = spec.require.find(c => c.kind === "area");
       const wantZone = !!areaClause
         && !evaluateWinCondition(areaClause, readWinSnapshot(ctx.game, level)).met;
-      const plan = planCut(ctx.game, rng, desperation, wantZone);
+      const plan = planCut(ctx.game, rng, desperation, wantZone, toolbox !== null);
       // Not a fence that walls off bricks the win still owes: the game lets
       // it land and the map is lost, and a player sees that coming.
       if (plan && !fenceWouldLoseTheBricks(ctx.game, spec, plan.origin, plan.direction, WALL_THICKNESS)) {

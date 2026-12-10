@@ -105,7 +105,7 @@ describe("map 12, Tracer: MEET the Trailblazer", () => {
   const map = byLevel(LADDER, 12) as LevelConfig;
   const ents = rects(map);
 
-  it("is a wide board with two lips, seven fences and 55% to claim", () => {
+  it("is a wide board with two lips, seven fences in the toolbox and 55% to claim", () => {
     expect(ents).toHaveLength(2);
     for (const e of ents) {
       expect(e.breakable).toBeUndefined();
@@ -114,7 +114,8 @@ describe("map 12, Tracer: MEET the Trailblazer", () => {
     }
     expect(ents.some(e => e.x === BOARD.min)).toBe(true);
     expect(ents.some(e => e.x + e.width === BOARD.max)).toBe(true);
-    expect(map.fenceBudget).toBe(7);
+    expect(map.fenceBudget).toBeUndefined();
+    expect(map.toolbox).toEqual([{ tool: "standard", count: 7 }]);
     expect(map.win?.require).toEqual([{ kind: "space", threshold: 45 }]);
     expect(map.timeLimit).toBe(45);
     expect(map.brief).toEqual({ action: "layTrail", how: "fenceDown" });
