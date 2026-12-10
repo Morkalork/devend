@@ -82,7 +82,7 @@ game, the ladder restarted in `map.yml` and the old maps kept in
 **CARDS_PLAN.md** for the redo of the upgrades as a card draft (one card free
 after every map, the hours spent at the shop after a boss, a build of six,
 `public/cards.yml`; the classic store and `upgrades.yml` remain behind an
-Admin toggle), **GUEST_BALLS_PLAN.md** for the guests: balls the map deals on
+Admin toggle), **TOOLBOX_PLAN.md** for the toolbox: the row below the board as at most four tools the map hands out, fences and abilities with counts, out of moves at zero (proposed, not built), **GUEST_BALLS_PLAN.md** for the guests: balls the map deals on
 top of the roster, shown in the brief (the Payload, which locks with a bang,
 the Plow, which drives through bricks, and the Trailblazer, which lays its own fading fence; all three built), **BALL_TREE_PLAN.md** for the plan to replace the cards with
 an upgrade tree where the balls are the player's (one super ball or a fleet

@@ -1,0 +1,160 @@
+# The toolbox
+
+The plan for the toolbox: the row below the board, where the ability bar and
+the fence-slot bar stand today, becomes one row of at most four tools the
+MAP hands out, each with a count. Fences and abilities are both tools. When
+every count is at zero and the map is not won, the player is out of moves.
+Proposed 2026-12-10; not built.
+
+## Why
+
+Today a fence is unlimited and a special fence is a thing you own and might
+test (FENCE_TYPES_PLAN.md chose "unlimited once owned, builds slower"
+precisely so the bar would not be a meter to hoard). Par (`expectedCuts`)
+only scales the pay. The result is that no map can say "these four Flare
+fences are why this board is shaped like this", because the player brings
+whatever they own and draws as many as they like.
+
+The toolbox turns the fences into the map's statement, as the guests turned
+the balls into it (GUEST_BALLS_PLAN.md). A map that hands out two standard
+fences and four Flares is telling the player that speed is the answer here,
+and the count is the puzzle's budget, read at a glance, counting down.
+
+## The rule
+
+- **A map hands out at most four tool types** (`toolbox:` in map.yml, a
+  design decision: four tiles read on a phone and four is a hand). Each has
+  a count. The standard fence is a tool like the others, with a count, and
+  a map may hand out none of it.
+- **A tool is a fence type or an ability**, from the catalogues that exist
+  (`fences.yml`, `abilities.yml`). A fence tool is a mode with a count: the
+  selected tile is what the next cut draws, and a completed cut spends one.
+  An ability tool fires on tap and spends one. A fence a ball destroys while
+  it grows is not spent (today's budget rule: only a completed partition
+  counts).
+- **At zero of everything, with the map not won, the player is out:** a
+  life lost and the map restarted, as `fenceBudget` does today. A tile at
+  zero stays on the row, greyed, so the player sees what they used up.
+- **Par goes.** `expectedCuts` stops being shown and stops scaling the pay.
+  The clock, the counts and the goal are the whole difficulty. Pay is the
+  locks and the bricks, as the tree made it; "tools left" can be a small
+  bonus later if the pay needs a reason to be tidy, but it is not part of
+  the first build.
+- **The tree stops selling fence types and ability retainers.** What the
+  map hands out is the map's. The tree's fences branch keeps build speed,
+  fences at once and the payoff rungs (Afterburner on Flare and the like),
+  which make the map's tools better in the player's hands without changing
+  which tools they are. Whether a tree node may add one to a count ("one
+  more of everything the map gives") is an open decision below.
+- **The brief shows the toolbox.** The HOW panel already draws a fence; it
+  draws the map's tools with their counts, so the plan is visible before the
+  clock starts.
+
+## The row
+
+One row, `HUD.fenceRow` tall, in the place of both bars. Up to four tiles,
+each: the tool's icon or fence swatch, its name small, its count large,
+counting down. A fence tile shows selection (the house ring); an ability
+tile shows nothing but its count and lights while armed, as the ability
+button does. Hold a tile for its explainer (the house gesture, with the
+cards that exist: `FenceTypeInfoModal`, `AbilityInfoModal`). The row is
+always drawn, even for a map with one tool: the count is the point.
+
+The counters that live in the play region today (freeze taps, derails,
+bands, the fence budget chip in `overlayModel.ts`) fold into tiles where they
+are tools (the budget chip goes, the row is the budget) and stay as chips
+where they are not (a freeze tap is a hand, not a tool, unless a map hands
+it out as one).
+
+## Authoring
+
+```yaml
+toolbox:
+  - tool: standard
+    count: 2
+  - tool: flare
+    count: 4
+  - tool: freezeAll
+    count: 1
+```
+
+- At most four entries; the Map Builder refuses a fifth. Each `tool` is an
+  id from `fences.yml` or `abilities.yml` (the two catalogues are the
+  pickers, never a list).
+- A map without a `toolbox:` is read as today: unlimited standard fence,
+  the owned specials, no budget. That is what every map is until it is
+  retuned, so nothing breaks the day the field lands.
+- `fenceBudget` and `expectedCuts` are retired once the ladder is retuned;
+  until then a map with a `toolbox:` ignores both.
+
+## The maps
+
+Every ladder map gets a toolbox, retuned one at a time against the card
+(MAP_DESIGN_CARD.md): the premise says which tool and why, the count is the
+budget, two answers stay possible. The first pass gives each map its par
+plus two in standard fences and nothing else, so the feel is the countdown
+alone; the second pass hands out the special that the map was built around
+(Ice on the bumper map, Flare where a slab wants a fast ball, Tripwire where
+the clock is the whole problem, the Payload map two standard fences and a
+Freeze All). The guest maps are retuned with the rest.
+
+## The bots
+
+The six players (BOT_PLAYERS.md) fence on a timer and never choose a tool,
+so they are blind to all of this; they would lose every toolbox map by
+running out, as they did on map 12. They are rebuilt rather than patched:
+
+- The policy reads the toolbox, spends the standard fence where it spends
+  fences today, and holds the last one until a cut closes a pocket.
+- Each special gets one rule the policy can follow (Ice beside a fast ball,
+  Flare in front of a slab, Tripwire when the clock is under a third, an
+  ability when its trigger is on the board: Freeze All with two balls near
+  a growing fence, Magnet with a lock one ball short).
+- The archetypes keep their builds; the sweep's checklist keeps its four
+  targets, and the first readings will miss them until the ladder is
+  retuned, which is the point of measuring.
+
+## Admin
+
+- The Map Builder gets a toolbox editor: four rows of a picker over both
+  catalogues and a count; the fifth row is refused.
+- The Playground gets a toolbox override (the map's own, none, or an
+  authored set), so any tool can be dealt to any map.
+- `adminCoverage.test.ts` pins the editor, the override and that the
+  pickers read the catalogues.
+- The gallery shows the row full, with a tile at zero, and the brief with a
+  toolbox.
+
+## Build order
+
+1. **The field and the row.** `toolbox` on `LevelConfig`, the counts in the
+   game state, the row in place of the two bars when a map has one, the
+   out-of-tools failure through `fenceBudgetOutcome`'s path, the Map Builder
+   editor and the Playground override, the gallery. Maps without a toolbox
+   play as today. Tests: the counts, the failure, the bars' swap.
+2. **The brief and the words.** The HOW panel draws the toolbox; the
+   explainers and the locales.
+3. **The first retune.** Standard fences only, par plus two, every ladder
+   map; the bot taught to count; the sweep read and the counts moved.
+4. **The specials.** Each map hands out the special it was built around;
+   the tree's fence-type nodes and ability retainers retired; the sweep
+   again.
+5. **Par retired.** `expectedCuts` and `fenceBudget` dropped from the ladder
+   and the scoring, the top bar's scissors gone.
+
+Step 1 is a day's work and changes nothing for a map that does not opt in.
+Steps 3 and 4 are the tuning, and they are where the time goes.
+
+## Open decisions (the owner's)
+
+- **May the tree add to a count?** A node "one more of every tool the map
+  gives" keeps the tree relevant to the toolbox; it also lets a build buy
+  its way past the map's budget. My recommendation: no in the first build,
+  and see whether the ladder needs it.
+- **Does a lost life refill the toolbox?** A restart from a life is a fresh
+  map today. Refill is the simple reading and I would take it.
+- **Pair Programming:** one toolbox shared, or one each? Shared keeps the
+  map's statement one statement; each is simpler in lockstep. Undecided.
+- **The standard fence at zero while specials remain:** allowed (the map
+  may want you to finish with Flare) or always at least one standard?
+  Allowed, I think; the count says so.
