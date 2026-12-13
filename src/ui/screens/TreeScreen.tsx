@@ -122,9 +122,11 @@ export function TreeScreen({
       <View layout={{ width: screen.width, height: screen.height, alignItems: "center", justifyContent: "center", padding: 16 }}>
         <View layout={{ width, gap: 16 }}>
           <Appear fromY={-8}>
-            <View layout={{ gap: 6 }}>
+            {/* On a panel like the cards below: the words sat straight on the
+                scrolling code backdrop and could not be read on a phone. */}
+            <View layout={{ gap: 6, padding: 14, borderRadius: RADIUS.md, borderWidth: 1, borderColor: ROLE.edge, backgroundColor: ROLE.surface }}>
               <Label text={t("tree.startTitle")} size={TEXT.xl} font="display" weight="700" color={accent} wrap />
-              <Label text={t("tree.startBody")} size={TEXT.sm} color={ROLE.muted} wrap />
+              <Label text={t("tree.startBody")} size={TEXT.sm} color={ROLE.ink} wrap />
             </View>
           </Appear>
           {start.offer.map((rung, i) => {
