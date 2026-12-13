@@ -38,13 +38,30 @@ export function toolKindOf(id: string): ToolKind | null {
   return null;
 }
 
+/** An authored count as a whole number of at least zero. */
+function authoredCount(entry: ToolboxEntry): number {
+  return Math.max(0, Math.floor(Number(entry.count) || 0));
+}
+
+/**
+ * A tool's count with the run's bonus (the tree's Contingency Budget,
+ * `GameModifiers.toolboxExtraCount`): one more of every tool the map hands
+ * out. A tool the map gives none of stays at none; the bonus adds to what is
+ * there, it does not invent a tool.
+ */
+export function bonusCount(entry: ToolboxEntry, extra: number): number {
+  const base = authoredCount(entry);
+  const bonus = Math.max(0, Math.floor(Number(extra) || 0));
+  return base > 0 ? base + bonus : 0;
+}
+
 /**
  * The map's toolbox as the game plays it, or null for a map without one.
  * Unknown ids are dropped, a repeated id keeps its first entry, a fifth entry
  * is dropped (the Map Builder refuses it), and a count is a whole number of
- * at least zero.
+ * at least zero, plus the run's bonus (`bonusCount`).
  */
-export function resolveToolbox(level: Pick<LevelConfig, "toolbox">): ToolboxTool[] | null {
+export function resolveToolbox(level: Pick<LevelConfig, "toolbox">, extra = 0): ToolboxTool[] | null {
   if (!level.toolbox) {
     return null;
   }
@@ -57,7 +74,7 @@ export function resolveToolbox(level: Pick<LevelConfig, "toolbox">): ToolboxTool
     if (!kind || out.some(t => t.id === entry.tool)) {
       continue;
     }
-    const count = Math.max(0, Math.floor(Number(entry.count) || 0));
+    const count = bonusCount(entry, extra);
     out.push({ id: entry.tool, kind, count, left: count });
   }
   return out;
@@ -111,9 +128,9 @@ export function toolboxExhausted(tools: readonly ToolboxTool[]): boolean {
   return tools.every(t => t.left <= 0);
 }
 
-/** What the map handed out, as a total, for the ticket's words. */
-export function toolboxTotal(entries: readonly ToolboxEntry[]): number {
-  return entries.reduce((n, e) => n + Math.max(0, Math.floor(Number(e.count) || 0)), 0);
+/** What the map handed out, as a total, for the ticket's words; with the run's bonus. */
+export function toolboxTotal(entries: readonly ToolboxEntry[], extra = 0): number {
+  return entries.reduce((n, e) => n + bonusCount(e, extra), 0);
 }
 
 /** The ability tools as the ability bar reads charges: { id -> left }. */

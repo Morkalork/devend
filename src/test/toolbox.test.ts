@@ -209,7 +209,7 @@ describe("the words and the screens", () => {
     expect(screen).toMatch(/!mapComplete && !toolbox && \(\s*<AbilityBar/);
     expect(screen).toMatch(/level\.fenceBudget != null && !level\.toolbox/);
     const canvas = src("src/components/game/GameCanvas.tsx");
-    expect(canvas).toMatch(/resolveToolbox\(level\)/);
+    expect(canvas).toMatch(/resolveToolbox\(level, activeModifiers\.toolboxExtraCount\)/);
     expect(canvas).toMatch(/refillToolbox\(game\.toolbox\)/);
     expect(canvas).toMatch(/onToolboxExhausted/);
   });
@@ -218,7 +218,7 @@ describe("the words and the screens", () => {
 describe("the brief shows the toolbox", () => {
   it("in place of HOW, a tile per tool with its count, the rule behind a hold, in every language, and in the gallery", () => {
     const brief = src("src/ui/game/MapBrief.tsx");
-    expect(brief).toMatch(/resolveToolbox\(level\)/);
+    expect(brief).toMatch(/resolveToolbox\(level, toolboxBonus \?\? 0\)/);
     expect(brief).toMatch(/label="brief-tools"/);
     expect(brief).toMatch(/<ToolTiles/);
     for (const lang of ["en", "es", "sv", "bn"]) {

@@ -2912,6 +2912,11 @@
       "fault_tolerance_2": {
         "name": "Redundans",
         "description": "Ett andra extraliv, så länge du har den här noden."
+      },
+      "contingency_budget": {
+        "name": "Reservbudget",
+        "description": "Ett till av varje verktyg banan delar ut.",
+        "detail": "Varje antal i verktygslådan under brädet ökar med ett. Ett verktyg banan inte ger förblir noll."
       }
     }
   },

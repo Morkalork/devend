@@ -112,6 +112,8 @@ export function baseWinSpec(level: LevelConfig): WinSpec {
 export interface RunWinRules {
   /** Locks demanded on each side of every eligible map. 0 = the run adds none. */
   winRequiresSplitLocks: number;
+  /** One more of every tool a toolbox map hands out (the tree's Contingency Budget); the ticket counts it. */
+  toolboxExtraCount?: number;
 }
 
 /** For the authoring tools and anything asking what a MAP says on its own. */

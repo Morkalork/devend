@@ -103,12 +103,12 @@ const SUPER_BALL: Archetype = {
 const FENCER: Archetype = {
   id: "fencer",
   name: "Fence Engineer",
-  plan: "The fences branch: build speed, fences at once and head starts first, then the rungs that make the map's fences better (Crash Barrier, Tensioned Wire, Afterburner).",
+  plan: "The fences branch: build speed, fences at once and head starts first, Contingency Budget for one more of every tool, then the rungs that make the map's fences better (Crash Barrier, Tensioned Wire, Afterburner).",
   traits: ["weight", "grace", "pace"],
   patient: false,
   score: (offer) => nodeScore({
     fast_compile: 100, multithreading: 92, hot_start: 88, fast_compile_plus: 84,
-    scaffolding: 78, multithreading_plus: 74, crash_barrier: 52, tensioned_wire: 40, afterburner: 30,
+    scaffolding: 78, multithreading_plus: 74, contingency_budget: 70, crash_barrier: 52, tensioned_wire: 40, afterburner: 30,
   }, offer),
 };
 
@@ -157,7 +157,7 @@ const GUARDIAN: Archetype = {
     return nodeScore({
       feature_freeze: 100, defensive_programming: 95, fault_tolerance: 90,
       defensive_programming_plus: 85, fault_tolerance_2: 80, feature_freeze_plus: 50,
-      crash_barrier: 40,
+      contingency_budget: 48, crash_barrier: 40,
     }, offer);
   },
 };

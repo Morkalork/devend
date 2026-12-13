@@ -387,7 +387,7 @@ export function createBotGame(
   // last hit but strikes, carves and throws nothing.
   // The map's toolbox (lib/toolbox.ts), and the first fence tool as the
   // selected fence, as GameCanvas sets them.
-  game.toolbox = resolveToolbox(level);
+  game.toolbox = resolveToolbox(level, modifiers.toolboxExtraCount);
   if (game.toolbox) {
     game.selectedFenceTypeId = nextFence(game.toolbox, undefined) ?? STANDARD_FENCE_ID;
   }

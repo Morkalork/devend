@@ -19,6 +19,12 @@ export interface GameModifiers {
   instantFencesPerMap: number;
   additionalConcurrentFences: number;
   /**
+   * One more of every tool a map's toolbox hands out (TOOLBOX_PLAN.md: the
+   * tree's Contingency Budget). Whole numbers; a tool the map gives none of
+   * stays at none (lib/toolbox.ts bonusCount).
+   */
+  toolboxExtraCount: number;
+  /**
    * Bent fences (issue #66): how many CORNERS a drawn cut may keep.
    *
    * 0 is the game as it has always been - a swipe is a direction, and the fence
@@ -427,6 +433,7 @@ export const DEFAULT_MODIFIERS: GameModifiers = {
   pushBonusMultiplier: 1,
   instantFencesPerMap: 0,
   additionalConcurrentFences: 0,
+  toolboxExtraCount: 0,
   bentFenceBends: 0,
   parBonus: 0,
   underParBonusMultiplier: 1,

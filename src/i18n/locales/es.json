@@ -2912,6 +2912,11 @@
       "fault_tolerance_2": {
         "name": "Redundancia",
         "description": "Una segunda vida extra, mientras tengas este nodo."
+      },
+      "contingency_budget": {
+        "name": "Presupuesto de contingencia",
+        "description": "Una más de cada herramienta que reparte el mapa.",
+        "detail": "Cada cuenta de la caja de herramientas sube en uno. Una herramienta que el mapa no da sigue en cero."
       }
     }
   },
