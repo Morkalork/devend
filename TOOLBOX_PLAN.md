@@ -267,8 +267,13 @@ Gallery: `LevelCompleteOverlay-noPar`. Tests: `parRetired.test.ts`.
   maps won per player 10.4 to 11.8 of 12 and Casual 57% of attempts, within
   a sweep's noise of step 4's read, so the node buys slack without moving
   the ladder's difficulty.
-- **Does a lost life refill the toolbox?** A restart from a life is a fresh
-  map today. Refill is the simple reading and I would take it.
+- **Does a lost life refill the toolbox?** Decided yes (the owner,
+  2026-12-13), and it is what ships: a life lost bumps the session's
+  `gameInstanceKey`, `Index.tsx` remounts the game on it, and the canvas
+  deals the toolbox again from the map (`resolveToolbox`, the run's bonus
+  included), every count full, the abilities too. The brief's rule says so
+  now ("A lost life refills the toolbox", in all four languages), and
+  `toolboxRefill.test.ts` holds the chain.
 - **Pair Programming:** one toolbox shared, or one each? Shared keeps the
   map's statement one statement; each is simpler in lockstep. Undecided.
 - **The standard fence at zero while specials remain:** allowed (the map

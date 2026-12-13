@@ -2991,7 +2991,7 @@
     "goal": "Meta",
     "guest": "Invitada",
     "tools": "Herramientas",
-    "toolsRule": "Cada corte gasta una valla y cada toque gasta una habilidad. Con todo a cero, el mapa se pierde.",
+    "toolsRule": "Cada corte gasta una valla y cada toque gasta una habilidad. Con todo a cero, el mapa se pierde. Una vida perdida rellena la caja de herramientas.",
     "how": {
       "fenceDown": "Valla el tablero vacío. Cuanto más pequeño, antes vuelve la bola.",
       "fenceBehindDoor": "Cuando la bola haya pasado, enciérrala detrás de la puerta. Nunca traces sobre la puerta.",

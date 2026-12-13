@@ -2991,7 +2991,7 @@
     "goal": "Mål",
     "guest": "Gäst",
     "tools": "Verktyg",
-    "toolsRule": "Varje snitt förbrukar ett staket och varje tryck en förmåga. När allt är på noll är banan förlorad.",
+    "toolsRule": "Varje snitt förbrukar ett staket och varje tryck en förmåga. När allt är på noll är banan förlorad. Ett förlorat liv fyller på verktygslådan.",
     "how": {
       "fenceDown": "Staketa bort tom spelplan. Ju mindre plan, desto fortare kommer bollen tillbaka.",
       "fenceBehindDoor": "När bollen är igenom, staketa in den bakom dörren. Dra aldrig över själva dörren.",

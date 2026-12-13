@@ -1086,7 +1086,7 @@
     "goal": "Goal",
     "guest": "Guest",
     "tools": "Tools",
-    "toolsRule": "Each cut spends a fence and each tap spends an ability. At zero of everything, the map is lost.",
+    "toolsRule": "Each cut spends a fence and each tap spends an ability. At zero of everything, the map is lost. A lost life refills the toolbox.",
     "how": {
       "fenceDown": "Fence empty board away. The smaller the board, the sooner the ball comes back.",
       "fenceBehindDoor": "Once the ball is through, fence it in behind the door. Never draw across the door itself.",
