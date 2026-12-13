@@ -4,7 +4,7 @@ import {
   clearQualitySteps, clearRendererDiag, diagText, getQualitySteps, getRendererDiag, probeWebGL, qualityStepText,
   type WebGLProbe,
 } from '@/lib/rendering/rendererDiag';
-import { getEarnedTier, getLearnedLimit, getQualitySetting, setEarnedTier, setLearnedLimit, type RendererChoice } from '@/lib/rendering/render3dSettings';
+import { getBoardRatioLimit, getEarnedTier, getLearnedLimit, getQualitySetting, setBoardRatioLimit, setEarnedTier, setLearnedLimit, type RendererChoice } from '@/lib/rendering/render3dSettings';
 
 /**
  * "Did the 3D board start on this device, and if not, why?" (rendererDiag.ts).
@@ -18,6 +18,7 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
   const [learned, setLearned] = useState(getLearnedLimit);
   const [earned, setEarned] = useState(getEarnedTier);
   const [steps, setSteps] = useState(getQualitySteps);
+  const [boardRatio, setBoardRatio] = useState(getBoardRatioLimit);
 
   const failed = diag?.outcome === 'failed';
   const shaderTrouble = (diag?.shaderErrors?.length ?? 0) > 0;
@@ -84,7 +85,14 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
           and the next map tries the tier above, up to MEDIUM on a phone; that is remembered.
           When frames run slow on Auto, the board steps down a tier at the next map and this
           device starts every later board there. Under ~30 fps it also drops the 3D resolution
-          at once. Reset to let it start from the device guess again.
+          at once. On the 2D board, frames still slow step its resolution down toward 1x, and
+          that is remembered too. Reset to let it start from the device guess again.
+        </div>
+        <div>
+          2D board resolution:{' '}
+          <span className={boardRatio ? 'text-primary font-semibold' : ''}>
+            {boardRatio ? `held at ${boardRatio}x (it ran slow above that)` : 'not limited'}
+          </span>
         </div>
         {steps.map((s, i) => (
           <div key={i} className="font-mono text-[10px]">step: {qualityStepText(s)}</div>
@@ -116,10 +124,19 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
           {copied ? 'Copied' : 'Copy report'}
         </button>
-        {(learned || earned || steps.length > 0) && (
+        {(learned || earned || boardRatio || steps.length > 0) && (
           <button
             id="admin-renderer-reset-learned"
-            onClick={() => { setLearnedLimit(null); setEarnedTier(null); clearQualitySteps(); setLearned(null); setEarned(null); setSteps([]); }}
+            onClick={() => {
+              setLearnedLimit(null);
+              setEarnedTier(null);
+              setBoardRatioLimit(null);
+              clearQualitySteps();
+              setLearned(null);
+              setEarned(null);
+              setBoardRatio(null);
+              setSteps([]);
+            }}
             className="px-3 py-1.5 rounded border border-border text-xs hover:border-primary/50 flex items-center gap-1"
           >
             <RotateCcw className="w-3.5 h-3.5" />

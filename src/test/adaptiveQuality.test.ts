@@ -152,7 +152,9 @@ describe("the step log", () => {
 
   it("is shown and resettable in Admin", () => {
     const card = read("src/components/admin/RendererDiagCard.tsx");
-    expect(card).toContain("setLearnedLimit(null); setEarnedTier(null); clearQualitySteps();");
+    for (const reset of ["setLearnedLimit(null);", "setEarnedTier(null);", "setBoardRatioLimit(null);", "clearQualitySteps();"]) {
+      expect(card).toContain(reset);
+    }
     expect(card).toContain("qualityStepText(s)");
   });
 });

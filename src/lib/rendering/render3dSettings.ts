@@ -39,6 +39,8 @@ export const LEAN_KEY = "devend:render3d:lean";
 export const LEARNED_KEY = "devend:render3d:learned";
 /** The tier auto has EARNED on this device by holding a map comfortably (see autoStartTier). */
 export const EARNED_KEY = "devend:render3d:earned";
+/** The 2D board's learned pixels per CSS pixel, when it has had to drop (boardRatioLimit). */
+export const BOARD_RATIO_KEY = "devend:render3d:boardRatio";
 export const FRAME_CAP_KEY = "devend:frameCap";
 
 export const QUALITY_SETTINGS: readonly QualitySetting[] = ["auto", "minimal", "low", "medium", "high"];
@@ -282,5 +284,25 @@ export function resolvedTier(): QualityTier {
  * cost up to twice what the frame under it did. High keeps native.
  */
 export function boardPixelRatioCap(): number {
-  return resolvedTier() === "high" ? 3 : 2;
+  const tierCap = resolvedTier() === "high" ? 3 : 2;
+  const learned = getBoardRatioLimit();
+  return learned === null ? tierCap : Math.min(tierCap, learned);
+}
+
+/**
+ * The 2D board's own resolution step (adaptiveDpr.nextBoardRatio): the
+ * pixels per CSS pixel it learned it can hold, or null before it has had to
+ * drop. The 3D board drops its frame's resolution mid-map when it runs slow;
+ * the 2D board, where a phone lands when even the cheapest 3D tier was too
+ * slow, had nothing cheaper left, so a Galaxy A13 sat at 15 fps on every map
+ * of every nightly device-lab run. Remembered like the learned tier: a device
+ * does not get faster between maps.
+ */
+export function getBoardRatioLimit(): number | null {
+  const v = Number(read(BOARD_RATIO_KEY));
+  return read(BOARD_RATIO_KEY) !== null && Number.isFinite(v) && v >= 1 ? v : null;
+}
+
+export function setBoardRatioLimit(ratio: number | null): void {
+  write(BOARD_RATIO_KEY, ratio === null ? null : String(ratio));
 }

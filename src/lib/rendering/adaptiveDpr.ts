@@ -53,3 +53,25 @@ export function maybeRampDpr(onRamp: () => void): boolean {
   onRamp();
   return true;
 }
+
+
+// ── Downward: the 2D board's resolution step ────────────────────────────────
+
+/** Slower than this on average (about 22 fps), the 2D board steps down. */
+export const BOARD_SLOW_FRAME_MS = 45;
+/** Each step keeps this much of the ratio, until one pixel per CSS pixel. */
+export const BOARD_RATIO_STEP = 0.75;
+
+/**
+ * The 2D board's next pixel ratio, or null to stay: a quarter off while the
+ * average frame is slower than BOARD_SLOW_FRAME_MS over a full window, never
+ * below 1. The caller remembers it (render3dSettings.setBoardRatioLimit) and
+ * re-sizes the canvas.
+ */
+export function nextBoardRatio(current: number, frameAvgMs: number, samples: number): number | null {
+  if (samples < MIN_SAMPLES || frameAvgMs <= BOARD_SLOW_FRAME_MS || current <= 1) {
+    return null;
+  }
+  const next = Math.max(1, Math.round(current * BOARD_RATIO_STEP * 100) / 100);
+  return next < current ? next : null;
+}
