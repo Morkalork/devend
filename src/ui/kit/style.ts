@@ -25,7 +25,14 @@ export interface TextLook {
  */
 export const DISPLAY_WEIGHT: TextStyleFontWeight = "600";
 
-export const RESOLUTION = typeof window !== "undefined" ? Math.min(3, window.devicePixelRatio || 1) : 1;
+/**
+ * The interface canvas's pixels per CSS pixel: the device's, capped at 2.
+ * It is a second full-screen canvas over the board and redraws every frame,
+ * so at a phone's native 2.6-3x it filled about twice the board's own pixels
+ * (a Galaxy A13 at 2.8x: 1080x2200 over a 768x1568 board). Capped as the
+ * board is (boardConstants MAX_DEVICE_PIXEL_RATIO), for the same reason.
+ */
+export const RESOLUTION = typeof window !== "undefined" ? Math.min(2, window.devicePixelRatio || 1) : 1;
 
 export function textStyle(p: TextLook): TextStyle {
   const size = p.size ?? TEXT.sm;

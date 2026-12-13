@@ -27,6 +27,7 @@ import { installOnDemandRender, isUiOnDemandEnabled, noteUiContextLost, noteUiCo
 import { setUiProbeApp } from "./uiProbe";
 import { canvasAntialias, getCanvasCompat } from "@/lib/rendering/canvasCompat";
 import { ROLE } from "./theme";
+import { RESOLUTION } from "./kit/style";
 
 /** The parts of Pixi's EventSystem the pointer-up override reaches into. */
 interface PixiEventInternals {
@@ -221,7 +222,7 @@ export function UiHost({ children, lockPage = true }: { children: ReactNode; loc
       antialias={canvasAntialias(compat)}
       preserveDrawingBuffer={compat.preserveBuffer}
       autoDensity
-      resolution={Math.min(3, window.devicePixelRatio || 1)}
+      resolution={RESOLUTION}
       // The board has its own context; this one never needs a stencil-heavy
       // or high-performance GPU path.
       powerPreference="low-power"

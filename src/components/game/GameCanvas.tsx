@@ -47,7 +47,7 @@ import { getAbility } from "@/lib/abilities";
 import { fireAbility, fireTargetedAbility, fireRubberBand } from "@/lib/abilityEffects";
 import { RubberBandOverlay, type BandTarget } from "@/ui/game/RubberBandOverlay";
 import type { BandShape } from "@/lib/rubberBand";
-import { drawPerfOverlay, recordSurface, isPerfHudEnabled, recordLoopHealth } from "@/lib/rendering/perfStats";
+import { drawPerfOverlay, getFrameStats, recordSurface, isPerfHudEnabled, recordLoopHealth } from "@/lib/rendering/perfStats";
 import { PerfOverlay } from "@/ui/game/PerfOverlay";
 import { TouchTraceOverlay } from "@/ui/game/TouchTraceOverlay";
 import { isTouchTraceEnabled } from "@/lib/touchTrace";
@@ -125,7 +125,7 @@ import {
   removeRegion,
 } from "@/lib/spaceGrid";
 import { traceActiveContours, traceContours, snapContoursToWalls, ContourPoint } from "@/lib/rendering/regionContour";
-import { maybeRampDpr } from "@/lib/rendering/adaptiveDpr";
+import { maybeRampDpr, nextBoardRatio } from "@/lib/rendering/adaptiveDpr";
 import { playFenceBreakSound, playDeathSound, playBallLockSound, playPickupClaimedSound, playBossLandSound } from "@/lib/gameAudio";
 import { vibrateFenceComplete, vibrateFenceBreak } from "@/lib/gameHaptics";
 
@@ -151,8 +151,8 @@ import { createInitialGameData } from "@/lib/initGame";
 import { useGameInput } from "@/hooks/useGameInput";
 import { createGameLoop, GameLoopCallbacks } from "@/hooks/useGameLoop";
 import type { BoardRenderer } from "@/lib/rendering/boardRenderer";
-import { boardPixelRatioCap, getBoardRenderer, type RendererChoice } from "@/lib/rendering/render3dSettings";
-import { recordRendererStart } from "@/lib/rendering/rendererDiag";
+import { boardPixelRatioCap, getBoardRenderer, getQualitySetting, setBoardRatioLimit, type RendererChoice } from "@/lib/rendering/render3dSettings";
+import { recordQualityDrop, recordRendererStart } from "@/lib/rendering/rendererDiag";
 import { recordZoomEvent } from "@/lib/zoomRecorder";
 import { BUILD_SHA } from "@/lib/buildInfo";
 import { GameCallbacks } from "@/lib/physics/gameCallbacks";
@@ -2183,6 +2183,30 @@ export function GameCanvas({
     // re-applies the raised DPR ceiling. Pixi already renders at native DPR, so
     // the ramp (whose cost model is 2D-fill-bound) is skipped entirely there.
     let dprRampInterval: number | undefined;
+    // The 2D board's resolution step (adaptiveDpr.nextBoardRatio): where a
+    // phone lands when even the cheapest 3D tier ran slow, so it is the last
+    // thing that can still get cheaper. Auto quality only; a pinned choice is
+    // the player's. One step at most per full window of frames.
+    let boardRatioInterval: number | undefined;
+    if (!useFallback2d && getBoardRenderer() === "sleek" && getQualitySetting() === "auto") {
+      let lastStepAt = performance.now();
+      boardRatioInterval = window.setInterval(() => {
+        const s = getFrameStats();
+        // A full window since the last step, so it judges the new resolution.
+        if (performance.now() - lastStepAt < (s.frameAvg || 16) * s.frameSamples) {
+          return;
+        }
+        const current = boardPixelRatioCap();
+        const next = nextBoardRatio(Math.min(current, nativeDevicePixelRatio()), s.frameAvg, s.frameSamples);
+        if (next === null) {
+          return;
+        }
+        setBoardRatioLimit(next);
+        recordQualityDrop("2d", "res", s.frameAvg);
+        lastStepAt = performance.now();
+        resizeCanvas();
+      }, 1000);
+    }
     if (useFallback2d) {
       let dprRampChecks = 0;
       dprRampInterval = window.setInterval(() => {
@@ -2199,6 +2223,7 @@ export function GameCanvas({
       window.removeEventListener("resize", onWindowResize);
       containerWatch?.disconnect();
       if (dprRampInterval !== undefined) window.clearInterval(dprRampInterval);
+      if (boardRatioInterval !== undefined) window.clearInterval(boardRatioInterval);
       stopGameLoop(game);
       // Cancel any pending flash/shake/game-over timeouts so they can't fire a
       // React setter (or onGameEnd, via the 1s game-over timeout) after unmount

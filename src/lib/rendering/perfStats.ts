@@ -304,8 +304,13 @@ export function getFrameStats(): {
   physPeak: number;
   renderAvg: number;
   renderPeak: number;
+  /** Wall-clock between frames, averaged over the window. */
+  frameAvg: number;
+  frameSamples: number;
 } {
   return {
+    frameAvg: _frameMs.avg(),
+    frameSamples: _frameMs.size(),
     samples: _renderMs.size(),
     physPeak: _physicsMs.max(),
     renderAvg: _renderMs.avg(),
