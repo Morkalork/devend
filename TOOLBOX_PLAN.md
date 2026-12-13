@@ -252,10 +252,21 @@ Gallery: `LevelCompleteOverlay-noPar`. Tests: `parRetired.test.ts`.
 
 ## Open decisions (the owner's)
 
-- **May the tree add to a count?** A node "one more of every tool the map
-  gives" keeps the tree relevant to the toolbox; it also lets a build buy
-  its way past the map's budget. My recommendation: no in the first build,
-  and see whether the ladder needs it.
+- **May the tree add to a count?** Decided yes (the owner, 2026-12-13):
+  Contingency Budget, a Principal node in the fences branch, its own family
+  (so it arrives by finishing another, never in the opening four), adds one
+  to every tool the map hands out (`GameModifiers.toolboxExtraCount`,
+  `lib/toolbox.ts` `bonusCount`). A tool the map gives none of stays at
+  none, so the node never invents a tool; it buys slack, not a different
+  map. It is read where the toolbox is dealt (the canvas, the bot), in the
+  brief's TOOLS panel and the ticket's fail row, and the Playground has the
+  knob. The Fence Engineer and Safe Hands want it. `toolboxBonus.test.ts`.
+  Swept (six players, 20 runs, practice, no par): the Fence Engineer buys it
+  in every run (after map 3 to 11), the Overtime Earner in 16 of 20, Safe
+  Hands 13, Fleet 11, Casual 7, the Super Ball never (it buys no node);
+  maps won per player 10.4 to 11.8 of 12 and Casual 57% of attempts, within
+  a sweep's noise of step 4's read, so the node buys slack without moving
+  the ladder's difficulty.
 - **Does a lost life refill the toolbox?** A restart from a life is a fresh
   map today. Refill is the simple reading and I would take it.
 - **Pair Programming:** one toolbox shared, or one each? Shared keeps the

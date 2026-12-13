@@ -151,7 +151,8 @@ a fleet of three weight-ones, which is a build worth having.
 - The fence payoffs as rungs on their fence: Afterburner on Flare, Crash
   Barrier on Guardrail, Tensioned Wire on Tripwire, Hot Reload on Redeploy.
 - Since TOOLBOX_PLAN.md step 4 (2026-12-10) the tree sells no fence type: the
-  map's toolbox hands them out. The payoffs stay as the roots of their
+  map's toolbox hands them out. What it sells instead (2026-12-13) is
+  Contingency Budget, one more of every tool the map gives. The payoffs stay as the roots of their
   families (Crash Barrier then Tensioned Wire; Afterburner), and Hot Reload
   went with the Redeploy, which no ladder map deals yet.
 
@@ -346,8 +347,9 @@ own** (`lib/treeDeal.ts`). The fixed tree made every run start the same way
 (Fast Compile, then a second and third ball), so:
 
 - The nodes come in **families**, short chains such as Fast Compile then Fast
-  Compile+ (`family` in `tree.yml`), thirteen of them with the fleet since the
-  fence-type nodes retired (TOOLBOX_PLAN.md step 4). A
+  Compile+ (`family` in `tree.yml`), fourteen of them with the fleet since the
+  fence-type nodes retired and Contingency Budget arrived (TOOLBOX_PLAN.md step 4
+  and its open decisions). A
   family's edges never leave it; the cross-links of the "grows in steps" rule
   above (Afterburner needing Multithreading, Stash needing Scrum Master) are
   gone, and `tree.test.ts` now holds one root a family and every edge inside.

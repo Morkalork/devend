@@ -50,6 +50,8 @@ export interface MapBriefProps {
   onExplain: (text: string) => void;
   /** A tap on the card: the caller closes the brief. */
   onTap?: () => void;
+  /** The run's bonus on every tool count (the tree's Contingency Budget), so the tiles show what the row will. */
+  toolboxBonus?: number;
 }
 
 const PANEL_PAD = 10;
@@ -99,7 +101,7 @@ function Caption({ text, color = ROLE.muted }: { text: string; color?: number })
   return <Label text={text} size={TEXT.xs} weight="700" upper letterSpacing={1.2} color={color} />;
 }
 
-export function MapBrief({ level, levelNumber, spec, clockSeconds, accent, width, onRead, onExplain, onTap }: MapBriefProps) {
+export function MapBrief({ level, levelNumber, spec, clockSeconds, accent, width, onRead, onExplain, onTap , toolboxBonus }: MapBriefProps) {
   const { t } = useTranslation();
   const brief = briefOf(level);
   const goals = briefGoals(spec, level);
@@ -115,7 +117,7 @@ export function MapBrief({ level, levelNumber, spec, clockSeconds, accent, width
   const drawHowGlyph = useCallback((g: Graphics) => drawHow(g, brief.how), [brief.how]);
   // A toolbox map (TOOLBOX_PLAN.md): the HOW panel shows the map's tools with
   // their counts, since the tools ARE the how; the hold says what each is.
-  const tools = resolveToolbox(level);
+  const tools = resolveToolbox(level, toolboxBonus ?? 0);
   // The map's guest (GUEST_BALLS_PLAN.md): the ball the map deals on top of
   // the player's own, shown before the clock starts so it changes the plan
   // rather than surprising it.
@@ -289,9 +291,11 @@ export interface MapBriefModalProps {
   /** Open on the words rather than the pictures (the Specs panel's "how to win"). */
   startWithWords?: boolean;
   onDismiss: () => void;
+  /** The run's bonus on every tool count (MapBriefProps.toolboxBonus). */
+  toolboxBonus?: number;
 }
 
-export function MapBriefModal({ level, levelNumber, spec, clockSeconds, criteria, accentColor = "#00ff88", startWithWords = false, onDismiss }: MapBriefModalProps) {
+export function MapBriefModal({ level, levelNumber, spec, clockSeconds, criteria, accentColor = "#00ff88", startWithWords = false, onDismiss, toolboxBonus }: MapBriefModalProps) {
   const { t } = useTranslation();
   const screen = useUiScreen();
   const accent = hex(accentColor);
@@ -324,7 +328,7 @@ export function MapBriefModal({ level, levelNumber, spec, clockSeconds, criteria
                 )} />
             ) : (
               <MapBrief level={level} levelNumber={levelNumber} spec={spec} clockSeconds={clockSeconds} accent={accent} width={width}
-                onRead={() => setWords(true)} onExplain={setExplain} onTap={onDismiss} />
+                onRead={() => setWords(true)} onExplain={setExplain} onTap={onDismiss} toolboxBonus={toolboxBonus} />
             )}
           </Appear>
           <Pressable onTap={onDismiss} pressedAlpha={0.8} label="brief-start" layout={{ minHeight: 44, paddingLeft: 16, paddingRight: 16, alignItems: "center", justifyContent: "center" }}>

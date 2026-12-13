@@ -99,6 +99,16 @@ upgrades:
   tags: [tempo, safety]
   description: Every fence starts 30% drawn.
   modifiers: {fenceHeadStart: 0.3}
+- id: contingency_budget
+  branch: fences
+  family: contingency
+  name: Contingency Budget
+  tier: Principal
+  icon: package-plus
+  tags: [safety]
+  description: One more of every tool the map hands out.
+  detail: Each count in the toolbox below the board, up by one. A tool the map gives none of stays at none.
+  modifiers: {toolboxExtraCount: 1}
 - id: multithreading
   branch: fences
   family: parallel

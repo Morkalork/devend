@@ -274,7 +274,7 @@ function winConditionParts(
   }
   if (level.toolbox) {
     // The toolbox is the budget (TOOLBOX_PLAN.md): the fence budget is not read.
-    say("fail", t("winConditions.tools", { count: toolboxTotal(level.toolbox) }), { kind: "fail", on: ["outOfTools"] });
+    say("fail", t("winConditions.tools", { count: toolboxTotal(level.toolbox, rules.toolboxExtraCount ?? 0) }), { kind: "fail", on: ["outOfTools"] });
     noteworthy = true;
   } else if (level.fenceBudget != null) {
     say("fail", t("winConditions.fences", { count: level.fenceBudget }), { kind: "fail", on: ["outOfFences"] });

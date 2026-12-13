@@ -1302,6 +1302,7 @@ export function GameScreen({
                 clockSeconds={getMapTimeLimit(level, levelNumber)}
                 criteria={winConditions(t, level, levelNumber, activeModifiers)}
                 accentColor={accentColor}
+                toolboxBonus={activeModifiers.toolboxExtraCount}
                 onDismiss={() => setBriefOpen(false)}
               />
             );

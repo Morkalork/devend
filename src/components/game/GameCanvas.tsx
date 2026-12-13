@@ -1551,7 +1551,7 @@ export function GameCanvas({
       // The map's toolbox (lib/toolbox.ts): its counts, and the fence the
       // first cut draws, which is the first fence tool the map hands out.
       {
-        game.toolbox = resolveToolbox(level);
+        game.toolbox = resolveToolbox(level, activeModifiers.toolboxExtraCount);
         if (game.toolbox) {
           const first = nextFence(game.toolbox, undefined) ?? STANDARD_FENCE_ID;
           game.selectedFenceTypeId = first;

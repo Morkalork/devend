@@ -21,9 +21,9 @@ freeze). What differs is the build.
 |---|---|---|
 | Fleet | `fleet` | Buys every ball as soon as it can, then spreads rungs evenly across the fleet (weight first, then worth). Saves up for the next ball. |
 | Super Ball | `superball` | Never buys a second ball. Every hour goes into ball 1: weight, worth and grace to rank three, then the rest. Saves up for the next rung. |
-| Fence Engineer | `fencer` | The fences branch: build speed, fences at once, head starts, then the rungs that make the map's fences better (Crash Barrier, Tensioned Wire, Afterburner). |
+| Fence Engineer | `fencer` | The fences branch: build speed, fences at once, head starts, Contingency Budget (one more of every tool), then the rungs that make the map's fences better (Crash Barrier, Tensioned Wire, Afterburner). |
 | Overtime Earner | `earner` | Pay first: Performance Bonus and its +, Compound Interest, Expense Account. Then a moderate mix: a second ball, low rungs of worth and weight, a fence node, a freeze. |
-| Safe Hands | `guardian` | Survival: Feature Freeze, shields, extra lives, grace on every ball, the Crash Barrier where a map hands out Guardrails. Starts with grace. |
+| Safe Hands | `guardian` | Survival: Feature Freeze, shields, extra lives, grace on every ball, Contingency Budget, the Crash Barrier where a map hands out Guardrails. Starts with grace. |
 | Casual | `casual` | No plan: buys something affordable at random every visit. The baseline the other five are read against. |
 
 A player names only the nodes it wants; the path to a locked node is bought on
