@@ -653,6 +653,18 @@ sandbox allows (per-layer CPU time, CPU profiles; the GPU here is software):
   live. Under the 3D board the light may move 32px before they are relit.
 - **Shader warm-up**: init waits on `compileAsync` (capped 2s).
 
+### 13.1 The lean 2D board (2026-12-14)
+
+The device lab's floor phone (Galaxy A13, Mali-G52, 2 GB) could not hold the
+2D board it falls to when the cheapest 3D tier is too slow: 20 fps at the
+median with the render at 24 ms. The static layers (board, areas, props,
+entities, objects, filled ground, walls, frame) are now Pixi render groups, so
+their draw instructions survive between frames on every renderer, the 3D
+board's flat marks included; a device that has learned "2d" draws the lean
+board (no light pass, motes, face light, bounce light); and a touch device
+reporting 2 GB or less starts there without trying 3D. DEVICE_LAB.md, "Found
+by it", has the measurements and the rules.
+
 ## What is still open
 
 - **A phone.** Nothing here has run on real GPU hardware. In this sandbox the

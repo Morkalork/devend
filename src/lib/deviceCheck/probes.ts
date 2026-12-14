@@ -53,13 +53,18 @@ export function litNow(canvas: HTMLCanvasElement): LitSample | null {
     const readWas = gl2 ? gl2.getParameter(gl2.READ_FRAMEBUFFER_BINDING) as WebGLFramebuffer | null : null;
     const drawWas = gl.getParameter(gl2 ? gl2.DRAW_FRAMEBUFFER_BINDING : gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    const px = new Uint8Array(4);
+    // The whole buffer in ONE read, then sampled on the grid. Every readPixels
+    // waits for the GPU to finish the frame; 256 of them in a row held a phone
+    // for seconds and the first measured frames with it.
+    const px = new Uint8Array(w * h * 4);
     let lit = 0;
     try {
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
       for (let i = 0; i < GRID; i++) {
         for (let j = 0; j < GRID; j++) {
-          gl.readPixels(Math.floor((i + 0.5) * w / GRID), Math.floor((j + 0.5) * h / GRID), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-          if (px[3] > 0) {
+          const x = Math.floor((i + 0.5) * w / GRID);
+          const y = Math.floor((j + 0.5) * h / GRID);
+          if (px[(y * w + x) * 4 + 3] > 0) {
             lit++;
           }
         }
@@ -78,11 +83,14 @@ export function litNow(canvas: HTMLCanvasElement): LitSample | null {
   if (!ctx || canvas.width === 0 || canvas.height === 0) {
     return null;
   }
+  // One read of the whole canvas, for the same reason as the GL path.
+  const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
   let lit = 0;
   for (let i = 0; i < GRID; i++) {
     for (let j = 0; j < GRID; j++) {
-      const d = ctx.getImageData(Math.floor((i + 0.5) * canvas.width / GRID), Math.floor((j + 0.5) * canvas.height / GRID), 1, 1).data;
-      if (d[3] > 0) {
+      const x = Math.floor((i + 0.5) * canvas.width / GRID);
+      const y = Math.floor((j + 0.5) * canvas.height / GRID);
+      if (d[(y * canvas.width + x) * 4 + 3] > 0) {
         lit++;
       }
     }

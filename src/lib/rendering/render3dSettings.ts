@@ -198,12 +198,44 @@ export function autoCeiling(env: { coarsePointer: boolean }): QualityTier {
 }
 
 /** What the device says about itself, read once per board. */
-export function deviceEnv(): { coarsePointer: boolean; dpr: number; cores: number } {
+export function deviceEnv(): { coarsePointer: boolean; dpr: number; cores: number; memoryGb: number | null } {
   return {
     coarsePointer: typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches,
     dpr: typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1,
     cores: typeof navigator !== "undefined" ? navigator.hardwareConcurrency || 0 : 0,
+    memoryGb: deviceMemoryGb(),
   };
+}
+
+/** `navigator.deviceMemory` (Chromium: 0.25 to 8, rounded down), or null where the browser does not say. */
+export function deviceMemoryGb(): number | null {
+  const nav = typeof navigator !== "undefined" ? navigator as Navigator & { deviceMemory?: number } : null;
+  return nav && typeof nav.deviceMemory === "number" && Number.isFinite(nav.deviceMemory) ? nav.deviceMemory : null;
+}
+
+/** A phone reporting this much memory or less starts on the lean 2D board (lowMemoryDevice). */
+export const LOW_MEMORY_GB = 2;
+
+/**
+ * A phone at the floor of the device lab's range: the Galaxy A13 (Mali-G52,
+ * 2 GB) held 15 fps on the cheapest 3D tier and learned "2d" twenty-five
+ * seconds into every nightly run, so its first map was measured on a board
+ * it could not hold. A touch device that says it has LOW_MEMORY_GB or less
+ * does not try: it starts on the 2D board, lean (DEVICE_LAB.md). A desktop
+ * never, whatever it reports; a pinned quality or renderer always wins.
+ */
+export function lowMemoryDevice(env: { coarsePointer: boolean; memoryGb: number | null } = deviceEnv()): boolean {
+  return env.coarsePointer && env.memoryGb !== null && env.memoryGb <= LOW_MEMORY_GB;
+}
+
+/**
+ * The lean 2D board (SleekRenderer.lean): the 2D renderer with its light pass,
+ * motes, face light and bounce light off, for a device that auto quality has
+ * found cannot hold even the cheapest 3D tier, or that starts there for its
+ * memory. The board a player can play on beats the one that looks best.
+ */
+export function isLeanBoard(): boolean {
+  return getQualitySetting() === "auto" && (getLearnedLimit() === "2d" || lowMemoryDevice());
 }
 
 /**
@@ -262,7 +294,7 @@ export function autoStartTier(guess: QualityTier, learned: LearnedLimit | null, 
  */
 export function getBoardRenderer(): RendererChoice {
   const choice = getRendererChoice();
-  if (choice === "three" && getQualitySetting() === "auto" && getLearnedLimit() === "2d") return "sleek";
+  if (choice === "three" && getQualitySetting() === "auto" && (getLearnedLimit() === "2d" || lowMemoryDevice())) return "sleek";
   return choice;
 }
 

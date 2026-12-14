@@ -80,6 +80,27 @@ export function readDevices(root) {
   return devices;
 }
 
+/**
+ * Where a map's frame went, as "50 = 3 + 24 + 23 (peak other 180, long task 210)":
+ * the one line that says whether a slow phone is slow in the board's render or
+ * outside it. Older reports have no frame block and read "-".
+ */
+export function frameCell(m) {
+  const f = m.frame;
+  if (!f) {
+    return "-";
+  }
+  const peaks = [];
+  if (f.otherPeakMs > 0) {
+    peaks.push(`peak other ${Math.round(f.otherPeakMs)}`);
+  }
+  if (f.longTaskPeakMs > 0) {
+    peaks.push(`long task ${Math.round(f.longTaskPeakMs)}`);
+  }
+  return `${Math.round(f.avgMs)} = ${Math.round(f.physicsAvgMs)} + ${Math.round(f.renderAvgMs)} + ${Math.round(f.otherAvgMs)}`
+    + (peaks.length > 0 ? ` (${peaks.join(", ")})` : "");
+}
+
 /** Markdown for the job summary, and whether every phone passed. Pure, for the tests. */
 export function summarize(devices) {
   const lines = ["## Device lab: the device check on real phones", ""];
@@ -100,9 +121,9 @@ export function summarize(devices) {
       "",
       `${gpu}; ${result.device?.screen} at ${result.device?.dpr}x; ${result.device?.cores ?? "?"} cores; boot to menu ${result.bootMs === null ? "never" : `${(result.bootMs / 1000).toFixed(1)}s`} (report from the ${from})`,
       "",
-      "| Map | fps (median) | p95 frame | under 30 fps | Board | Fence | Renderer |",
-      "|---|---|---|---|---|---|---|",
-      ...(result.maps ?? []).map(m => `| ${m.level} | ${m.frames.fps} | ${m.frames.p95Ms}ms | ${Math.round(m.frames.slowShare * 100)}% | ${m.board ? `${m.board.lit}/${m.board.total}` : "unread"} | ${m.fenceTaken ? "taken" : "NOT taken"} | ${m.tier} |`),
+      "| Map | fps (median) | p95 frame | under 30 fps | Board | Fence | Renderer | Frame ms: physics + render + other |",
+      "|---|---|---|---|---|---|---|---|",
+      ...(result.maps ?? []).map(m => `| ${m.level} | ${m.frames.fps} | ${m.frames.p95Ms}ms | ${Math.round(m.frames.slowShare * 100)}% | ${m.board ? `${m.board.lit}/${m.board.total}` : "unread"} | ${m.fenceTaken ? "taken" : "NOT taken"} | ${m.tier} | ${frameCell(m)} |`),
       "",
       ...(result.failures ?? []).map(f => `- ❌ ${f}`),
       ...(result.warnings ?? []).map(w => `- ⚠️ ${w}`),

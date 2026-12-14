@@ -4,7 +4,10 @@ import {
   clearQualitySteps, clearRendererDiag, diagText, getQualitySteps, getRendererDiag, probeWebGL, qualityStepText,
   type WebGLProbe,
 } from '@/lib/rendering/rendererDiag';
-import { getBoardRatioLimit, getEarnedTier, getLearnedLimit, getQualitySetting, setBoardRatioLimit, setEarnedTier, setLearnedLimit, type RendererChoice } from '@/lib/rendering/render3dSettings';
+import {
+  deviceMemoryGb, getBoardRatioLimit, getEarnedTier, getLearnedLimit, getQualitySetting, lowMemoryDevice,
+  setBoardRatioLimit, setEarnedTier, setLearnedLimit, type RendererChoice,
+} from '@/lib/rendering/render3dSettings';
 
 /**
  * "Did the 3D board start on this device, and if not, why?" (rendererDiag.ts).
@@ -26,7 +29,9 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
   const status = choice === 'sleek'
     ? 'Switched to the 2D board below, so the 3D board is not being tried.'
     : learned === '2d' && getQualitySetting() === 'auto'
-      ? 'Auto quality found even the cheapest 3D tier too slow here, so boards use the 2D renderer. Reset learned quality to try 3D again.'
+      ? 'Auto quality found even the cheapest 3D tier too slow here, so boards use the lean 2D board (no light pass, motes, face or bounce light). Reset learned quality to try 3D again.'
+    : lowMemoryDevice() && getQualitySetting() === 'auto'
+      ? `This phone says it has ${deviceMemoryGb()} GB, so boards start on the lean 2D board without trying 3D (DEVICE_LAB.md). Pin a quality to try 3D anyway.`
     : !diag
       ? 'No 3D start recorded on this device yet. Start a map, then come back.'
       : failed
@@ -141,6 +146,20 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Reset learned quality
+          </button>
+        )}
+        {learned !== '2d' && getQualitySetting() === 'auto' && (
+          <button
+            id="admin-renderer-lean"
+            onClick={() => {
+              // What a slow phone learns by itself, set by hand: the next
+              // board is the lean 2D one, so it can be looked at anywhere.
+              setLearnedLimit('2d');
+              setLearned('2d');
+            }}
+            className="px-3 py-1.5 rounded border border-border text-xs hover:border-primary/50 flex items-center gap-1"
+          >
+            Try the lean 2D board
           </button>
         )}
         {diag && (

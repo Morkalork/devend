@@ -42,6 +42,7 @@
 
 import { Application, Container, Graphics, RenderTexture, Sprite, Texture } from "pixi.js";
 import { canvasAntialias } from "@/lib/rendering/canvasCompat";
+import { isLeanBoard } from "@/lib/rendering/render3dSettings";
 import type { WebGLRenderer, Texture as PixiTexture } from "pixi.js";
 import type { MoteLight } from "@/lib/rendering/motes";
 import { boardAngleFor, tiltWorldPoint } from "@/lib/boardTilt";
@@ -204,6 +205,13 @@ export class SleekRenderer {
   private readonly probeMode = beamProbeMode();
   private readonly probe = new BeamProbe();
   private maskKey = "";
+  /**
+   * The lean board (render3dSettings.isLeanBoard): no light pass, no motes,
+   * no face light, no bounce light. What a phone that cannot hold the cheapest
+   * 3D tier gets, so that it holds this one: the Galaxy A13 ran the full 2D
+   * board at 20 fps with the render alone at 24 ms a frame.
+   */
+  private lean = false;
 
   async init(canvas: HTMLCanvasElement, width: number, height: number): Promise<void> {
     await this.app.init({
@@ -228,6 +236,18 @@ export class SleekRenderer {
       ...(this.host ? { context: this.host.gl, preference: "webgl" as const } : {}),
     });
     this.app.ticker.stop(); // the game loop drives presentation
+    this.lean = !this.host && isLeanBoard();
+    // The layers whose geometry is keyed and rarely changes are their own
+    // render groups, so Pixi keeps their draw instructions between frames
+    // instead of collecting and batching every layer again whenever a ball
+    // moves. On a slow phone that rebuild was the largest single cost in the
+    // frame's JavaScript, about twice the layers' own work.
+    for (const c of [
+      this.board.container, this.areas.container, this.props.container, this.entities.container,
+      this.objects.container, this.board.cover, this.walls.container, this.walls.outer,
+    ]) {
+      c.isRenderGroup = true;
+    }
 
     if (this.host) {
       this.initHybrid(width, height);
@@ -496,9 +516,24 @@ export class SleekRenderer {
     this.walls.sync(game, light, this.shadowPlane, w2s, scale);
     this.fx.sync(game, light, rctx.activeModifiers, w2s, scale, now);
     this.balls.sync(game, light, this.shadowPlane, w2s, scale, now);
-    this.bounce.sync(game, w2s, scale);
     this.chrome.sync(game, light, w2s, scale, now, rctx.spaceThreshold);
     this.staticDirty = false;
+
+    if (this.lean) {
+      // The lean board: the light pass (a second render target every frame,
+      // and a pool and shadow quads per ball on the CPU), the motes, the face
+      // light and the bounce light are simply not drawn.
+      this.ballLights.sprite.visible = false;
+      this.motes.container.visible = false;
+      this.faceLight.container.visible = false;
+      this.bounce.onWalls.visible = false;
+      this.bounce.onBalls.visible = false;
+      this.bounce.onFrame.visible = false;
+      this.probeForBeams(now);
+      this.app.render();
+      return;
+    }
+    this.bounce.sync(game, w2s, scale);
 
     // Composed after the layers so it sees this frame's walls, and committed
     // before app.render() because it is a separate pass into its own target.

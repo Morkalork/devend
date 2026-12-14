@@ -88,6 +88,20 @@ export interface MapCheck {
   /** perfStats: average render and peak physics time per frame, ms. */
   renderAvgMs: number;
   physicsPeakMs: number;
+  /**
+   * Where the frame's time went (perfStats), averaged over the last window:
+   * the frame itself, physics, render, and the rest, which is the browser's
+   * (layout, compositing, GC) and the interface canvas's. A frame of 50 with
+   * render at 24 says half the time is outside the board's own render.
+   */
+  frame?: {
+    avgMs: number;
+    physicsAvgMs: number;
+    renderAvgMs: number;
+    otherAvgMs: number;
+    otherPeakMs: number;
+    longTaskPeakMs: number;
+  };
 }
 
 export interface DeviceCheckResult {

@@ -302,19 +302,32 @@ export function recordFrame(
 export function getFrameStats(): {
   samples: number;
   physPeak: number;
+  physAvg: number;
   renderAvg: number;
   renderPeak: number;
   /** Wall-clock between frames, averaged over the window. */
   frameAvg: number;
   frameSamples: number;
+  /** The frame's time this loop did not spend itself: layout, compositing, GC, the interface canvas. */
+  otherAvg: number;
+  otherPeak: number;
+  /** The background parallax tick. */
+  bgAvg: number;
+  /** The longest long task the browser reported, ms (0 where unsupported). */
+  taskPeak: number;
 } {
   return {
     frameAvg: _frameMs.avg(),
     frameSamples: _frameMs.size(),
     samples: _renderMs.size(),
     physPeak: _physicsMs.max(),
+    physAvg: _physicsMs.avg(),
     renderAvg: _renderMs.avg(),
     renderPeak: _renderMs.max(),
+    otherAvg: _otherMs.avg(),
+    otherPeak: _otherMs.max(),
+    bgAvg: _bgMs.avg(),
+    taskPeak: _taskPeak,
   };
 }
 

@@ -108,8 +108,12 @@ summary what is missing, without failing.
 The run's summary has a table per phone:
 - the GPU, the screen and the boot time;
 - per map: the median fps, the 95th-percentile frame, the share of frames
-  under 30 fps, the board pixels, whether the fence was taken, and the renderer
-  tier it ran at;
+  under 30 fps, the board pixels, whether the fence was taken, the renderer
+  tier it ran at, and where the frame's time went: the average frame as
+  physics plus render plus the rest (the browser's layout, compositing and
+  GC, and the interface canvas), with the worst "rest" and the longest long
+  task. A frame of 50 with render at 24 is slow outside the board's own
+  render, and no renderer step will fix it;
 - then every failure and warning.
 
 The job fails when any phone fails. The reports are kept as the run's
@@ -144,6 +148,33 @@ fixed from the job log.
 - the governor fix below.
 
 ## Found by it
+
+**The Galaxy A13 could not hold the full 2D board (2026-12-14).** Every nightly
+run from 22 November failed on the A13 (Mali-G52, 2 GB): auto quality learned
+"2d" twenty-five seconds into map 1, and the 2D board then held 20 fps at the
+median on every map, render alone 24 ms a frame, after stepping its resolution
+down three times. A CPU profile of the 2D board at the A13's size with the CPU
+slowed six times put the largest JavaScript cost in Pixi collecting and
+batching every layer's draw instructions again each frame, about twice the
+layers' own work, and the light pass second. Three changes: the layers whose
+geometry is keyed (board, areas, props, entities, objects, the filled ground,
+the walls and the frame) are their own render groups, so Pixi keeps their
+instructions between frames; a device that has learned "2d" gets the **lean
+2D board** (`SleekRenderer.lean`, `render3dSettings.isLeanBoard`): no light
+pass, motes, face light or bounce light; and a touch device that reports
+`LOW_MEMORY_GB` (2) or less starts on it without trying 3D
+(`lowMemoryDevice`), so its first map is measured on a board it can hold.
+Profiled again the same way, the frame's JavaScript fell by a fifth (18.2 s to
+14.2 s over the check), the 2D render by a quarter, and the check's own pixel
+reads, 5.3 s of GPU waits, went entirely. What remains is Pixi batching the
+layers that do change every frame (balls, effects, chrome, the shadow plane)
+and the interface canvas's own tick. The check reads a canvas's pixels in one
+read instead of 256 (each waited for the GPU), and reports where the frame's
+time went, so the next report says
+whether what is left is the board's render or the browser's. Admin's renderer
+card has "Try the lean 2D board". Whether this is enough for the A13 is for the
+next nightly run to say; `src/test/leanBoard.test.ts` holds the rules, and
+`scripts/profile-board.mjs` is the profile, to run again after the next change.
 
 **The governor's step-down threw on every slow device.** When a 3D board ran
 too slow, the quality governor stepped down mid-map and re-allocated the 3D

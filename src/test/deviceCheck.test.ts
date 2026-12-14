@@ -205,7 +205,7 @@ describe("the device lab's phones", async () => {
 });
 
 describe("the device lab's report", async () => {
-  const { resultFromLogcat, summarize } = await import("../../scripts/device-lab-report.mjs");
+  const { resultFromLogcat, summarize, frameCell } = await import("../../scripts/device-lab-report.mjs");
   const result = {
     pass: true, bootMs: 4200, device: { gpu: "Mali-G52", screen: "360x800", dpr: 2, cores: 8 },
     maps: [{ level: 1, frames: frameStats(Array(100).fill(16.7)), board: { lit: 160, total: 256 }, fenceTaken: true, tier: "3d low" }],
@@ -222,6 +222,19 @@ describe("the device lab's report", async () => {
     ].join("\n");
     expect(resultFromLogcat(log)).toEqual(result);
     expect(resultFromLogcat(`DEVICE_CHECK_RESULT 1/2 ${json.slice(0, half)}`)).toBeNull();
+  });
+
+  it("says where a map's frame went, and reads an older report without the block", () => {
+    const m = {
+      level: 6, frames: frameStats(Array(100).fill(50)), board: null, fenceTaken: true, tier: "2d lean",
+      frame: { avgMs: 50.1, physicsAvgMs: 3.2, renderAvgMs: 24.1, otherAvgMs: 22.8, otherPeakMs: 180.4, longTaskPeakMs: 210 },
+    };
+    expect(frameCell(m)).toBe("50 = 3 + 24 + 23 (peak other 180, long task 210)");
+    expect(frameCell({ ...m, frame: { ...m.frame, otherPeakMs: 0, longTaskPeakMs: 0 } })).toBe("50 = 3 + 24 + 23");
+    expect(frameCell(result.maps[0])).toBe("-");
+    const md = summarize([{ device: "a13-34", result: { ...result, maps: [m] }, from: "results file" }]).markdown;
+    expect(md).toContain("| Frame ms: physics + render + other |");
+    expect(md).toContain("| 2d lean | 50 = 3 + 24 + 23 (peak other 180, long task 210) |");
   });
 
   it("fails the run for a failing phone and for a phone with no report at all", () => {

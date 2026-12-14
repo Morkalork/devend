@@ -20,7 +20,7 @@ import { loadBallTypes } from '@/lib/ballTypes';
 import { loadFenceTypes } from '@/lib/fences';
 import { getFrameStats } from '@/lib/rendering/perfStats';
 import { getRendererDiag, getQualitySteps, qualityStepText } from '@/lib/rendering/rendererDiag';
-import { getBoardRenderer, getLearnedLimit, resolvedTier } from '@/lib/rendering/render3dSettings';
+import { getBoardRenderer, getLearnedLimit, resolvedTier , isLeanBoard } from '@/lib/rendering/render3dSettings';
 import { gpuRenderer } from '@/lib/rendering/canvasCompat';
 import { isTouchTraceEnabled, resetTouchTrace, setTouchTraceEnabled, touchTraceLines } from '@/lib/touchTrace';
 import {
@@ -53,6 +53,10 @@ async function waitForBoard(): Promise<HTMLCanvasElement | null> {
 
 function bootErrors(): string[] {
   return (window as unknown as { __devendBoot?: { errors: string[] } }).__devendBoot?.errors ?? [];
+}
+
+function round1(v: number): number {
+  return Math.round(v * 10) / 10;
 }
 
 function deviceInfo(): DeviceCheckResult['device'] {
@@ -190,9 +194,19 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
           board,
           fenceTaken,
           ...(fenceTaken ? {} : { fenceTrace: touchTraceLines().slice(-12) }),
-          tier: renderer === 'three' ? `3d ${resolvedTier()}${getLearnedLimit() ? ` (learned ${getLearnedLimit()})` : ''}` : '2d',
+          tier: renderer === 'three'
+            ? `3d ${resolvedTier()}${getLearnedLimit() ? ` (learned ${getLearnedLimit()})` : ''}`
+            : isLeanBoard() ? '2d lean' : '2d',
           renderAvgMs: Math.round(perf.renderAvg * 10) / 10,
           physicsPeakMs: Math.round(perf.physPeak * 10) / 10,
+          frame: {
+            avgMs: round1(perf.frameAvg),
+            physicsAvgMs: round1(perf.physAvg),
+            renderAvgMs: round1(perf.renderAvg),
+            otherAvgMs: round1(perf.otherAvg),
+            otherPeakMs: round1(perf.otherPeak),
+            longTaskPeakMs: round1(perf.taskPeak),
+          },
         });
       }
       setTouchTraceEnabled(traceWas);
