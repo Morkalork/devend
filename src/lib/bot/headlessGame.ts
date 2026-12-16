@@ -34,6 +34,7 @@ import { easeAutoscalers } from "@/lib/physics/autoscale";
 import { tickFeatureFlags } from "@/lib/physics/featureFlag";
 import { tickPayloads } from "@/lib/physics/payload";
 import { expireTrails, tickTrails } from "@/lib/physics/trail";
+import { tickRegrowth } from "@/lib/physics/brickTypes";
 import { updateMoversFn } from "@/lib/physics/updateMovers";
 import { collectPhasedOut, tickPhasing } from "@/lib/physics/phasing";
 import { updateBall } from "@/lib/physics/updateBall";
@@ -495,6 +496,7 @@ export function stepBot(ctx: BotGame, dt: number = PHYSICS_STEP): void {
   tickFeatureFlags(game.balls, game.activePlaySeconds);
   tickPayloads(game, simNow());
   tickTrails(game, simNow());
+  tickRegrowth(game, simNow());
   // Control Freak decides whether the map gets to move a mover at all this
   // step, so it runs before the movers do. Inert for the bot, which never
   // grabs anything - and here because a pass the harness silently omits is how

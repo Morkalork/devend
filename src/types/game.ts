@@ -510,6 +510,12 @@ export interface DestructibleState {
    * up with the full blast and strikes every breakable within reach.
    */
   shardBomb?: boolean;
+  /** Regrows this many seconds after breaking (physics/brickTypes.ts). */
+  regrowSeconds?: number;
+  /** simNow() at which it regrows, set when it breaks; cleared once it has, or once its ground was claimed. */
+  regrowAt?: number;
+  /** The ball type born where it breaks (physics/brickTypes.ts). */
+  hatch?: string;
   /**
    * World-space wear, rendered as inward bites and cracks.
    *

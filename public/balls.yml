@@ -254,6 +254,24 @@ balls:
   # bricks and slabs in reach break, and the claimed ground round the pocket
   # takes a crater, rim and all, exactly as a bomb's does. So you lock it close
   # to what you want broken, and in as small a pocket as you dare.
+  # A HATCHED ball (physics/brickTypes.ts): what a hatching brick gives birth
+  # to. A plain ball with nothing of its own, because the brick is the
+  # mechanic and the ball is its consequence: another hammer for the bricks
+  # left, another body to run into a growing fence. Dealt by no map as a
+  # guest; it arrives only out of a brick (map 15, Fork Bomb).
+  - id: fork
+    name: Fork
+    color: "#9ad36a"
+    pattern: seam
+    baseSpeed: 250
+    minimumSpeed: 150
+    unlockLevel: 1
+    lockMultiplier: 1
+    density: 1
+    ability: none
+    guestOnly: true
+    description: "Hatched from a brick. Nobody's, loose, and in the way of your fences."
+
   - id: payload
     name: Payload
     color: "#ff8c42"

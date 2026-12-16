@@ -40,6 +40,7 @@ import { easeAutoscalers } from "@/lib/physics/autoscale";
 import { tickFeatureFlags } from "@/lib/physics/featureFlag";
 import { tickPayloads } from "@/lib/physics/payload";
 import { tickTrails } from "@/lib/physics/trail";
+import { tickRegrowth } from "@/lib/physics/brickTypes";
 import { clearFreeze } from "@/lib/physics/updateFenceWall";
 import { recordFrame, recordCut, recordBg } from "@/lib/rendering/perfStats";
 import { collectDeliveries, releaseReservedSpace } from "@/lib/physics/deliveryBox";
@@ -89,6 +90,8 @@ export interface GameLoopCallbacks {
   processWallBreaks?: () => void;
   /** Called once per frame: a Trailblazer's trail fades or hardens (physics/trail.ts). */
   expireTrails?: () => void;
+  /** A regrowing brick stood up again (physics/brickTypes.ts): the static layer repaints. */
+  onBrickRegrown?: () => void;
   /** Called when a black ball destroyed a mirror/mover this frame. */
   processDestroys?: () => void;
   /**
@@ -537,6 +540,8 @@ export function createGameLoop(
       tickPayloads(game, simNow());
       // A Trailblazer lays the next piece of its trail once it has moved a step.
       tickTrails(game, simNow());
+      // A regrowing brick whose time has come stands again (physics/brickTypes.ts).
+      tickRegrowth(game, simNow(), callbacks.onBrickRegrown);
 
       // Control Freak first: what the player is doing to a mover decides
       // whether the map gets to move it at all this step.

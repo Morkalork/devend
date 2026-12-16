@@ -1,4 +1,5 @@
 import type { Bearing } from '@/lib/physics/obstacleRules';
+import { getGuestBallTypes } from "@/lib/ballTypes";
 import { BOUNCER_HOURS } from '@/lib/physics/bouncer';
 import { getAllBugs } from '@/lib/bugs';
 import {
@@ -710,6 +711,49 @@ export function EntityPanel({
             </select>
             <span className="block text-muted-foreground">
               Breaking a bomb shard blows up everything close by.
+            </span>
+          </label>
+          )}
+
+          {/* The brick types (physics/brickTypes.ts, BRICKS_PLAN.md maps 13 and
+              15): a breakable that grows back, and one that hatches a ball from
+              the catalogue. The hatch picker reads the guest types, as the
+              guest picker does, so a new ball is offered here unasked. */}
+          {!isMoverEntity(selectedEntity) && ((selectedEntity as { brittle?: boolean; breakable?: boolean }).brittle || (selectedEntity as { breakable?: boolean }).breakable) && (
+          <label className="space-y-1 block text-xs">
+            <span className="text-emerald-300">Regrows after (seconds)</span>
+            <input
+              type="number"
+              min={0}
+              step={1}
+              value={(selectedEntity as { regrow?: number }).regrow ?? ""}
+              placeholder="never"
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                onUpdateEntity(selectedEntity.id, { regrow: e.target.value === "" || !(n > 0) ? undefined : n } as Partial<LevelEntity>);
+              }}
+              className="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200"
+            />
+            <span className="block text-muted-foreground">
+              Stands again this long after it breaks, unless its ground has been claimed. Blank: it stays broken.
+            </span>
+          </label>
+          )}
+          {!isMoverEntity(selectedEntity) && ((selectedEntity as { brittle?: boolean; breakable?: boolean }).brittle || (selectedEntity as { breakable?: boolean }).breakable) && (
+          <label className="space-y-1 block text-xs">
+            <span className="text-emerald-300">Hatches a ball</span>
+            <select
+              value={(selectedEntity as { hatch?: string }).hatch ?? ""}
+              onChange={(e) => onUpdateEntity(selectedEntity.id, { hatch: e.target.value || undefined } as Partial<LevelEntity>)}
+              className="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-slate-200"
+            >
+              <option value="">(nothing)</option>
+              {getGuestBallTypes().map(b => (
+                <option key={b.id} value={b.id}>{b.name}</option>
+              ))}
+            </select>
+            <span className="block text-muted-foreground">
+              A ball of this type is born where the brick stood when it breaks.
             </span>
           </label>
           )}

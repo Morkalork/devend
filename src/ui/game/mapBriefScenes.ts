@@ -118,6 +118,10 @@ export function drawAction(g: Graphics, action: BriefAction, u: number): void {
     case "lockBlast": drawLockBlast(g, u); break;
     case "plowThrough": drawPlowThrough(g, u); break;
     case "layTrail": drawLayTrail(g, u); break;
+    case "regrowBrick": drawRegrowBrick(g, u); break;
+    case "throughOneWay": drawThroughOneWay(g, u); break;
+    case "hatchBall": drawHatchBall(g, u); break;
+    case "fallIn": drawFallIn(g, u); break;
   }
 }
 
@@ -258,6 +262,107 @@ function drawBreakBrick(g: Graphics, u: number): void {
   shards(g, { x: 200, y: 48 }, phase(u, hit, hit + 0.28));
   flash(g, { x: 194, y: 53 }, phase(u, hit, hit + 0.18));
   const p = along([{ x: 36, y: 76 }, { x: 186, y: 53 }, { x: 36, y: 76 }], [0, hit, 1], u);
+  ball(g, p);
+}
+
+/** A brick breaks and, a beat later, grows back where it stood (map 13). */
+function drawRegrowBrick(g: Graphics, u: number): void {
+  const [hit, back] = ACTION_HITS.regrowBrick;
+  for (const x of [196, 240]) {
+    glass(g, x, 26, 38, 14);
+    glass(g, x, 66, 38, 14);
+  }
+  glass(g, 240, 46, 38, 14);
+  // The target: gone after the hit, and growing back in from its middle.
+  const gone = u >= hit && u < back;
+  if (!gone) {
+    const k = u >= back ? easeOut(phase(u, back, back + 0.14)) : 1;
+    glass(g, 215 - 19 * k, 53 - 7 * k, 38 * k, 14 * k);
+  }
+  shards(g, { x: 200, y: 48 }, phase(u, hit, hit + 0.28));
+  flash(g, { x: 194, y: 53 }, phase(u, hit, hit + 0.18));
+  // The ring: how long until it is back.
+  if (gone) {
+    const k = phase(u, hit, back);
+    g.arc(215, 53, 9, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k).stroke({ width: 2, color: INK.glassLight, alpha: 0.8 });
+  }
+  const p = along([{ x: 36, y: 76 }, { x: 186, y: 53 }, { x: 36, y: 40 }], [0, hit, 1], u);
+  ball(g, p);
+}
+
+/** The ball passes the membrane into the vault, breaks a brick, and bounces off the door from inside (map 14). */
+function drawThroughOneWay(g: Graphics, u: number): void {
+  const [through, hit] = ACTION_HITS.throughOneWay;
+  // The wall and its door: chevrons pointing in.
+  g.rect(150, 6, 10, 28).fill(INK.solid);
+  g.rect(150, 76, 10, 28).fill(INK.solid);
+  g.roundRect(150, 34, 10, 42, 2).fill({ color: INK.fence, alpha: 0.35 });
+  for (const y of [44, 55, 66]) {
+    g.moveTo(151, y - 4).lineTo(157, y).lineTo(151, y + 4).stroke({ width: 1.5, color: INK.fence, alpha: 0.9 });
+  }
+  const gone = u >= hit && u < 0.97;
+  for (const y of [36, 56, 76]) {
+    if (!(gone && y === 56)) {
+      glass(g, 240, y, 38, 14);
+    }
+  }
+  shards(g, { x: 244, y: 58 }, phase(u, hit, hit + 0.28));
+  flash(g, { x: 234, y: 63 }, phase(u, hit, hit + 0.18));
+  const p = along([{ x: 40, y: 70 }, { x: 155, y: 55 }, { x: 230, y: 63 }, { x: 166, y: 48 }, { x: 230, y: 40 }], [0, through, hit, 0.88, 1], u);
+  ball(g, p);
+  // The one bounce off the inside of the door, so it reads as a door with a direction.
+  flash(g, { x: 162, y: 48 }, phase(u, 0.88, 0.96), 8);
+}
+
+/** A brick breaks and a second ball is born where it stood (map 15). */
+function drawHatchBall(g: Graphics, u: number): void {
+  const hit = ACTION_HITS.hatchBall[0];
+  for (const y of [26, 66]) {
+    for (const x of [196, 240]) {
+      glass(g, x, y, 38, 14);
+    }
+  }
+  glass(g, 240, 46, 38, 14);
+  const gone = u >= hit && u < 0.97;
+  if (!gone) {
+    glass(g, 196, 46, 38, 14);
+  }
+  shards(g, { x: 200, y: 48 }, phase(u, hit, hit + 0.28));
+  flash(g, { x: 194, y: 53 }, phase(u, hit, hit + 0.18));
+  const p = along([{ x: 36, y: 76 }, { x: 186, y: 53 }, { x: 36, y: 76 }], [0, hit, 1], u);
+  ball(g, p);
+  // The hatchling: grows from nothing where the brick was, and heads off.
+  if (gone) {
+    const k = easeOut(phase(u, hit, hit + 0.2));
+    const away = easeInOut(phase(u, hit + 0.1, 0.97));
+    const q = { x: 215 + 60 * away, y: 53 + 30 * away };
+    g.circle(q.x, q.y, 11 * k).fill(0x9ad36a);
+  }
+}
+
+/** The ball enters the well and bends down into the bricks at the bottom (map 16). */
+function drawFallIn(g: Graphics, u: number): void {
+  const hit = ACTION_HITS.fallIn[0];
+  // The well: the lower half, tinted, with its pull marked.
+  g.rect(4, 56, SCENE_W - 8, SCENE_H - 60).fill({ color: 0x3b62d9, alpha: 0.18 });
+  for (const x of [60, 150, 240]) {
+    g.moveTo(x, 64).lineTo(x, 80).stroke({ width: 1.5, color: 0x8fb0ff, alpha: 0.6 });
+    g.moveTo(x - 4, 76).lineTo(x, 80).lineTo(x + 4, 76).stroke({ width: 1.5, color: 0x8fb0ff, alpha: 0.6 });
+  }
+  const gone = u >= hit && u < 0.97;
+  for (const x of [150, 194, 238]) {
+    if (!(gone && x === 194)) {
+      glass(g, x, 92, 38, 12);
+    }
+  }
+  shards(g, { x: 206, y: 90 }, phase(u, hit, hit + 0.25));
+  flash(g, { x: 213, y: 90 }, phase(u, hit, hit + 0.16));
+  // A straight flight that bends once it is in the well.
+  const k = phase(u, 0, hit);
+  const sx = 30 + 160 * k;
+  const bend = Math.max(0, (sx - 110) / 80);
+  const sy = 24 + 22 * k + 40 * bend * bend;
+  const p = u < hit ? { x: sx, y: Math.min(sy, 86) } : along([{ x: 213, y: 86 }, { x: 110, y: 30 }], [hit, 1], u);
   ball(g, p);
 }
 
@@ -464,6 +569,16 @@ export function drawHow(g: Graphics, how: BriefHow): void {
       fence(g, { x: 90, y: 14 }, { x: 90, y: 64 }, 2.5);
       amber(g, 52, 30, 26, 18);
       ball(g, { x: 42, y: 54 }, 6);
+      break;
+    case "claimCleared":
+      // A row of bricks, two of them already gone, and the cut that takes
+      // the row's ground before they grow back.
+      g.roundRect(4, 4, 112, 26, 6).fill(INK.claimed);
+      fence(g, { x: 4, y: 30 }, { x: 116, y: 30 });
+      for (const [x, y] of [[10, 12], [36, 12], [88, 12]]) {
+        glass(g, x, y, 22, 9, 0.45);
+      }
+      ball(g, { x: 60, y: 54 }, 6);
       break;
     case "lockNook":
       g.rect(70, 30, 46, 6).fill(INK.solid);

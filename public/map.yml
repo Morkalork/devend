@@ -1888,3 +1888,277 @@ levels:
         height: 24
         rise: 1.5
     balls: []
+
+  # 13 "Flaky Tests" - MEET the regrowing brick (physics/brickTypes.ts).
+  #
+  # Two rows of six bricks, one along the top of the room and one along the
+  # bottom, with the ball between them. Every brick grows back twelve seconds
+  # after it breaks, hits and all, and a regrown brick is not counted: the win
+  # is seven of the twelve DOWN AT ONCE. A brick never grows back on claimed
+  # ground, so the fence has a second job here: break a row, then cut it off
+  # before the twelve seconds run (the standing bricks on that side are
+  # buried, which the five spare allow). The other answer is speed: two balls,
+  # or one fenced into a short room, break seven inside one regrowth window.
+  # Drawn first at ten seconds, eight of twelve and five fences: the six
+  # players' Casual won 5% of attempts, out of tools, because a counting bot
+  # claims both rows' ground before it has broken them and is left with a
+  # strip of nothing to hit. That is the map's own lesson misread, and a
+  # player will misread it too, so the window, the count and the hand all
+  # gave a little.
+  #
+  # Tests a build: fence speed (the claim has to land inside the window), a
+  # second ball (two rows at once), and weight for the player who goes
+  # through a regrown row again. Dealt in four rotations.
+  #
+  # Toolbox: six standard fences and two Tripwires, the fence for the cut
+  # that has to finish before the row grows back.
+  - id: level-13
+    name: Flaky Tests
+    level: 13
+    premise: "The one where every brick you break grows back in twelve seconds, so you fence the cleared ground off before it does."
+    brief:
+      action: regrowBrick
+      how: claimCleared
+    sizeThreshold: 15
+    timeLimit: 60
+    toolbox:
+      - tool: standard
+        count: 6
+      - tool: tripwire
+        count: 2
+    points: 70
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    shardBombChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 7
+          of: shards
+    entities:
+      - { id: top-1, kind: wall, shape: rect, x: 255, 'y': 165, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: top-2, kind: wall, shape: rect, x: 321, 'y': 165, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: top-3, kind: wall, shape: rect, x: 387, 'y': 165, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: top-4, kind: wall, shape: rect, x: 453, 'y': 165, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: top-5, kind: wall, shape: rect, x: 519, 'y': 165, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: top-6, kind: wall, shape: rect, x: 585, 'y': 165, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: bottom-1, kind: wall, shape: rect, x: 255, 'y': 668, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: bottom-2, kind: wall, shape: rect, x: 321, 'y': 668, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: bottom-3, kind: wall, shape: rect, x: 387, 'y': 668, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: bottom-4, kind: wall, shape: rect, x: 453, 'y': 668, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: bottom-5, kind: wall, shape: rect, x: 519, 'y': 668, width: 60, height: 22, brittle: true, regrow: 12 }
+      - { id: bottom-6, kind: wall, shape: rect, x: 585, 'y': 668, width: 60, height: 22, brittle: true, regrow: 12 }
+    balls: []
+
+  # 14 "Read Only" - MEET the one-way membrane.
+  #
+  # Map 7's wall down the board, and in place of its patrolled doorway a
+  # membrane: a ball moving INTO the vault passes through it, a ball moving
+  # out bounces. Behind it, nine bricks against the far wall; the win is
+  # seven. So the vault is a pocket that seals itself: once the ball is in it
+  # stays with the bricks until they are gone, and the fence's job is on the
+  # near side, driving the ball at the door (a fence behind it, the way map 7
+  # fences behind the patrol) or shrinking the open room until it finds the
+  # door on its own. Two balls make it two vaults' worth of hammering.
+  #
+  # Nothing else is new: the wall is map 7's, the bricks map 2's. Tests a
+  # build: control (a freeze to hold the ball at the door, Frost and Pace to
+  # read it), a second ball, and grace for the fence drawn close to a ball
+  # being herded. Dealt in four rotations; the membrane's bearing turns with
+  # the map (mapRotation.ts).
+  #
+  # Toolbox: five standard fences and one Freeze All, for the ball that is
+  # heading for the door and would rather not be hurried (four read 38% for
+  # Casual in the sweep, out of tools).
+  - id: level-14
+    name: Read Only
+    level: 14
+    premise: "The one where the vault's door only opens inward, so once your ball is in it stays with the bricks until they are gone."
+    brief:
+      action: throughOneWay
+      how: fenceDown
+    sizeThreshold: 15
+    timeLimit: 60
+    toolbox:
+      - tool: standard
+        count: 5
+      - tool: freezeAll
+        count: 1
+    points: 75
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    shardBombChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 7
+          of: shards
+    entities:
+      - id: jamb-top
+        kind: wall
+        shape: rect
+        x: 560
+        'y': 45
+        width: 26
+        height: 345
+        rise: 1.5
+      - id: jamb-bottom
+        kind: wall
+        shape: rect
+        x: 560
+        'y': 510
+        width: 26
+        height: 345
+        rise: 1.5
+      # The door: balls heading right (into the vault) pass; the rest bounce.
+      - id: membrane
+        kind: wall
+        shape: rect
+        x: 560
+        'y': 390
+        width: 26
+        height: 120
+        oneWay: right
+        rise: 1.2
+      - { id: vault-11, kind: wall, shape: rect, x: 630, 'y': 420, width: 60, height: 22, brittle: true }
+      - { id: vault-12, kind: wall, shape: rect, x: 696, 'y': 420, width: 60, height: 22, brittle: true }
+      - { id: vault-13, kind: wall, shape: rect, x: 762, 'y': 420, width: 60, height: 22, brittle: true }
+      - { id: vault-21, kind: wall, shape: rect, x: 630, 'y': 450, width: 60, height: 22, brittle: true }
+      - { id: vault-22, kind: wall, shape: rect, x: 696, 'y': 450, width: 60, height: 22, brittle: true }
+      - { id: vault-23, kind: wall, shape: rect, x: 762, 'y': 450, width: 60, height: 22, brittle: true }
+      - { id: vault-31, kind: wall, shape: rect, x: 630, 'y': 480, width: 60, height: 22, brittle: true }
+      - { id: vault-32, kind: wall, shape: rect, x: 696, 'y': 480, width: 60, height: 22, brittle: true }
+      - { id: vault-33, kind: wall, shape: rect, x: 762, 'y': 480, width: 60, height: 22, brittle: true }
+    balls: []
+
+  # 15 "Fork Bomb" - MEET the hatching brick (physics/brickTypes.ts).
+  #
+  # A block of sixteen bricks in the middle of an open board, and the four at
+  # its heart hatch a ball when they break: a plain loose ball (balls.yml
+  # `fork`), nobody's, born where the brick stood. The outer twelve are the
+  # way in, so the swarm arrives in the second half of the map, when the
+  # fences are already drawn close. The win is
+  # fourteen of the sixteen in thirty seconds, which one ball does not manage,
+  # so the bricks have to be made to hatch; and every hatched ball is one more
+  # body heading for the fence you are drawing. The map is the trade between
+  # hammers and risk, stated as glass.
+  #
+  # Tests a build: grace, shields and Guardrails (the fences drawn among a
+  # swarm), fence speed, and worth for the player who locks the hatchlings for
+  # pay. Dealt in four rotations.
+  #
+  # Toolbox: five standard fences and two Guardrails, for the cut a hatchling
+  # is about to run through.
+  - id: level-15
+    name: Fork Bomb
+    level: 15
+    premise: "The one where the bricks at the heart of the block hatch a ball each when they break, so the swarm that clears the board is the swarm that eats your fences."
+    brief:
+      action: hatchBall
+      how: fenceDown
+    sizeThreshold: 15
+    timeLimit: 30
+    toolbox:
+      - tool: standard
+        count: 5
+      - tool: guardrail
+        count: 2
+    points: 80
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    shardBombChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 14
+          of: shards
+    entities:
+      - { id: fork-11, kind: wall, shape: rect, x: 321, 'y': 394, width: 60, height: 22, brittle: true }
+      - { id: fork-12, kind: wall, shape: rect, x: 387, 'y': 394, width: 60, height: 22, brittle: true }
+      - { id: fork-13, kind: wall, shape: rect, x: 453, 'y': 394, width: 60, height: 22, brittle: true }
+      - { id: fork-14, kind: wall, shape: rect, x: 519, 'y': 394, width: 60, height: 22, brittle: true }
+      - { id: fork-21, kind: wall, shape: rect, x: 321, 'y': 424, width: 60, height: 22, brittle: true }
+      - { id: fork-22, kind: wall, shape: rect, x: 387, 'y': 424, width: 60, height: 22, brittle: true, hatch: fork }
+      - { id: fork-23, kind: wall, shape: rect, x: 453, 'y': 424, width: 60, height: 22, brittle: true, hatch: fork }
+      - { id: fork-24, kind: wall, shape: rect, x: 519, 'y': 424, width: 60, height: 22, brittle: true }
+      - { id: fork-31, kind: wall, shape: rect, x: 321, 'y': 454, width: 60, height: 22, brittle: true }
+      - { id: fork-32, kind: wall, shape: rect, x: 387, 'y': 454, width: 60, height: 22, brittle: true, hatch: fork }
+      - { id: fork-33, kind: wall, shape: rect, x: 453, 'y': 454, width: 60, height: 22, brittle: true, hatch: fork }
+      - { id: fork-34, kind: wall, shape: rect, x: 519, 'y': 454, width: 60, height: 22, brittle: true }
+      - { id: fork-41, kind: wall, shape: rect, x: 321, 'y': 484, width: 60, height: 22, brittle: true }
+      - { id: fork-42, kind: wall, shape: rect, x: 387, 'y': 484, width: 60, height: 22, brittle: true }
+      - { id: fork-43, kind: wall, shape: rect, x: 453, 'y': 484, width: 60, height: 22, brittle: true }
+      - { id: fork-44, kind: wall, shape: rect, x: 519, 'y': 484, width: 60, height: 22, brittle: true }
+    balls: []
+
+  # 16 "Memory Leak" - MEET the gravity well.
+  #
+  # The lower half of the board is a well: a ball inside it bends toward the
+  # bottom, so every pass through the lower half ends at the bricks banked
+  # along the bottom edge, twelve of them in three rows; the win is ten.
+  # The pull aims the ball for you, which is the gift, and it means the ball
+  # is never where a straight read puts it, which is the price: a fence drawn
+  # in the well meets a ball curving back into it. Fence the upper half down
+  # and the ball falls through the well sooner; or fence the well's edges
+  # and let it rattle.
+  #
+  # Tests a build: fence speed and grace (the fences drawn in the pull),
+  # Sight (the curve drawn ahead), Ice to take the dive's speed back, and a
+  # second ball. Never rotates: the pull stays screen-down while a board turns
+  # under it (types/level.ts), and here the bricks have to be under the pull.
+  #
+  # Toolbox: four standard fences and two Ice fences, which slow a ball the
+  # well keeps feeding.
+  - id: level-16
+    name: Memory Leak
+    level: 16
+    premise: "The one where the lower half pulls everything down into the bricks, so the ball keeps coming back to them and never leaves you a safe line."
+    brief:
+      action: fallIn
+      how: fenceDown
+    sizeThreshold: 15
+    timeLimit: 50
+    neverRotates: true
+    toolbox:
+      - tool: standard
+        count: 4
+      - tool: ice
+        count: 2
+    points: 85
+    variety: 0
+    randomShapes: 0
+    maxBalls: 2
+    pickupChance: 0
+    shardBombChance: 0
+    win:
+      require:
+        - kind: smashed
+          count: 10
+          of: shards
+    gravityWells:
+      - x: 45
+        'y': 450
+        width: 810
+        height: 405
+        turnRate: 3.0
+        pull: down
+    entities:
+      - { id: sink-11, kind: wall, shape: rect, x: 321, 'y': 763, width: 60, height: 22, brittle: true }
+      - { id: sink-12, kind: wall, shape: rect, x: 387, 'y': 763, width: 60, height: 22, brittle: true }
+      - { id: sink-13, kind: wall, shape: rect, x: 453, 'y': 763, width: 60, height: 22, brittle: true }
+      - { id: sink-14, kind: wall, shape: rect, x: 519, 'y': 763, width: 60, height: 22, brittle: true }
+      - { id: sink-21, kind: wall, shape: rect, x: 321, 'y': 793, width: 60, height: 22, brittle: true }
+      - { id: sink-22, kind: wall, shape: rect, x: 387, 'y': 793, width: 60, height: 22, brittle: true }
+      - { id: sink-23, kind: wall, shape: rect, x: 453, 'y': 793, width: 60, height: 22, brittle: true }
+      - { id: sink-24, kind: wall, shape: rect, x: 519, 'y': 793, width: 60, height: 22, brittle: true }
+      - { id: sink-31, kind: wall, shape: rect, x: 321, 'y': 823, width: 60, height: 22, brittle: true }
+      - { id: sink-32, kind: wall, shape: rect, x: 387, 'y': 823, width: 60, height: 22, brittle: true }
+      - { id: sink-33, kind: wall, shape: rect, x: 453, 'y': 823, width: 60, height: 22, brittle: true }
+      - { id: sink-34, kind: wall, shape: rect, x: 519, 'y': 823, width: 60, height: 22, brittle: true }
+    balls: []

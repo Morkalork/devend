@@ -78,7 +78,8 @@ continued innovation (maps 30-45: the Autoscaler and Feature Flag balls, the
 late mutators, the reshaped bosses, the late palettes and clocks), and
 **BRICKS_PLAN.md** for the brick pivot (breaking bricks at the centre of the
 game, the ladder restarted in `map.yml` and the old maps kept in
-`maps-archive.yml`; started), and
+`maps-archive.yml`; sixteen maps built, with the regrowing and the hatching
+brick in `src/lib/physics/brickTypes.ts`), and
 **CARDS_PLAN.md** for the redo of the upgrades as a card draft (one card free
 after every map, the hours spent at the shop after a boss, a build of six,
 `public/cards.yml`; the classic store and `upgrades.yml` remain behind an

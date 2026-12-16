@@ -1092,7 +1092,8 @@
       "fenceBehindDoor": "Once the ball is through, fence it in behind the door. Never draw across the door itself.",
       "shutInWithSlab": "One fence across the alcove's mouth, with the ball inside: every bounce is a hit.",
       "fenceIn": "Fence the ball in with the thing it has to break.",
-      "lockNook": "One fence across the nook's mouth, with the ball inside, ends the map."
+      "lockNook": "One fence across the nook's mouth, with the ball inside, ends the map.",
+      "claimCleared": "Break a row, then cut its ground off before the twelve seconds run. Claimed ground grows nothing back."
     },
     "readIt": "READ IT",
     "pictures": "PICTURES",
@@ -1108,7 +1109,11 @@
       "lockBall": "Fence the ball into a small pocket and it locks. A nook behind a lip, or any corner closed with two fences.",
       "lockBlast": "Fence the Payload in beside the bricks. Two seconds after it locks, it goes off and takes them.",
       "plowThrough": "The Plow does not bounce off glass. Line it up with the row: every brick it breaks slows it a step.",
-      "layTrail": "The Trailblazer leaves a fence behind it that fades. Read its path, and one cut onto the trail closes a pocket."
+      "layTrail": "The Trailblazer leaves a fence behind it that fades. Read its path, and one cut onto the trail closes a pocket.",
+      "regrowBrick": "A broken brick grows back in twelve seconds. Fence the cleared ground off before it does, or break the rest first.",
+      "throughOneWay": "The door lets a ball in and never out. Once yours is through, it stays with the bricks.",
+      "hatchBall": "Every other brick hatches a ball when it breaks. More hammers, and more bodies heading for your fence.",
+      "fallIn": "The lower half pulls the ball down into the bricks. It comes back to them on its own, and never where you expect."
     }
   },
   "boardInfo": {

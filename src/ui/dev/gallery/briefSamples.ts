@@ -47,3 +47,52 @@ export const LADDER_SAMPLE_TOOLBOX: LevelConfig = {
   ...LADDER_SAMPLE_BRICKS, id: "level-toolbox-sample", name: "Toolbox",
   toolbox: [{ tool: "standard", count: 2 }, { tool: "flare", count: 4 }, { tool: "freezeAll", count: 1 }],
 };
+
+/** Map 13's board: two rows of regrowing bricks, eight down at once to win (BRICKS_PLAN.md maps 13 to 16). */
+export const LADDER_SAMPLE_REGROW: LevelConfig = {
+  id: "level-13", name: "Flaky Tests", level: 13, sizeThreshold: 15, points: 70, timeLimit: 60,
+  premise: "The one where every brick you break grows back in twelve seconds, so you fence the cleared ground off before it does.",
+  brief: { action: "regrowBrick", how: "claimCleared" },
+  toolbox: [{ tool: "standard", count: 6 }, { tool: "tripwire", count: 2 }],
+  win: { require: [{ kind: "smashed", count: 7, of: "shards" }] },
+  entities: [165, 668].flatMap(y => [255, 321, 387, 453, 519, 585].map(x => ({ id: `r-${x}-${y}`, kind: "wall", shape: "rect", x, y, width: 60, height: 22, brittle: true, regrow: 12 }))),
+} as unknown as LevelConfig;
+
+/** Map 14's board: a membrane for a door, nine bricks in the vault, seven to win. */
+export const LADDER_SAMPLE_ONEWAY: LevelConfig = {
+  id: "level-14", name: "Read Only", level: 14, sizeThreshold: 15, points: 75, timeLimit: 60,
+  premise: "The one where the vault's door only opens inward, so once your ball is in it stays with the bricks until they are gone.",
+  brief: { action: "throughOneWay", how: "fenceDown" },
+  toolbox: [{ tool: "standard", count: 5 }, { tool: "freezeAll", count: 1 }],
+  win: { require: [{ kind: "smashed", count: 7, of: "shards" }] },
+  entities: [
+    { id: "jamb-top", kind: "wall", shape: "rect", x: 560, y: 45, width: 26, height: 345 },
+    { id: "jamb-bottom", kind: "wall", shape: "rect", x: 560, y: 510, width: 26, height: 345 },
+    { id: "membrane", kind: "wall", shape: "rect", x: 560, y: 390, width: 26, height: 120, oneWay: "right" },
+    ...[630, 696, 762].flatMap(x => [420, 450, 480].map(y => ({ id: `v-${x}-${y}`, kind: "wall", shape: "rect", x, y, width: 60, height: 22, brittle: true }))),
+  ],
+} as unknown as LevelConfig;
+
+/** Map 15's board: a block of sixteen, the four at its heart hatching a ball each. */
+export const LADDER_SAMPLE_HATCH: LevelConfig = {
+  id: "level-15", name: "Fork Bomb", level: 15, sizeThreshold: 15, points: 80, timeLimit: 30,
+  premise: "The one where the bricks at the heart of the block hatch a ball each when they break, so the swarm that clears the board is the swarm that eats your fences.",
+  brief: { action: "hatchBall", how: "fenceDown" },
+  toolbox: [{ tool: "standard", count: 5 }, { tool: "guardrail", count: 2 }],
+  win: { require: [{ kind: "smashed", count: 14, of: "shards" }] },
+  entities: [321, 387, 453, 519].flatMap((x, c) => [394, 424, 454, 484].map((y, r) => ({
+    id: `f-${x}-${y}`, kind: "wall", shape: "rect", x, y, width: 60, height: 22, brittle: true,
+    ...((c === 1 || c === 2) && (r === 1 || r === 2) ? { hatch: "fork" } : {}),
+  }))),
+} as unknown as LevelConfig;
+
+/** Map 16's board: a well over the lower half, twelve bricks along the bottom, ten to win. */
+export const LADDER_SAMPLE_WELL: LevelConfig = {
+  id: "level-16", name: "Memory Leak", level: 16, sizeThreshold: 15, points: 85, timeLimit: 50, neverRotates: true,
+  premise: "The one where the lower half pulls everything down into the bricks, so the ball keeps coming back to them and never leaves you a safe line.",
+  brief: { action: "fallIn", how: "fenceDown" },
+  toolbox: [{ tool: "standard", count: 4 }, { tool: "ice", count: 2 }],
+  win: { require: [{ kind: "smashed", count: 10, of: "shards" }] },
+  gravityWells: [{ x: 45, y: 450, width: 810, height: 405, turnRate: 3, pull: "down" }],
+  entities: [321, 387, 453, 519].flatMap(x => [763, 793, 823].map(y => ({ id: `s-${x}-${y}`, kind: "wall", shape: "rect", x, y, width: 60, height: 22, brittle: true }))),
+} as unknown as LevelConfig;

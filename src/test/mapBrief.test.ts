@@ -52,6 +52,11 @@ describe("every ladder map has a brief that matches its board", () => {
     if (a === "breakSlab") expect(ents.some(e => e.breakable && !e.brittle)).toBe(true);
     if (a === "breakBrick") expect(ents.some(e => e.brittle)).toBe(true);
     if (a === "breakCore") expect(level.boss).toBeDefined();
+    const more = ents as { regrow?: number; hatch?: string; oneWay?: string }[];
+    if (a === "regrowBrick") expect(more.some(e => e.regrow)).toBe(true);
+    if (a === "hatchBall") expect(more.some(e => e.hatch)).toBe(true);
+    if (a === "throughOneWay") expect(more.some(e => e.oneWay)).toBe(true);
+    if (a === "fallIn") expect((level.gravityWells?.length ?? 0) > 0).toBe(true);
   });
 
   it("guesses the same action from the board when a map says nothing", () => {

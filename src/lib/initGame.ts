@@ -875,6 +875,9 @@ export function createInitialGameData(
               fenceStyle: !!entity.fence,
               chest: !!entity.chest,
               chestRewards: entity.chestRewards,
+              // The brick types (physics/brickTypes.ts): regrows, hatches.
+              ...(Number.isFinite(entity.regrow) && (entity.regrow as number) > 0 ? { regrowSeconds: entity.regrow } : {}),
+              ...(entity.hatch ? { hatch: entity.hatch } : {}),
               // The hull round the bomb (lib/bombCore.ts). A one-hit box has no
               // hull to chip: its bomb shows from the start.
               ...(bomb ? { bomb: true, bombExposeAt: bombExposeAt(maxHits), bombExposed: bombExposeAt(maxHits) <= 0 } : {}),

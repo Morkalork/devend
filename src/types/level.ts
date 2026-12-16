@@ -225,6 +225,22 @@ export interface WallEntity extends BaseEntity, BendShapeFields {
    * Empty or absent leaves an ordinary solid wall.
    */
   passTypes?: string[];
+  // ── Brick types (BRICKS_PLAN.md, maps 13 and 15) ──────────────────────────
+  /**
+   * REGROWING brick: this many seconds after it breaks it stands again, hits
+   * and all, unless the ground it stood on has been claimed by then (a brick
+   * never regrows on the player's ground, or on top of a ball, which only
+   * delays it). A regrown brick is no longer counted as smashed, so a win
+   * counted in bricks is a count of bricks DOWN AT ONCE. Any breakable may
+   * carry it; the ladder puts it on glass.
+   */
+  regrow?: number;
+  /**
+   * HATCHING brick: when it breaks, a ball of this type (balls.yml) is born
+   * where it stood, loose, nobody's, on top of whatever the player brought.
+   * More hammers for the bricks, more balls to run into a growing fence.
+   */
+  hatch?: string;
 }
 
 // Combined entity type with shape
@@ -371,13 +387,18 @@ export type BriefAction =
   | "lockBall"     // a fence shuts a ball in a nook and it locks
   | "lockBlast"    // the Payload guest: locked beside the bricks, its fuse runs, the blast takes them
   | "plowThrough"  // the Plow guest: straight through a row of bricks, slower with each
-  | "layTrail";    // the Trailblazer guest: its trail behind it, one cut closes a pocket on it
+  | "layTrail"     // the Trailblazer guest: its trail behind it, one cut closes a pocket on it
+  | "regrowBrick"  // a brick breaks, and grows back where it stood
+  | "throughOneWay" // a ball passes the membrane into the vault and cannot come back out
+  | "hatchBall"    // a brick breaks and a ball is born where it stood
+  | "fallIn";      // the well bends the ball down into the bricks
 export type BriefHow =
   | "fenceDown"        // fence empty board away so the ball comes back sooner
   | "fenceBehindDoor"  // fence the ball in once it is through the door
   | "shutInWithSlab"   // one fence across an alcove's mouth, the ball inside with the slab
   | "fenceIn"          // fence the ball in with the thing it has to break
-  | "lockNook";        // the one-fence nook that ends the map
+  | "lockNook"         // the one-fence nook that ends the map
+  | "claimCleared";    // cut the cleared ground off before the bricks grow back
 export interface MapBrief {
   action: BriefAction;
   how: BriefHow;

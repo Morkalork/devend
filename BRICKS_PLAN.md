@@ -256,6 +256,93 @@ Par went with step 5 of the toolbox (2026-12-10): no ladder map carries
 are gone from the ticket and the top bar's panel. The counts in the table
 above are the budget now.
 
+## Maps 13 to 16: four more Meets (2026-12-16)
+
+Four maps after the guests, each the only new thing on its board, two of them
+new to the engine and two brought over from the archive's grammar
+(MAP_DESIGN_GUIDELINES.md section 2: a family's first member costs a teaching
+map; its siblings cost less).
+
+**13. Flaky Tests.** MEET the regrowing brick (`regrow: 12` on a wall entity,
+`physics/brickTypes.ts`). Two rows of six bricks, one along the top of the
+room and one along the bottom, the ball between them. A broken brick stands
+again twelve seconds later, hits and all, and a regrown brick is not counted
+(`smashCounts` reads the `destroyed` flag), so the win, seven of twelve, is a
+count of bricks DOWN AT ONCE. A brick never grows back on claimed ground, so
+the fence's second job here is to break a row and cut its ground off before
+the twelve seconds run; the standing bricks on that side are buried, which
+the five spare allow. The other answer is speed: two balls, or one fenced into a
+short room. The regrowth rides the boss's Patch (`restoreBrick`: never on a
+ball, never on the player's ground) with a timer per brick, set in the destroy
+pass and ticked every physics step in both loops. Sixty seconds, points 70;
+six standard fences and two Tripwires. Drawn first at ten seconds, eight of
+twelve and five fences: the six players' Casual won 5% of attempts, out of
+tools, because a counting bot claims both rows' ground before it has broken
+them and is left with a strip of nothing to hit, which is the map's own
+lesson misread, so the window, the count and the hand all gave a little.
+
+**14. Read Only.** MEET the one-way membrane, a wall the archive already had
+(`oneWay` on a wall entity, `physics/obstacleRules.ts`). Map 7's wall down
+the board with a membrane for a door: a ball heading into the vault passes, a
+ball heading out bounces. Nine bricks against the vault's far wall, seven to
+win. The vault is a pocket that seals itself, so the fence's job is on the
+near side: drive the ball at the door, or shrink the room until it finds the
+door on its own. Sixty seconds, points 75; five standard fences and a Freeze
+All (four read 38% for Casual, out of tools). Dealt in four rotations: the
+membrane's bearing turns with the map.
+
+**15. Fork Bomb.** MEET the hatching brick (`hatch: fork` on a wall entity,
+`physics/brickTypes.ts`). A block of sixteen in the middle of an open board,
+and the four at its heart hatch a ball each when they break: a plain loose
+ball (`balls.yml` `fork`, a guest type no map deals), nobody's, born where the
+brick stood with the breaker's size and speed, heading away from it. The
+outer twelve are the way in, so the swarm arrives in the second half of the
+map, when the fences are already drawn close. Fourteen of the sixteen in
+thirty seconds, points 80; five standard fences and two Guardrails. Drawn
+first as a checkerboard of eight hatchers at twelve of sixteen in fifty
+seconds: the plain bot cleared it in eight seconds, and at four hatchers,
+fourteen and forty it still took fifteen; the bot never runs a ball into its
+own fence, which is the risk the map is about, so its read of this map is a
+floor, and the clock was cut to thirty for the player who does.
+
+**16. Memory Leak.** MEET the gravity well, the archive's (`gravityWells`,
+`physics/gravityWells.ts`). The lower half of the board pulls down, and
+twelve bricks are banked along the bottom edge in three rows, ten to win.
+Every pass through the lower half ends at the bricks, which is the gift, and
+the ball is never where a straight read puts it, which is the price. Never
+rotates: the pull stays screen-down while a board turns under it, and here
+the bricks have to be under the pull. Fifty seconds, points 85; four standard
+fences and two Ice fences.
+
+Each map has a brief of its own (`regrowBrick` with the new how
+`claimCleared`, `throughOneWay`, `hatchBall`, `fallIn`: `mapBriefScenes.ts`,
+words in all four languages), and the brief's guess from the board names each
+mechanic before the plain brick (`briefOf`). The Map Builder edits both brick
+types (EntityPanel: "Regrows after", "Hatches a ball", the latter from the
+guest catalogue). Tests: `brickTypes.test.ts`, `ladderThirteenToSixteen.test.ts`.
+
+The plain bot (one ball with weight 1, then two balls; 16 seeds; freezes on):
+
+| Map | One ball | Two balls | Losses |
+|---|---|---|---|
+| 13 | 7 of 16, wins at 29 s | 12 of 16 | out of tools, buried bricks |
+| 14 | 10 of 16, wins at 30 s | 12 of 16 | out of tools, the clock |
+| 15 | 14 of 16, wins at 15 s | 15 of 16 | one buried |
+| 16 | 7 of 16, wins at 15 s | 14 of 16 | out of tools |
+
+The six players (practice, no par, every player through maps 1-16, 20 runs),
+after map 13 eased to twelve seconds, seven of twelve and six fences and map
+14 got its fifth fence:
+
+| Map | Casual | Best | Top loss | Pay | Checklist |
+|---|---|---|---|---|---|
+| 13 Flaky Tests | 18% of attempts, 45% of maps | Fleet 74% (100% of maps) | out of tools 79% | 95h | too hard for the Casual bot, which claims a row's ground before it has broken it and is left with nothing to hit; the build gap is the widest on the ladder, which is the map's claim; read it by hand before moving it again |
+| 14 Read Only | 45% | Super Ball 64% | out of tools 69% | 104h | five points under the band; the bot herds nothing, so the door is luck for it |
+| 15 Fork Bomb | 80% | Fleet 95% | out of tools 65% | 111h | meets all |
+| 16 Memory Leak | 74% | Fleet 87% | out of tools 97% | 117h | one knob: out of tools |
+
+Maps won per player over the sixteen: 13.9 to 15.6, Casual 14.3.
+
 ## The balls are the player's
 
 Decided 2026-11-22 (BALL_TREE_PLAN.md, the upgrade tree that replaces the
@@ -384,5 +471,5 @@ is gone is dropped (`fenceSurvivesRebuild.test.ts`).
 
 - Whether "cut the board down to X%" stays a goal on most maps or steps back.
 - The slingshot as a standing tool, and where on the ladder it arrives.
-- Brick types (armoured, explosive, regenerating) and the cards for them.
+- Brick types: the regrowing and the hatching brick are built (maps 13 and 15); an armoured one, and cards for any of them, are not.
 - Scoring: breaking as a main source of pay, not a side bonus.

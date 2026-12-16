@@ -13,8 +13,8 @@ import type { TFunction } from "i18next";
 import type { BriefAction, BriefHow, LevelConfig, MapBrief } from "@/types/level";
 import type { WinCondition, WinSpec } from "@/types/winSpec";
 
-export const BRIEF_ACTIONS: readonly BriefAction[] = ["breakBrick", "breakSlab", "throughDoor", "bounceKick", "breakCore", "hitBomb", "lockBall", "lockBlast", "plowThrough", "layTrail"];
-export const BRIEF_HOWS: readonly BriefHow[] = ["fenceDown", "fenceBehindDoor", "shutInWithSlab", "fenceIn", "lockNook"];
+export const BRIEF_ACTIONS: readonly BriefAction[] = ["breakBrick", "breakSlab", "throughDoor", "bounceKick", "breakCore", "hitBomb", "lockBall", "lockBlast", "plowThrough", "layTrail", "regrowBrick", "throughOneWay", "hatchBall", "fallIn"];
+export const BRIEF_HOWS: readonly BriefHow[] = ["fenceDown", "fenceBehindDoor", "shutInWithSlab", "fenceIn", "lockNook", "claimCleared"];
 
 /** What a goal panel pictures. */
 export type BriefGoalKind = "brick" | "slab" | "lock" | "claim" | "zone" | "other";
@@ -31,7 +31,7 @@ export interface BriefGoal {
   condition: WinCondition;
 }
 
-type Ent = { kind?: string; brittle?: boolean; breakable?: boolean; chest?: boolean; bouncer?: boolean; bomb?: boolean };
+type Ent = { kind?: string; brittle?: boolean; breakable?: boolean; chest?: boolean; bouncer?: boolean; bomb?: boolean; regrow?: number; hatch?: string; oneWay?: string };
 
 const entities = (level: Pick<LevelConfig, "entities">): Ent[] => (level.entities ?? []) as unknown as Ent[];
 const isShard = (e: Ent) => e.brittle === true;
@@ -90,7 +90,7 @@ export function briefGoals(spec: WinSpec, level: Pick<LevelConfig, "entities">):
  * bricks is a door; bumpers kick; slabs crack; bricks break; and a map with
  * none of those is about the lock.
  */
-export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" | "win" | "guest">): MapBrief {
+export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" | "win" | "guest" | "gravityWells">): MapBrief {
   if (level.brief) {
     return level.brief;
   }
@@ -106,6 +106,16 @@ export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" |
     action = "layTrail";
   } else if (level.boss) {
     action = "breakCore";
+  // The brick types and the board's own machines come before the plain brick
+  // (BRICKS_PLAN.md maps 13 to 16): each is the map's statement.
+  } else if (has(e => typeof e.regrow === "number" && e.regrow > 0)) {
+    action = "regrowBrick";
+  } else if (has(e => typeof e.hatch === "string" && e.hatch !== "")) {
+    action = "hatchBall";
+  } else if (has(e => e.oneWay !== undefined) && has(e => isShard(e) || isMonolith(e))) {
+    action = "throughOneWay";
+  } else if ((level.gravityWells?.length ?? 0) > 0 && has(e => isShard(e) || isMonolith(e))) {
+    action = "fallIn";
   } else if (has(e => e.bomb === true && e.brittle === true)) {
     action = "hitBomb";
   } else if (has(e => e.kind === "mover") && has(e => isShard(e) || isMonolith(e))) {
@@ -117,7 +127,7 @@ export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" |
   } else if (has(isShard)) {
     action = "breakBrick";
   }
-  const how: BriefHow = action === "lockBall" ? "lockNook" : action === "throughDoor" ? "fenceBehindDoor" : action === "breakSlab" ? "shutInWithSlab" : action === "lockBlast" ? "fenceIn" : "fenceDown";
+  const how: BriefHow = action === "lockBall" ? "lockNook" : action === "throughDoor" ? "fenceBehindDoor" : action === "breakSlab" ? "shutInWithSlab" : action === "lockBlast" ? "fenceIn" : action === "regrowBrick" ? "claimCleared" : "fenceDown";
   return { action, how };
 }
 
@@ -148,6 +158,7 @@ export function goalFigure(goal: BriefGoal): { big: string; small: string } {
 export const ACTION_PERIOD: Record<BriefAction, number> = {
   breakBrick: 2.6, breakSlab: 3.9, throughDoor: 3.2, bounceKick: 2.8, breakCore: 3.4, hitBomb: 3.0, lockBall: 6.0,
   lockBlast: 4.4, plowThrough: 3.4, layTrail: 4.2,
+  regrowBrick: 4.6, throughOneWay: 4.0, hatchBall: 3.2, fallIn: 3.4,
 };
 
 export const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
@@ -182,4 +193,12 @@ export const ACTION_HITS: Record<BriefAction, number[]> = {
   plowThrough: [0.3, 0.5, 0.72],
   // The cut lands on the trail and the pocket above it is claimed.
   layTrail: [0.68],
+  // The brick breaks, then grows back.
+  regrowBrick: [0.3, 0.78],
+  // Through the membrane, then the brick behind it.
+  throughOneWay: [0.42, 0.74],
+  // The brick breaks and the hatchling is born.
+  hatchBall: [0.4],
+  // The ball enters the well and bends down into the brick.
+  fallIn: [0.72],
 };

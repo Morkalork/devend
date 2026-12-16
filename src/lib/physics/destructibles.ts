@@ -35,6 +35,7 @@ import { spawnRubble } from "@/lib/physics/rubble";
 import { makeChestLoot } from "@/lib/chests";
 import { rollCappedAbilityReward } from "@/lib/abilities";
 import { Polygon, pointInPolygon, polygonCentroid, pointToSegmentDistance } from "@/lib/polygon";
+import { hatchFromBrick, scheduleRegrowth } from "@/lib/physics/brickTypes";
 import {
   CellState,
   restoreCells,
@@ -1170,6 +1171,12 @@ export function processDestroysFn(
     opened += detachObstacle(game, d.id, poly);
     if (d.brittle) {
       brickWent = true;
+    }
+    // The brick types (physics/brickTypes.ts): a regrowing brick books its
+    // return, a hatching brick gives birth where it stood.
+    scheduleRegrowth(d, now);
+    if (d.kind === 'breakable' && d.hatch) {
+      hatchFromBrick(game, d, now);
     }
 
     if (d.kind === 'mirror') {

@@ -1989,6 +1989,8 @@ export function GameCanvas({
           onFenceBroke: () => { playFenceBreakSound(); vibrateFenceBreak(); },
         }),
       expireTrails: () => expireTrails(game, simNow(), { repaintRegionCanvas, setRemainingPercent }),
+      // A regrown brick is back in the static layer (physics/brickTypes.ts).
+      onBrickRegrown: repaintRegionCanvas,
       settleLaunchers: () =>
         dematerializeArmedLaunchers(game, { repaintRegionCanvas, setRemainingPercent }, simNow()),
       squashBugs: () => {

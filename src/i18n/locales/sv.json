@@ -2075,6 +2075,10 @@
       "trailblazer": {
         "name": "Spårläggare",
         "description": "Lägger ett staket bakom sig som bleknar på några sekunder. Stäng en ficka på dess spår med ett enda snitt."
+      },
+      "fork": {
+        "name": "Förgrening",
+        "description": "Kläckt ur en tegelsten. Ingens, lös och i vägen för dina staket."
       }
     },
     "bugs": {
@@ -2398,20 +2402,20 @@
         "premise": "Den där sju staket är för få för brädet på egen hand, så du rider på Spårläggarens spår och stänger dina fickor på det."
       },
       "level-13": {
-        "name": "Code Review",
-        "premise": "Den där lådan står där inget rakt staket kan stänga den, och spegeln böjer ditt snitt runt den."
+        "name": "Flaky tests",
+        "premise": "Den där varje tegelsten du krossar växer tillbaka på tolv sekunder, så du stängslar in den rensade marken innan den gör det."
       },
       "level-14": {
-        "name": "Driftstopp",
-        "premise": "Den där rummet vrids ett kvarts varv var tionde sekund, och nedåt följer med."
+        "name": "Skrivskyddad",
+        "premise": "Den där valvets dörr bara öppnas inåt, så när din boll väl är inne stannar den hos tegelstenarna tills de är borta."
       },
       "level-15": {
-        "name": "Standup",
-        "premise": "Den där en gravitationsbrunn släpper bollar ner i koppen som vinsten kräver, om du stänger locket i tid."
+        "name": "Fork bomb",
+        "premise": "Den där varannan tegelsten kläcker en boll när den går sönder, så svärmen som rensar brädet är svärmen som äter dina staket."
       },
       "level-16": {
-        "name": "Tech Debt",
-        "premise": "Den där pelarna i avdelaren försvinner i en cykel, och vinsten vill ha en boll inlåst på var sida."
+        "name": "Minnesläcka",
+        "premise": "Den där nedre halvan drar ner allt i tegelstenarna, så bollen kommer tillbaka till dem gång på gång och aldrig lämnar dig en säker linje."
       },
       "level-17": {
         "name": "Deprecation",
@@ -2997,7 +3001,8 @@
       "fenceBehindDoor": "När bollen är igenom, staketa in den bakom dörren. Dra aldrig över själva dörren.",
       "shutInWithSlab": "Ett staket över nischens mynning, med bollen inuti: varje studs är en träff.",
       "fenceIn": "Staketa in bollen med det den ska krossa.",
-      "lockNook": "Ett staket över hörnets mynning, med bollen inuti, avslutar banan."
+      "lockNook": "Ett staket över hörnets mynning, med bollen inuti, avslutar banan.",
+      "claimCleared": "Krossa en rad och skär av dess mark innan tolv sekunder gått. På tagen mark växer inget tillbaka."
     },
     "readIt": "LÄS",
     "pictures": "BILDER",
@@ -3013,7 +3018,11 @@
       "lockBall": "Staketa in bollen i en liten ficka så låses den. En nisch bakom en kant, eller vilket hörn som helst stängt med två staket.",
       "lockBlast": "Staketa in Lasten intill tegelstenarna. Två sekunder efter låset smäller den och tar dem med sig.",
       "plowThrough": "Plogen studsar inte mot glas. Rikta den längs raden: varje tegelsten den krossar saktar ner den ett steg.",
-      "layTrail": "Spårläggaren lämnar ett staket efter sig som bleknar. Läs dess väg, och ett snitt mot spåret stänger en ficka."
+      "layTrail": "Spårläggaren lämnar ett staket efter sig som bleknar. Läs dess väg, och ett snitt mot spåret stänger en ficka.",
+      "regrowBrick": "En krossad tegelsten växer tillbaka på tolv sekunder. Stängsla in den rensade marken innan dess, eller krossa resten först.",
+      "throughOneWay": "Dörren släpper in en boll men aldrig ut. När din väl är igenom stannar den hos tegelstenarna.",
+      "hatchBall": "Varannan tegelsten kläcker en boll när den går sönder. Fler hammare, och fler kroppar på väg mot ditt staket.",
+      "fallIn": "Nedre halvan drar ner bollen i tegelstenarna. Den kommer tillbaka till dem av sig själv, och aldrig där du väntar dig."
     }
   },
   "boardInfo": {

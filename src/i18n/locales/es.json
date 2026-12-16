@@ -2075,6 +2075,10 @@
       "trailblazer": {
         "name": "Rastreadora",
         "description": "Deja tras de sí una valla que se desvanece en unos segundos. Cierra un hueco sobre su rastro con un solo corte."
+      },
+      "fork": {
+        "name": "Bifurcación",
+        "description": "Nacida de un ladrillo. De nadie, suelta y en medio de tus vallas."
       }
     },
     "bugs": {
@@ -2398,20 +2402,20 @@
         "premise": "Aquel en el que siete vallas son pocas para el tablero a solas, así que sigues el rastro de la Rastreadora y cierras tus huecos sobre él."
       },
       "level-13": {
-        "name": "Code Review",
-        "premise": "En la que la caja está donde ninguna valla recta la cierra, y el espejo dobla tu corte para rodearla."
+        "name": "Pruebas inestables",
+        "premise": "Aquel en el que cada ladrillo que rompes vuelve a crecer en doce segundos, así que vallas el suelo despejado antes de que lo haga."
       },
       "level-14": {
-        "name": "Caída",
-        "premise": "En la que la sala gira un cuarto cada diez segundos y el abajo gira con ella."
+        "name": "Solo lectura",
+        "premise": "Aquel en el que la puerta de la cámara solo se abre hacia dentro, así que una vez que tu bola entra se queda con los ladrillos hasta acabar con ellos."
       },
       "level-15": {
-        "name": "Standup",
-        "premise": "En la que un pozo de gravedad deja caer bolas en la copa que pide la victoria, si cierras la tapa a tiempo."
+        "name": "Bomba fork",
+        "premise": "Aquel en el que uno de cada dos ladrillos suelta una bola al romperse, así que el enjambre que limpia el tablero es el que se come tus vallas."
       },
       "level-16": {
-        "name": "Tech Debt",
-        "premise": "En la que los pilares del tabique desaparecen por ciclos, y para ganar hay que sellar una bola a cada lado."
+        "name": "Fuga de memoria",
+        "premise": "Aquel en el que la mitad inferior lo arrastra todo hacia los ladrillos, así que la bola vuelve a ellos una y otra vez y nunca te deja una línea segura."
       },
       "level-17": {
         "name": "Deprecation",
@@ -2997,7 +3001,8 @@
       "fenceBehindDoor": "Cuando la bola haya pasado, enciérrala detrás de la puerta. Nunca traces sobre la puerta.",
       "shutInWithSlab": "Una valla en la boca del nicho, con la bola dentro: cada rebote es un golpe.",
       "fenceIn": "Encierra la bola con lo que tiene que romper.",
-      "lockNook": "Una valla en la boca del rincón, con la bola dentro, termina el mapa."
+      "lockNook": "Una valla en la boca del rincón, con la bola dentro, termina el mapa.",
+      "claimCleared": "Rompe una fila y corta su suelo antes de que pasen los doce segundos. En suelo reclamado no vuelve a crecer nada."
     },
     "readIt": "LÉELO",
     "pictures": "IMÁGENES",
@@ -3013,7 +3018,11 @@
       "lockBall": "Encierra la bola en un hueco pequeño y queda bloqueada. Un rincón tras un saliente, o cualquier esquina cerrada con dos vallas.",
       "lockBlast": "Encierra la Carga junto a los ladrillos. Dos segundos después de quedar bloqueada estalla y se los lleva.",
       "plowThrough": "El Arado no rebota en el cristal. Alinéalo con la fila: cada ladrillo que rompe lo frena un paso.",
-      "layTrail": "La Rastreadora deja tras de sí una valla que se desvanece. Lee su camino y un solo corte sobre el rastro cierra un hueco."
+      "layTrail": "La Rastreadora deja tras de sí una valla que se desvanece. Lee su camino y un solo corte sobre el rastro cierra un hueco.",
+      "regrowBrick": "Un ladrillo roto vuelve a crecer en doce segundos. Valla el suelo despejado antes de que lo haga, o rompe el resto primero.",
+      "throughOneWay": "La puerta deja entrar una bola y nunca salir. Una vez dentro, la tuya se queda con los ladrillos.",
+      "hatchBall": "Uno de cada dos ladrillos suelta una bola al romperse. Más martillos, y más cuerpos camino de tu valla.",
+      "fallIn": "La mitad inferior tira de la bola hacia los ladrillos. Vuelve a ellos sola, y nunca por donde esperas."
     }
   },
   "boardInfo": {
