@@ -27,7 +27,7 @@ levels:
   # and get paid, which teaches pocket size better than any explanation.
   # Heights (3D board, objectRise.ts): the doorway is the map, so its jambs stand tall; the nook's lip sits low, the invitation to seal.
   #
-  # Par 5 and points 8 (were 3 and 5), so a first run can buy something
+  # Par 5 and points 5 (were 3 and 5; 8 for a while), so a first run can buy something
   # after it (BOT_PLAYERS.md). Pay holds while a player is within two fences
   # of par and falls off a cliff at three over (the base is cut to a fifth and
   # the space bonus goes): at par 3 a beginner drawing six fences was paid 9h,
@@ -45,7 +45,7 @@ levels:
     toolbox:
       - tool: standard
         count: 7
-    points: 8
+    points: 5
     variety: 0
     randomShapes: 0
     maxBalls: 1
@@ -119,9 +119,11 @@ levels:
   # What a build buys here: fence speed (Fast Compile) against the clock, and
   # grace for fences drawn close to a ball that stays near the block.
   #
-  # Pays more than map 1 (points 22 against 8): it is the harder map. At 5 it
-  # paid 12h at par, less than the map before it; 22 keeps it above map 1
-  # after map 1's own retune.
+  # Pays more than map 1 (points 12 against 5): it is the harder map. At 5 it
+  # paid 12h at par, less than the map before it. It was 22 for a while, part
+  # of the base pay drift the 2026-12-19 rebalance undid (BRICKS_PLAN.md,
+  # "The hour economy"): the base is the tree's scale again, 5 to 31 across
+  # the ladder, and a map's pay is the base plus what the axes bank.
   #
   # Measured (BOT_PLAYERS.md, the six players in practice, 30 runs each, par
   # +60 so the bot's pay reads as a tidy player's): the Casual player wins 59%
@@ -155,7 +157,7 @@ levels:
         count: 5
       - tool: tripwire
         count: 2
-    points: 22
+    points: 12
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -453,7 +455,7 @@ levels:
         count: 5
       - tool: flare
         count: 3
-    points: 40
+    points: 13
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -646,7 +648,7 @@ levels:
         count: 7
       - tool: freezeAll
         count: 2
-    points: 40
+    points: 17
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -846,7 +848,7 @@ levels:
         count: 5
       - tool: magnet
         count: 2
-    points: 40
+    points: 15
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -1123,7 +1125,7 @@ levels:
         count: 4
       - tool: tripwire
         count: 2
-    points: 40
+    points: 18
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -1278,7 +1280,7 @@ levels:
         count: 4
       - tool: ice
         count: 2
-    points: 45
+    points: 18
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -1396,7 +1398,7 @@ levels:
         count: 2
       - tool: freezeAll
         count: 1
-    points: 50
+    points: 19
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -1572,7 +1574,7 @@ levels:
         count: 4
       - tool: freezeAll
         count: 1
-    points: 55
+    points: 19
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -1704,7 +1706,7 @@ levels:
         count: 4
       - tool: flare
         count: 2
-    points: 60
+    points: 20
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -1862,7 +1864,7 @@ levels:
     toolbox:
       - tool: standard
         count: 7
-    points: 65
+    points: 20
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -1929,7 +1931,7 @@ levels:
         count: 6
       - tool: tripwire
         count: 2
-    points: 70
+    points: 23
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -1989,7 +1991,7 @@ levels:
         count: 5
       - tool: freezeAll
         count: 1
-    points: 75
+    points: 24
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -2070,7 +2072,7 @@ levels:
         count: 5
       - tool: guardrail
         count: 2
-    points: 80
+    points: 25
     variety: 0
     randomShapes: 0
     maxBalls: 2
@@ -2133,7 +2135,7 @@ levels:
         count: 4
       - tool: ice
         count: 2
-    points: 85
+    points: 31
     variety: 0
     randomShapes: 0
     maxBalls: 2

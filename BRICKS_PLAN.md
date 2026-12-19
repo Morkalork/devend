@@ -355,6 +355,57 @@ after map 13 eased to twelve seconds, seven of twelve and six fences and map
 
 Maps won per player over the sixteen: 13.9 to 15.6, Casual 14.3.
 
+## The hour economy, rebalanced (2026-12-19)
+
+Reported with a screenshot of the tree stage after map 8: 350 hours in hand
+with upgrades already bought, every rank-one rung priced at 15h. The tree's
+prices (tree.yml, BALL_TREE_PLAN.md section 11) are anchored on a map paying
+about 16h ordinary, 34h good and 47h flawless, so a map buys one cheap thing
+and a second ball at 100h is four maps saved whole. The ladder had drifted
+off that anchor: a map's base pay (`points`) is added on top of the axes, and
+while the archive's maps all carried 5h, the brick ladder's grew to 40h by
+map 4 and 85h by map 16, so by map 8 a player had earned about 320h and the
+tree had nothing left to make them choose. The per-map "points N" figures in
+the notes above are superseded by the table below.
+
+Measured first (six players, 20 runs, before the change): a bot's pay was the
+base plus 7 to 20h from the axes on an ordinary build and up to 45h late with
+Worth rungs and the office's multipliers; a run earned 880 to 1220h over
+sixteen maps and the greediest buyers still ended with 120 to 540h unspent.
+On a brick map the axes bank little (the win is smashing, which pays through
+Engagement, and the lock lanes stay quiet), so the base carries most of the
+pay and has to carry the ordering too.
+
+The one lever: the base is the tree's scale again, 5 to 31 across the
+ladder, shaped so pay follows difficulty with what each map's axes bank. The
+tree's prices, the axes' ceilings, the Sprint Planning start of 30h,
+interest capped at 10h and the certificates were already at this scale and
+are unchanged. Map 1 is the archive's 5 again (pinned in
+`brickLadder.test.ts`); with the lock pay the tutorial banks it pays about
+19h, a Junior root and change.
+
+| Map | Base | Pay (Casual) | Map | Base | Pay (Casual) |
+|---|---|---|---|---|---|
+| 1 | 5 | 19h | 9 | 19 | 28h |
+| 2 | 12 | 19h | 10 | 19 | 27h |
+| 3 | 10 | 27h | 11 | 20 | 29h |
+| 4 | 13 | 21h | 12 | 20 | 20h |
+| 5 | 17 | 25h | 13 | 23 | 35h |
+| 6 | 15 | 21h | 14 | 24 | 40h |
+| 7 | 18 | 27h | 15 | 25 | 41h |
+| 8 | 18 | 25h | 16 | 31 | 49h |
+
+After (six players, 20 runs, maps 1 to 16): a run earns 400 to 500h (Fleet
+442, Super Ball 402, Fence Engineer 463, Overtime Earner 502, Safe Hands
+410, Casual 435), about 170h by map 8, and every player ends within 50 to
+90h of spent out. Fleet reaches its second ball and ends with 2.1 balls on
+average (was 3.0 by map 16; the third ball at 150h is a late goal now), Super
+Ball holds 5.8 rungs on its one ball (was 8.3). Difficulty did not move:
+maps won 15.7 / 15.6 / 15.2 / 14.9 / 13.4 / 14.3 of 16 against 15.6 / 15.6 /
+15.4 / 15.2 / 13.9 / 14.3 before, Casual 56% of attempts against 55%, and no
+map pays less than an easier one. The checklist's other misses (maps 2, 3, 7,
+9 and 13 under the band, 12 over it) are the ones already on the Open list.
+
 ## The balls are the player's
 
 Decided 2026-11-22 (BALL_TREE_PLAN.md, the upgrade tree that replaces the

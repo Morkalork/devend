@@ -69,7 +69,9 @@ describe("the new ladder", () => {
     // Par is retired on the ladder (TOOLBOX_PLAN.md step 5); the archive keeps its own.
     expect(now.expectedCuts).toBeUndefined();
     expect(old.expectedCuts).toBe(3);
-    expect(now.points).toBe(8);
+    // The base is the archive's 5 again (2026-12-19): with the lock pay the
+    // tutorial banks it pays about 19h, a Junior root and change.
+    expect(now.points).toBe(5);
   });
 });
 
