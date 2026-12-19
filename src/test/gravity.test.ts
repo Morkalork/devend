@@ -15,12 +15,12 @@
  */
 import { describe, it, expect, vi } from "vitest";
 vi.mock("@/lib/gameAudio", () => ({
-  playBallLockSound: () => {}, playWallHitSound: () => {}, playBallCollideSound: () => {},
+  playBallLockSound: () => {}, playBouncerKickSound: () => {}, playWallHitSound: () => {}, playBallCollideSound: () => {},
   playFenceBreakSound: () => {}, playDeathSound: () => {}, playCutClaimedSound: () => {},
   playLevelCompleteSound: () => {}, playBossChargeSound: () => {}, playPickupClaimedSound: () => {},
 }));
 vi.mock("@/lib/gameHaptics", () => ({
-  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {},
+  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {},
 }));
 import {
   DEFAULT_GRAVITY, normaliseGravity, gravityPhaseIndex, gravityDirectionAt,

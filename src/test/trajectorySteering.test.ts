@@ -20,9 +20,9 @@
  * simply not where the ball goes.
  */
 import { describe, it, expect, vi } from "vitest";
-vi.mock("@/lib/gameAudio", () => ({ playWallHitSound: () => {}, playLevelCompleteSound: () => {} }));
+vi.mock("@/lib/gameAudio", () => ({ playBouncerKickSound: () => {}, playWallHitSound: () => {}, playLevelCompleteSound: () => {} }));
 vi.mock("@/lib/gameHaptics", () => ({
-  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {},
+  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {},
 }));
 
 import { readFileSync } from "node:fs";

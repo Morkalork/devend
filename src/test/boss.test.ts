@@ -8,8 +8,8 @@
  * is no separate objective-gate helper to test.
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
-vi.mock("@/lib/gameAudio", () => ({ playWallHitSound: () => {}, playCutClaimedSound: () => {}, playLevelCompleteSound: () => {}, playBallLockSound: () => {}, playBossJumpSound: () => {}, playBossLandSound: () => {}, playBossChargeSound: () => {} }));
-vi.mock("@/lib/gameHaptics", () => ({ vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {} }));
+vi.mock("@/lib/gameAudio", () => ({ playBouncerKickSound: () => {}, playWallHitSound: () => {}, playCutClaimedSound: () => {}, playLevelCompleteSound: () => {}, playBallLockSound: () => {}, playBossJumpSound: () => {}, playBossLandSound: () => {}, playBossChargeSound: () => {} }));
+vi.mock("@/lib/gameHaptics", () => ({ vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {} }));
 // Safety net: a Math.random spy in the spit tests must never leak into others.
 afterEach(() => vi.restoreAllMocks());
 

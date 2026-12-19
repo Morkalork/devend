@@ -785,6 +785,7 @@ export function createInitialGameData(
             maxHours: Math.max(1, Number.isFinite(we.bounceHours) && (we.bounceHours as number) >= 0
               ? Math.round(we.bounceHours as number) : BOUNCER_HOURS),
             ...(we.bounceBearing ? { bearing: we.bounceBearing } : {}),
+            ...(we.bounceBrake ? { brake: true } : {}),
           };
           bouncers.set(obstaclePolygon, spec);
           for (const w of obstacleWalls) w.bouncer = spec;

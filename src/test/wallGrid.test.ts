@@ -9,8 +9,8 @@
  *     in corners where a ball resolves against several walls in one step.
  */
 import { describe, it, expect, vi } from "vitest";
-vi.mock("@/lib/gameAudio", () => ({ playWallHitSound: () => {}, playBossJumpSound: () => {}, playBossLandSound: () => {} }));
-vi.mock("@/lib/gameHaptics", () => ({ vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {} }));
+vi.mock("@/lib/gameAudio", () => ({ playBouncerKickSound: () => {}, playWallHitSound: () => {}, playBossJumpSound: () => {}, playBossLandSound: () => {} }));
+vi.mock("@/lib/gameHaptics", () => ({ vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {} }));
 
 import { rebuildWallGrid, queryWallsNear } from "@/lib/physics/wallGrid";
 import { updateBall } from "@/lib/physics/updateBall";

@@ -799,6 +799,7 @@ export function EntityPanel({
             <BumperEditor
               hours={(selectedEntity as { bounceHours?: number }).bounceHours}
               bearing={(selectedEntity as { bounceBearing?: Bearing }).bounceBearing}
+              brake={(selectedEntity as { bounceBrake?: boolean }).bounceBrake}
               onUpdate={(updates) => onUpdateEntity(
                 selectedEntity.id, updates as Partial<LevelEntity>,
               )}
@@ -1614,9 +1615,10 @@ function BallEditor({ ball, onUpdate }: { ball: BallConfig; onUpdate: (updates: 
  * is the difference between a pinball and a plan, and it was invisible both in
  * the panel and on the canvas.
  */
-function BumperEditor({ hours, bearing, onUpdate }: {
+function BumperEditor({ hours, bearing, brake, onUpdate }: {
   hours?: number;
   bearing?: Bearing;
+  brake?: boolean;
   onUpdate: (updates: Record<string, unknown>) => void;
 }) {
   const ICON: Record<Bearing, typeof ArrowUp> = {
@@ -1651,6 +1653,21 @@ function BumperEditor({ hours, bearing, onUpdate }: {
           {effective === 0 ? 'kicks only, pays nothing' : `${effective} bumps of pay`}
         </span>
       </div>
+
+      {/* The archive's rule, off by default: a ladder bumper kicks whether or
+          not it has hours. Here so a tester can feel both machines without
+          editing yaml, and so the archive maps that need it can be read. */}
+      <label className="flex items-center gap-2 text-xs">
+        <input
+          type="checkbox"
+          checked={!!brake}
+          onChange={(e) => onUpdate({ bounceBrake: e.target.checked ? true : undefined })}
+        />
+        <span className="text-amber-300">Brakes while charged</span>
+        <span className="text-muted-foreground">
+          {brake ? 'takes 5% off per bump until the bank is empty, then kicks' : 'kicks every bump, charged or spent'}
+        </span>
+      </label>
 
       <div className="text-[11px] text-muted-foreground">
         {bearing ? 'Kicker: fires the same way every time, so it can be aimed.'

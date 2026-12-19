@@ -413,8 +413,8 @@
       },
       "bouncerHours": {
         "title": "Studstimmar",
-        "body": "Varje stötfångare bär en liten bank övertid och betalar 1h per träff tills den är tom. Gröna bromsar dessutom bollen 5%; röda är slut och sparkar den snabbare istället. Betalas över banans tak.",
-        "tip": "Belöningen för att inte stressa: varje inbromsning är en timme du inte bankade. Töm ett kluster så börjar det kasta runt dina bollar."
+        "body": "Varje stötfångare sparkar iväg bollen snabbare än den kom, upp till 2,6x dess egen fart, och en snabbare boll slår hårdare. Den bär också en liten bank övertid och betalar 1h per träff tills den är tom: grön betalar ännu, röd är slut. Betalas över banans tak.",
+        "tip": "Belöningen för att inte stressa: varje träff är en timme du bankat, och ett tömt kluster fortsätter kasta runt dina bollar gratis."
       },
       "breakBonus": {
         "title": "Rivningsbonus",

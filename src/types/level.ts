@@ -120,6 +120,13 @@ export interface WallEntity extends BaseEntity, BendShapeFields {
    */
   bounceHours?: number;
   /**
+   * BRAKE while charged: this bumper takes 5% off the ball per bump for as long
+   * as its bank has hours, instead of kicking. The archive's rule (maps 11, 12
+   * and 16 there were designed around it); a ladder bumper never sets it, and
+   * kicks whether or not it has hours left. See physics/bouncer.ts.
+   */
+  bounceBrake?: boolean;
+  /**
    * LATCH: this obstacle opens once the player has locked (or smashed) this
    * many things, and stays open. Phasing objects open on a clock; this is the
    * only one that opens because of something the player did, which is what

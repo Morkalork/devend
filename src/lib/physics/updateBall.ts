@@ -44,7 +44,8 @@ import {
   findContainingRegion,
   constrainBallToRegion,
 } from "@/lib/regionOwnership";
-import { playWallHitSound, playSquishSound, playBossJumpSound, playBossLandSound } from "@/lib/gameAudio";
+import { playWallHitSound, playSquishSound, playBossJumpSound, playBossLandSound, playBouncerKickSound } from "@/lib/gameAudio";
+import { vibrateBouncerKick } from "@/lib/gameHaptics";
 import { updateBallEffects, triggerWallHit, bounceImpact, pinSquish } from "@/lib/ballEffects";
 import { captureSplatScene } from "@/lib/splatScene";
 import { findMoverDestructible, findObstacleDestructibleById, obstacleIdFromWallId, registerObjectHit, ballImpactDamage, punchesThrough, PUNCH_THROUGH_GRACE_MS, punchingThrough } from "@/lib/physics/destructibles";
@@ -271,6 +272,7 @@ function applyBouncer(
   if (!spec || !bouncerReady(ball, spec, now)) return;
   // Pace 2 (physics/rungs.ts): a steady ball is not kicked.
   if (ball.steady) return;
+  const speed = Math.hypot(ball.velocity.x, ball.velocity.y);
   const hit = bouncerKick(ball, spec);
   // Spend an hour from the bumper's bank. In here rather than in bouncerKick
   // because the kick is pure geometry and this is a payment - and because the
@@ -287,6 +289,13 @@ function applyBouncer(
   ball.speed = hit.speed;
   ball.lastBouncerId = spec.id;
   ball.lastBouncerAt = now;
+  // The pop and the jolt, so a kick is felt and not only seen. A brake (the
+  // archive's rule) is the one bumper event that takes energy out, and gets
+  // the plain wall thud the contact already made.
+  if (hit.speed > speed) {
+    playBouncerKickSound(hit.intensity);
+    vibrateBouncerKick();
+  }
   // Told to whatever draws the board, so the kick has a visible cause rather
   // than reading as the ball randomly speeding up.
   //

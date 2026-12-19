@@ -9,8 +9,8 @@
  * a circle obstacle, and asserts the previewed post-bounce direction agrees.
  */
 import { describe, it, expect, vi } from "vitest";
-vi.mock("@/lib/gameAudio", () => ({ playWallHitSound: () => {} }));
-vi.mock("@/lib/gameHaptics", () => ({ vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {} }));
+vi.mock("@/lib/gameAudio", () => ({ playBouncerKickSound: () => {}, playWallHitSound: () => {} }));
+vi.mock("@/lib/gameHaptics", () => ({ vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {} }));
 
 import { computeBallTrajectory } from "@/lib/gameUtils";
 import { updateBall } from "@/lib/physics/updateBall";

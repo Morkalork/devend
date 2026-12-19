@@ -22,9 +22,9 @@
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-vi.mock("@/lib/gameAudio", () => ({ playWallHitSound: () => {}, playLevelCompleteSound: () => {} }));
+vi.mock("@/lib/gameAudio", () => ({ playBouncerKickSound: () => {}, playWallHitSound: () => {}, playLevelCompleteSound: () => {} }));
 vi.mock("@/lib/gameHaptics", () => ({
-  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {},
+  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {},
 }));
 
 import { computeBallTrajectory, trajectoryTurnsFor, type TrajectoryBall } from "@/lib/gameUtils";

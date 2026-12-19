@@ -2255,7 +2255,7 @@ content cannot exist before level 25.
 | Superior lock | pocket <= **40% of that**, i.e. ~4% |
 | Superior multiplier | 2x |
 | Denominator | `max(active cells, initial cells / active balls)`, swings ~2x over a map |
-| Bumper bank | 5 hours, 1 per bump; charged brakes 5%, spent kicks 1.25x, capped at 2.2x the ball's own base speed |
+| Bumper | kicks 1.75x a bump, capped at 2.6x the ball's own base speed, charged or spent; bank 1 hour, a fifth per bump. `bounceBrake` (archive maps 11, 12, 16 only): brakes 5% a bump while charged instead |
 | Deformable | 3% per contact, permanent dent capped at 7 units |
 
 ---
@@ -2954,8 +2954,10 @@ Break beat needs a "protect" fail state and is the furthest out.
   the wall goes where it fires (section 9's rule: put the objective where the
   traffic is).
 - **Bumpers.** A kicker lane (`bounceBearing`) is the other aiming tool, and
-  a charged bumper is a brake: the map's own answer to a hammer that got too
-  fast.
+  a bumper is a hammer-maker: one bump puts a red past punch-through, two put
+  it where a slab goes in one hit. (The charged bumper as a brake is the
+  archive's rule, `bounceBrake`, kept for the maps there that were built on
+  it; on the ladder the answer to a hammer that got too fast is Ice.)
 - **The drill fence.** A certificate-sourced hammer that ignores the whole
   question. Fine: it is the build affinity the contract asks for, and a drill
   still spends time in the hole it opens.

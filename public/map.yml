@@ -1243,9 +1243,12 @@ levels:
   #
   # A bumper in each corner of an open board, and four slabs in a diamond round
   # the middle. A bumper kicks a ball away from its own middle, faster than it
-  # arrived (BOUNCER_KICK, capped at 2.2x the ball's base), and pays an hour a
-  # bump from a bank of five; in a corner that is always a kick back into the
-  # board. So the ball is fast and erratic here, and a fast ball is a better
+  # arrived (BOUNCER_KICK 1.75x a bump, capped at 2.6x the ball's base: one
+  # bump puts a red past punch-through, two reach the ceiling where a slab
+  # goes in one hit), and pays a fifth of an hour a bump from a bank of five;
+  # in a corner that is always a kick back into the board. It kicks whether or
+  # not it has hours left: the brake while charged is the archive's rule
+  # (bounceBrake), never the ladder's. So the ball is fast and erratic here, and a fast ball is a better
   # hammer (damage is weight times speed to the 1.6) and a worse neighbour: a
   # fence drawn near it is the risk. Win: three of the four slabs.
   #

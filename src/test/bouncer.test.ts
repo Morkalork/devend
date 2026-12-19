@@ -36,22 +36,25 @@ import { bouncerRings } from "@/lib/rendering/sleek/bouncerRings";
 import type { Ball } from "@/types/game";
 
 /**
- * A SPENT bumper - the pop-bumper half, and the default here on purpose.
+ * A SPENT bumper, the default here.
  *
- * A bumper is two machines, and which one it is depends on its bank. Charged it
- * BRAKES (5% a hit, paid for out of its hours); spent it kicks. Almost
- * everything below is about the kick, the gain and the ceiling, so the default
- * is the state those rules describe. `charged()` opts into the other one, and
- * every test that uses it says so in its name.
+ * A bumper kicks whether or not it has hours; the bank only decides whether
+ * the bump also pays. `charged()` is one with hours, `braking()` is the
+ * archive's bumper, which brakes instead of kicking while it has hours
+ * (`brake: true`), and every test that uses either says so in its name.
  */
 const spec = (over: Partial<BouncerSpec> = {}): BouncerSpec => ({
   id: "b1", centre: { x: 0, y: 0 }, kick: BOUNCER_KICK,
   maxSpeedScale: BOUNCER_MAX_SPEED_SCALE, hours: 0, maxHours: BOUNCER_HOURS, ...over,
 });
 
-/** A bumper with hours left: the one that brakes and pays. */
+/** A bumper with hours left: it pays, and it kicks like any other. */
 const charged = (over: Partial<BouncerSpec> = {}): BouncerSpec =>
   spec({ hours: BOUNCER_HOURS, ...over });
+
+/** The archive's bumper: hours left and `brake`, so it brakes instead. */
+const braking = (over: Partial<BouncerSpec> = {}): BouncerSpec =>
+  charged({ brake: true, ...over });
 
 /** A ball at `pos` moving with `vel`, base speed 250 like a red. */
 const ball = (pos: { x: number; y: number }, vel: { x: number; y: number }, baseSpeed = 250): Ball => ({
@@ -283,16 +286,16 @@ describe("the bank is authored, and an empty one is still a bumper", () => {
     expect(charged({ hours: 2 }).hours).toBe(2);
   });
 
-  it("still bounces when its bank is empty, and only then kicks", () => {
-    // A spent bumper is furniture that happened to be worth something. If it
-    // stopped bouncing, running one dry would silently change the board - and
-    // running one dry is what turns it from a brake into a kick.
+  it("kicks the same with a full bank as with an empty one", () => {
+    // The bank decides whether a bump PAYS, never how hard it kicks. It used to
+    // decide both (charged braked, spent kicked), which on a ladder where every
+    // bumper a player meets is charged meant no bumper they met ever kicked.
     const rich = bouncerKick(ball({ x: 100, y: 0 }, { x: -200, y: 0 }), charged());
     const broke = bouncerKick(ball({ x: 100, y: 0 }, { x: -200, y: 0 }), spec({ hours: 0 }));
     expect(broke.speed).toBeCloseTo(200 * BOUNCER_KICK, 6);
-    expect(rich.speed).toBeLessThan(200);
-    // Both still fire the ball outward: the bank changes the speed, never the
-    // direction, so a drained cluster plays the same shapes.
+    expect(rich.speed).toBeCloseTo(200 * BOUNCER_KICK, 6);
+    // Both fire the ball outward: the bank changes nothing about the kick, so
+    // a drained cluster plays the same shapes.
     expect(Math.sign(broke.velocity.x)).toBe(Math.sign(rich.velocity.x));
     expect(broke.velocity.y).toBeCloseTo(0, 9);
     expect(rich.velocity.y).toBeCloseTo(0, 9);
@@ -300,31 +303,34 @@ describe("the bank is authored, and an empty one is still a bumper", () => {
 });
 
 /**
- * The brake, which is the charged half of the same object.
+ * The brake, which is the archive's rule and opt-in.
  *
- * The reason it exists: nothing else on the board takes speed off a ball. The
- * launcher and the Rubber Band both make a ball permanently faster, bumpers
- * used to only ever add, and a fast ball is a ball that is hard to fence. This
- * is the board's own answer, and it is not free - every brake spends an hour
- * the player would otherwise have banked.
+ * The reason it exists: on the archive's launcher maps nothing else took speed
+ * off a ball, and a launcher shot is permanent, so the chain of bumpers on
+ * archive map 11 was the paid-for way to tame one. It is `brake: true` on the
+ * spec and nothing else has it: the ladder's answer to a fast ball is Ice.
  */
-describe("a charged bumper brakes instead of kicking", () => {
-  it("takes five per cent off, rather than adding a quarter", () => {
+describe("a braking bumper brakes instead of kicking while it has hours", () => {
+  it("takes five per cent off, rather than kicking", () => {
     const b = ball({ x: 100, y: 0 }, { x: -200, y: 0 });
-    expect(bouncerKick(b, charged()).speed).toBeCloseTo(200 * BOUNCER_SLOW, 6);
+    expect(bouncerKick(b, braking()).speed).toBeCloseTo(200 * BOUNCER_SLOW, 6);
+  });
+
+  it("kicks like any other bumper once its bank is empty", () => {
+    const b = ball({ x: 100, y: 0 }, { x: -200, y: 0 });
+    expect(bouncerKick(b, braking({ hours: 0 })).speed).toBeCloseTo(200 * BOUNCER_KICK, 6);
   });
 
   it("brakes a launcher shot that a spent bumper would leave alone", () => {
-    // The one case the old rule refused outright. It is allowed now because the
-    // bumper pays for it out of its own bank.
+    // Allowed because the bumper pays for it out of its own bank.
     const fast = () => ball({ x: 100, y: 0 }, { x: 750, y: 0 });
     expect(bouncerKick(fast(), spec()).speed).toBeCloseTo(750, 6);
-    expect(bouncerKick(fast(), charged()).speed).toBeCloseTo(750 * BOUNCER_SLOW, 6);
+    expect(bouncerKick(fast(), braking()).speed).toBeCloseTo(750 * BOUNCER_SLOW, 6);
   });
 
   it("still fires the ball outward, so it is a bumper and not a wall", () => {
     const b = ball({ x: 0, y: 100 }, { x: 300, y: 0 });
-    const hit = bouncerKick(b, charged());
+    const hit = bouncerKick(b, braking());
     expect(hit.velocity.y).toBeGreaterThan(0);
     expect(hit.velocity.x).toBeCloseTo(0, 6);
   });
@@ -335,7 +341,7 @@ describe("a charged bumper brakes instead of kicking", () => {
     // a way to tame one.
     let b = ball({ x: 100, y: 0 }, { x: -250, y: 0 });
     for (let i = 0; i < BOUNCER_HOURS; i++) {
-      const hit = bouncerKick(b, charged());
+      const hit = bouncerKick(b, braking());
       b = ball({ x: 100, y: 0 }, { x: -hit.speed, y: 0 });
     }
     expect(b.speed).toBeCloseTo(250 * Math.pow(BOUNCER_SLOW, BOUNCER_HOURS), 4);
@@ -348,12 +354,12 @@ describe("a charged bumper brakes instead of kicking", () => {
     // it has to be true here too rather than corrected a step later.
     const b = ball({ x: 100, y: 0 }, { x: -200, y: 0 });
     (b as unknown as { minimumSpeed: number }).minimumSpeed = 195;
-    expect(bouncerKick(b, charged()).speed).toBe(195);
+    expect(bouncerKick(b, braking()).speed).toBe(195);
   });
 
   it("flashes for a brake as brightly as for a kick", () => {
     const b = () => ball({ x: 100, y: 0 }, { x: -200, y: 0 });
-    expect(bouncerKick(b(), charged()).intensity).toBeCloseTo(1, 6);
+    expect(bouncerKick(b(), braking()).intensity).toBeCloseTo(1, 6);
     expect(bouncerKick(b(), spec()).intensity).toBeCloseTo(1, 6);
   });
 });

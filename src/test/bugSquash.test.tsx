@@ -28,7 +28,7 @@ import yaml from "js-yaml";
 import "@/i18n";
 vi.mock("@/lib/gameAudio", () => ({
   playSquishSound: () => {},
-  playWallHitSound: () => {}, playBallCollideSound: () => {}, playFenceBreakSound: () => {},
+  playBouncerKickSound: () => {}, playWallHitSound: () => {}, playBallCollideSound: () => {}, playFenceBreakSound: () => {},
   playDeathSound: () => {}, playBallLockSound: () => {}, playCutClaimedSound: () => {},
   playPickupClaimedSound: () => {}, playBossJumpSound: () => {}, playHeartbeatSound: () => {},
   playBossChargeSound: () => {}, playBossLandSound: () => {}, playLevelCompleteSound: () => {},
@@ -36,7 +36,7 @@ vi.mock("@/lib/gameAudio", () => ({
   isAudioMuted: () => false, initAudio: () => {},
 }));
 vi.mock("@/lib/gameHaptics", () => ({
-  vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {}, vibrateDeath: () => {},
+  vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {}, vibrateDeath: () => {},
   vibrateBallLock: () => {}, setHapticsEnabled: () => {}, isHapticsEnabled: () => false,
 }));
 

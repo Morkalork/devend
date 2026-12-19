@@ -21,7 +21,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 vi.mock("@/lib/gameAudio", () => ({
-  playWallHitSound: () => {}, playBallCollideSound: () => {}, playFenceBreakSound: () => {},
+  playBouncerKickSound: () => {}, playWallHitSound: () => {}, playBallCollideSound: () => {}, playFenceBreakSound: () => {},
   playDeathSound: () => {}, playBallLockSound: () => {}, playCutClaimedSound: () => {},
   playPickupClaimedSound: () => {}, playBossJumpSound: () => {}, playHeartbeatSound: () => {},
   playBossChargeSound: () => {}, playBossLandSound: () => {}, playLevelCompleteSound: () => {},
@@ -29,7 +29,7 @@ vi.mock("@/lib/gameAudio", () => ({
   isAudioMuted: () => false, initAudio: () => {},
 }));
 vi.mock("@/lib/gameHaptics", () => ({
-  vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {}, vibrateDeath: () => {},
+  vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {}, vibrateDeath: () => {},
   vibrateBallLock: () => {}, setHapticsEnabled: () => {}, isHapticsEnabled: () => false,
 }));
 
@@ -42,16 +42,17 @@ import {
 import type { LevelConfig } from "@/types/level";
 import type { CanvasGameState } from "@/types/gameState";
 
-const level = (bouncer: boolean): LevelConfig => ({
+const level = (bouncer: boolean, brake = false): LevelConfig => ({
   id: "bounce-test", level: 5, name: "B", sizeThreshold: 30, expectedCuts: 4,
   points: 20, variety: 0, randomShapes: 0, pickupChance: 0, maxBalls: 1,
   entities: [{
     id: "bump", kind: "wall", shape: "circle", cx: 450, cy: 450, radius: 60,
     ...(bouncer ? { bouncer: true } : {}),
+    ...(brake ? { bounceBrake: true } : {}),
   }],
 } as unknown as LevelConfig);
 
-const build = (b: boolean) => createInitialGameData(level(b), 5, DEFAULT_MODIFIERS);
+const build = (b: boolean, brake = false) => createInitialGameData(level(b, brake), 5, DEFAULT_MODIFIERS);
 
 describe("a bouncer is registered on both collision paths", () => {
   it("puts the spec on the polygon map", () => {
@@ -80,17 +81,18 @@ describe("a bouncer is registered on both collision paths", () => {
   });
 });
 
-describe("hitting one changes the ball's speed, and the bank says which way", () => {
+describe("hitting one changes the ball's speed, and the bank says only whether it pays", () => {
   /**
    * Drive a ball into the bumper and report the extremes of its speed.
    *
    * `drain` empties the bank first, through the SPEC the game built rather than
    * by authoring a second map: the two states of a bumper have to be the same
    * object with a different number in it, or "spent" here would not be the
-   * spent the player produces by bumping it five times.
+   * spent the player produces by bumping it five times. `brake` authors the
+   * archive's bumper (`bounceBrake`), the one that brakes while charged.
    */
-  const run = (bouncer: boolean, drain = false) => {
-    const d = build(bouncer);
+  const run = (bouncer: boolean, drain = false, brake = false) => {
+    const d = build(bouncer, brake);
     const game = { ...d } as unknown as CanvasGameState;
     if (drain) for (const spec of game.bouncers?.values() ?? []) spec.hours = 0;
     const ball = game.balls[0];
@@ -110,29 +112,37 @@ describe("hitting one changes the ball's speed, and the bank says which way", ()
     return { peak, trough, game };
   };
 
-  it("slows it while it still has hours, where a plain pillar would not", () => {
+  it("kicks it while it still has hours, where a plain pillar would not", () => {
     const plain = run(false);
     const bumped = run(true);
-    expect(plain.trough, "a plain pillar changed the ball's speed").toBeCloseTo(300, 0);
-    expect(bumped.trough, "the bouncer never fired").toBeLessThan(300);
-    expect(bumped.trough).toBeCloseTo(300 * BOUNCER_SLOW, 0);
-    expect(bumped.peak, "a charged bumper still added speed").toBeCloseTo(300, 0);
+    expect(plain.peak, "a plain pillar changed the ball's speed").toBeCloseTo(300, 0);
+    expect(bumped.peak, "the bouncer never fired").toBeCloseTo(300 * BOUNCER_KICK, 0);
+    expect(bumped.trough, "a charged bumper took speed off").toBeCloseTo(300, 0);
   });
 
-  it("speeds it up once the bank is empty", () => {
+  it("kicks it the same once the bank is empty", () => {
     const drained = run(true, true);
     expect(drained.peak).toBeCloseTo(300 * BOUNCER_KICK, 0);
   });
 
+  it("brakes instead while charged only when the map says bounceBrake", () => {
+    // The archive's rule, authored per entity. Spent, it kicks like the rest.
+    const braked = run(true, false, true);
+    expect(braked.trough).toBeCloseTo(300 * BOUNCER_SLOW, 0);
+    expect(braked.peak, "a braking bumper added speed").toBeCloseTo(300, 0);
+    const spent = run(true, true, true);
+    expect(spent.peak).toBeCloseTo(300 * BOUNCER_KICK, 0);
+  });
+
   it("acts exactly once per contact, though two systems both saw it", () => {
     // The invariant that lets the polygon path and the wall path both be wired.
-    // Applied twice a charged bumper would read as 0.95^2 and a spent one as
-    // 1.25^2, and no screen would say either was happening.
+    // Applied twice a braking bumper would read as 0.95^2 and a kicking one as
+    // 1.75^2, and no screen would say either was happening.
+    const braked = run(true, false, true);
+    expect(braked.trough).toBeCloseTo(300 * BOUNCER_SLOW, 0);
+    expect(braked.trough).toBeGreaterThan(300 * BOUNCER_SLOW * BOUNCER_SLOW + 1);
     const bumped = run(true);
-    expect(bumped.trough).toBeCloseTo(300 * BOUNCER_SLOW, 0);
-    expect(bumped.trough).toBeGreaterThan(300 * BOUNCER_SLOW * BOUNCER_SLOW + 1);
-    const drained = run(true, true);
-    expect(drained.peak).toBeLessThan(300 * BOUNCER_KICK * BOUNCER_KICK - 1);
+    expect(bumped.peak).toBeLessThan(300 * BOUNCER_KICK * BOUNCER_KICK - 1);
   });
 
   it("publishes a flash so the speed-up has a visible cause", () => {

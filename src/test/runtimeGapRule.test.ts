@@ -22,7 +22,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 vi.mock("@/lib/gameAudio", () => ({
-  playWallHitSound: () => {}, playBallCollideSound: () => {}, playFenceBreakSound: () => {},
+  playBouncerKickSound: () => {}, playWallHitSound: () => {}, playBallCollideSound: () => {}, playFenceBreakSound: () => {},
   playDeathSound: () => {}, playBallLockSound: () => {}, playCutClaimedSound: () => {},
   playPickupClaimedSound: () => {}, playBossJumpSound: () => {}, playHeartbeatSound: () => {},
   playBossChargeSound: () => {}, playBossLandSound: () => {}, playLevelCompleteSound: () => {},

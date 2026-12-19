@@ -23,6 +23,11 @@ export function vibrateFenceBreak(): void {
   vibe(50);
 }
 
+/** Sharp 30ms jolt when a bumper kicks the ball: the pop you feel in the hand. */
+export function vibrateBouncerKick(): void {
+  vibe(30);
+}
+
 /** Double-thump on life lost: 50ms on, 40ms off, 30ms on. */
 export function vibrateDeath(): void {
   vibe([50, 40, 30]);

@@ -413,8 +413,8 @@
       },
       "bouncerHours": {
         "title": "Horas de parachoques",
-        "body": "Cada parachoques guarda un pequeño banco de horas y paga 1h por golpe hasta agotarse. Los verdes además frenan la bola un 5%; los rojos están gastados y la aceleran. Se paga por encima del tope del mapa.",
-        "tip": "La recompensa por no correr: cada frenada es una hora que no bancaste. Agota un grupo y empezará a lanzar tus bolas por todas partes."
+        "body": "Cada parachoques lanza la bola más rápido de lo que llegó, hasta 2,6x su propia velocidad, y una bola más rápida golpea más fuerte. Además guarda un pequeño banco de horas y paga 1h por golpe hasta agotarse: verde aún paga, rojo está gastado. Se paga por encima del tope del mapa.",
+        "tip": "La recompensa por no apresurarse: cada golpe es una hora que guardaste, y un grupo agotado sigue lanzando tus bolas gratis."
       },
       "breakBonus": {
         "title": "Bono de demolición",

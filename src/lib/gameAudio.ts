@@ -27,6 +27,7 @@ const VOLUME = {
   bossCharge: 0.14,
   heartbeat: 0.2,
   deadlineTick: 0.1,
+  bouncerKick: 0.2,
 };
 
 // Everything above this gets rolled off by the master low-pass; procedural
@@ -786,6 +787,73 @@ export function playBossLandSound(): void {
   ng.gain.setValueAtTime(vol * 0.5, now);
   ng.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
   ns.start(now); ns.stop(now + 0.2);
+}
+
+/**
+ * A bumper firing: the pinball pop.
+ *
+ * Plays ON TOP of the wall thud (the ball did hit something), and has to be
+ * read as the ball being thrown rather than the ball arriving, so it rises
+ * where the thud falls:
+ *
+ *   SNAP     a short noise burst through a highpass, the solenoid's click.
+ *   POP      a square-ish tone that CLIMBS 180 -> 520 Hz in 60 ms: the kick.
+ *            Rising, because every impact on the board falls in pitch, and
+ *            the one event that adds energy should sound like it.
+ *   RING     a quiet sine an octave up that hangs a tenth of a second.
+ *
+ * `intensity` (0..1, BouncerHit.intensity) scales it, so a kick clipped by
+ * the ceiling pops quieter than a full one.
+ */
+export function playBouncerKickSound(intensity: number = 1): void {
+  const ctx = ensureAudioContext();
+  if (!ctx || !masterGain || isMuted) {
+    return;
+  }
+  const bus = openSfxBus(ctx);
+  if (!bus) {
+    return;
+  }
+  const now = ctx.currentTime;
+  const vol = VOLUME.bouncerKick * Math.min(1, Math.max(0.35, intensity));
+
+  // Snap.
+  const nb = createNoiseBuffer(ctx, 0.04);
+  const ns = ctx.createBufferSource();
+  const nf = ctx.createBiquadFilter();
+  const ng = ctx.createGain();
+  ns.buffer = nb;
+  nf.type = 'highpass';
+  nf.frequency.value = 1400;
+  ns.connect(nf); nf.connect(ng); ng.connect(bus);
+  ng.gain.setValueAtTime(vol * 0.6, now);
+  ng.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+  ns.start(now); ns.stop(now + 0.05);
+
+  // Pop, rising.
+  const pop = ctx.createOscillator();
+  const pf = ctx.createBiquadFilter();
+  const pg = ctx.createGain();
+  pf.type = 'lowpass'; pf.frequency.value = 2200;
+  pop.type = 'square';
+  pop.frequency.setValueAtTime(180, now);
+  pop.frequency.exponentialRampToValueAtTime(520, now + 0.06);
+  pop.connect(pf); pf.connect(pg); pg.connect(bus);
+  pg.gain.setValueAtTime(0, now);
+  pg.gain.linearRampToValueAtTime(vol, now + 0.004);
+  pg.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+  pop.start(now); pop.stop(now + 0.13);
+
+  // Ring.
+  const ring = ctx.createOscillator();
+  const rg = ctx.createGain();
+  ring.type = 'sine';
+  ring.frequency.value = 1040;
+  ring.connect(rg); rg.connect(bus);
+  rg.gain.setValueAtTime(0, now + 0.03);
+  rg.gain.linearRampToValueAtTime(vol * 0.35, now + 0.04);
+  rg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+  ring.start(now + 0.03); ring.stop(now + 0.18);
 }
 
 /**

@@ -38,30 +38,27 @@
  * allowed the same headroom relative to themselves, not the same absolute
  * ceiling that would be generous for one and a hard stop for the other.
  *
- * ── The brake, and why the bank pays for it ─────────────────────────────────
+ * ── The brake, which is now the archive's rule and not the board's ─────────
  *
- * A CHARGED bumper does not kick at all: it takes 5% off instead. Only while it
- * still has hours, so the two states the player can already see - green with
- * hours, red without - are two different machines:
+ * For a while a CHARGED bumper did not kick at all: it took 5% off instead,
+ * while it still had hours, so green bumpers braked and paid and only a spent
+ * red one kicked. It was the archive's answer to the launcher's wager (a shot
+ * at 3x base is permanent, and the chain of bumpers on archive map 11 was the
+ * paid-for way to tame it). On the brick ladder it read as the opposite of
+ * what a bumper promises: every bumper a player meets is green, so every
+ * bumper they meet slows the ball, and "the corners kick the ball back faster"
+ * on map 8 was simply not true until the bank ran dry. Reported 2026-12-19 as
+ * "the bumpers need to give a lot more boost, you should really feel the
+ * power of using them".
  *
- *   GREEN pays out AND takes the edge off the ball. It is the reward for
- *     leaving a ball in play, and the board's own answer to a ball that has
- *     been made too fast.
- *   RED is the pop bumper described above, and it only speeds a ball up. A
- *     cluster you have drained is a cluster that has turned on you.
- *
- * This reverses an earlier rule here, which was that a bumper never slows a
- * ball, because "a bumper that braked a fast ball would be a damper wearing a
- * bumper's paint" and because it would make the launcher's wager - the speed is
- * permanent - quietly false. Both objections were about a brake that was FREE.
- * This one is not: it is paid for out of a fixed, authored, per-map bank, so a
- * map can spend exactly as much braking as its designer put on the board and
- * no more, and every brake is overtime the player did not bank. The wager still
- * holds everywhere else; it now has a second answer beside ice, one the player
- * has to route the ball through and pay for.
+ * So the brake is OPT-IN now, `brake: true` on the spec (`bounceBrake` on the
+ * entity), set on the archive maps that were designed around it and nowhere
+ * else. A bumper without it kicks whether or not it has hours; the bank still
+ * pays per bump while it lasts, so green and red remain "pays" and "paid out",
+ * and the ladder's own brake for a ball made too fast is the Ice fence.
  *
  * A ball already ABOVE its ceiling (a launcher shot at 3x arrives at one) is
- * still redirected and never kicked further by a SPENT bumper.
+ * still redirected and never kicked further.
  */
 import type { Ball } from "@/types/game";
 import type { Vector2 } from "@/lib/polygon";
@@ -112,13 +109,31 @@ export interface BouncerSpec {
    * player can learn it.
    */
   bearing?: Bearing;
+  /**
+   * BRAKE while charged: take BOUNCER_SLOW off the ball instead of kicking it,
+   * for as long as the bank has hours. The archive's rule (see the header);
+   * off by default, so a bumper is a bumper.
+   */
+  brake?: boolean;
 }
 
-/** Authoring defaults, so a map that just says `bouncer: true` gets a good one. */
-export const BOUNCER_KICK = 1.25;
+/**
+ * Authoring defaults, so a map that just says `bouncer: true` gets a good one.
+ *
+ * The kick was 1.25 and felt like a pillar with lights on. At 1.75 one bump
+ * takes a red or blue (base 250) to 437, past PUNCH_THROUGH_SPEED (420,
+ * destructibles.ts), so a brick it breaks next it also goes straight through;
+ * two bumps reach the ceiling (2.6x, 650), where damage (speed to the 1.6) is
+ * capped at a slab's three hits. That is the power a bumper is meant to hand
+ * out: off two bumpers the ball is a hammer, and a worse neighbour for every
+ * fence. The ceiling is still far under the ~5500 units/s where a ball can
+ * cross a fence between two steps (see the header).
+ */
+export const BOUNCER_KICK = 1.75;
 
 /**
- * What a CHARGED bumper multiplies a ball's speed by, instead of kicking it.
+ * What a CHARGED bumper with `brake` multiplies a ball's speed by, instead of
+ * kicking it.
  *
  * Small on purpose. A bumper's bank is five bumps deep (BOUNCER_HOURS over
  * BOUNCER_HOURS_PER_BUMP, below), so one bumper can only ever take a ball to
@@ -158,7 +173,7 @@ export const BOUNCER_SLOW = 0.95;
  */
 export const BOUNCER_HOURS = 1;
 export const BOUNCER_HOURS_PER_BUMP = 0.2;
-export const BOUNCER_MAX_SPEED_SCALE = 2.2;
+export const BOUNCER_MAX_SPEED_SCALE = 2.6;
 
 /**
  * How long one bouncer ignores the same ball after kicking it, in ms.
@@ -234,8 +249,9 @@ export function bouncerKick(ball: Ball, spec: BouncerSpec): BouncerHit {
     if (len < 1e-6) { dx = 1; dy = 0; len = 1; }
   }
 
-  // A bumper with hours left BRAKES; a spent one kicks. See the header: the
-  // bank is what pays for the brake, which is what stops it being a free damper.
+  // A BRAKING bumper with hours left brakes; everything else kicks. See the
+  // header: the brake is the archive's rule, paid for out of the bank, and a
+  // ladder bumper never has it.
   //
   // The floor is the ball's own minimumSpeed, honoured here rather than left to
   // the universal floor at the end of updateBall. Both would stop the ball from
@@ -244,12 +260,12 @@ export function bouncerKick(ball: Ball, spec: BouncerSpec): BouncerHit {
   // Epsilon, not `> 0`: the bank is spent in fifths of an hour, and five
   // subtractions of 0.2 from 1 leave a float residue rather than a clean zero.
   // Without this a drained bumper reads as charged for one extra bump.
-  const charged = spec.hours > 1e-9;
+  const charged = spec.brake === true && spec.hours > 1e-9;
   const floor = Math.max(0, ball.minimumSpeed ?? 0);
   const next = charged
     ? Math.max(floor, speed * BOUNCER_SLOW)
     // Never slower than it arrived: at or above the ceiling this is a pure
-    // redirect, so a spent bumper can only ever turn a fast ball, never add.
+    // redirect, so a bumper can only ever turn a fast ball, never add.
     : Math.max(speed, Math.min(speed * Math.max(1, spec.kick), ceiling));
 
   return {

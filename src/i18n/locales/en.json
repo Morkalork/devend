@@ -413,8 +413,8 @@
       },
       "bouncerHours": {
         "title": "Bumper Hours",
-        "body": "Each bumper holds a small bank of overtime and pays 1h per hit until it runs dry. Green ones also brake the ball 5%; red ones are spent and kick it faster instead. Paid above the map cap.",
-        "tip": "The reward for not rushing: every brake is an hour you did not bank. Drain a cluster and it starts throwing your balls around."
+        "body": "Each bumper kicks the ball away faster than it arrived, up to 2.6x its own speed, and a faster ball hits harder. It also holds a small bank of overtime and pays 1h per hit until it runs dry: green still pays, red is spent. Paid above the map cap.",
+        "tip": "The reward for not rushing: every bump is an hour you banked, and a cluster you drain keeps throwing your balls around for nothing."
       },
       "breakBonus": {
         "title": "Demolition Bonus",

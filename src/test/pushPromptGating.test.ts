@@ -16,10 +16,10 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 vi.mock("@/lib/gameAudio", () => ({
-  playWallHitSound: () => {}, playLevelCompleteSound: () => {}, playBallLockSound: () => {},
+  playBouncerKickSound: () => {}, playWallHitSound: () => {}, playLevelCompleteSound: () => {}, playBallLockSound: () => {},
 }));
 vi.mock("@/lib/gameHaptics", () => ({
-  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {},
+  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {},
 }));
 
 import { readFileSync } from "node:fs";

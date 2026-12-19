@@ -18,12 +18,12 @@
  */
 import { describe, it, expect, beforeEach, vi } from "vitest";
 vi.mock("@/lib/gameAudio", () => ({
-  playBallLockSound: () => {}, playWallHitSound: () => {}, playBallCollideSound: () => {},
+  playBallLockSound: () => {}, playBouncerKickSound: () => {}, playWallHitSound: () => {}, playBallCollideSound: () => {},
   playFenceBreakSound: () => {}, playDeathSound: () => {}, playCutClaimedSound: () => {},
   playLevelCompleteSound: () => {},
 }));
 vi.mock("@/lib/gameHaptics", () => ({
-  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {},
+  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {},
 }));
 
 import { readFileSync } from "node:fs";

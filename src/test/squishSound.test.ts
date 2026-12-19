@@ -9,13 +9,13 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const audio = vi.hoisted(() => ({
-  playWallHitSound: vi.fn(),
+  playBouncerKickSound: () => {}, playWallHitSound: vi.fn(),
   playSquishSound: vi.fn(),
   playBossJumpSound: vi.fn(),
   playBossLandSound: vi.fn(),
 }));
 vi.mock("@/lib/gameAudio", () => audio);
-vi.mock("@/lib/gameHaptics", () => ({ vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {} }));
+vi.mock("@/lib/gameHaptics", () => ({ vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {} }));
 
 import { createBotGame, stepBot, plainModifiers, installClock, releaseClock } from "@/lib/bot/headlessGame";
 import { PHYSICS_STEP } from "@/lib/gameConstants";

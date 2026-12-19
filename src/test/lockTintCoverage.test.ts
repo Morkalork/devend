@@ -1,12 +1,12 @@
 import { describe, it, expect, vi } from "vitest";
 import { WALL_THICKNESS } from "@/lib/wallGeometry";
 vi.mock("@/lib/gameAudio", () => ({
-  playBallLockSound: () => {}, playWallHitSound: () => {}, playBallCollideSound: () => {},
+  playBallLockSound: () => {}, playBouncerKickSound: () => {}, playWallHitSound: () => {}, playBallCollideSound: () => {},
   playFenceBreakSound: () => {}, playDeathSound: () => {}, playCutClaimedSound: () => {},
   playLevelCompleteSound: () => {},
 }));
 vi.mock("@/lib/gameHaptics", () => ({
-  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateFenceBreak: () => {},
+  vibrateBallLock: () => {}, vibrateFenceComplete: () => {}, vibrateBouncerKick: () => {}, vibrateFenceBreak: () => {},
 }));
 
 import { createInitialGameData } from "@/lib/initGame";

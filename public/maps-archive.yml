@@ -1444,6 +1444,7 @@ levels:
         cy: 330
         radius: 46
         bouncer: true
+        bounceBrake: true
         bounceHours: 2
         bounceKick: 1
       - id: brake-south
@@ -1453,6 +1454,7 @@ levels:
         cy: 749
         radius: 46
         bouncer: true
+        bounceBrake: true
         bounceHours: 2
         bounceKick: 1
       - id: rafter
@@ -1581,6 +1583,7 @@ levels:
         cy: 250
         radius: 46
         bouncer: true
+        bounceBrake: true
       - id: governor-b
         kind: wall
         shape: circle
@@ -1588,6 +1591,7 @@ levels:
         cy: 560
         radius: 46
         bouncer: true
+        bounceBrake: true
       - id: governor-c
         kind: wall
         shape: circle
@@ -1595,6 +1599,7 @@ levels:
         cy: 640
         radius: 46
         bouncer: true
+        bounceBrake: true
       - id: strut
         kind: wall
         shape: rect
@@ -2031,6 +2036,7 @@ levels:
         cy: 290
         radius: 46
         bouncer: true
+        bounceBrake: true
         bounceHours: 1
       - id: escalation-b
         kind: wall
@@ -2039,6 +2045,7 @@ levels:
         cy: 610
         radius: 46
         bouncer: true
+        bounceBrake: true
         bounceHours: 1
       # ── Two quiet corners ─────────────────────────────────────────────────
       #

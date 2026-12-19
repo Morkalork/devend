@@ -158,6 +158,18 @@ runs into, Fast Compile finishes the fence first, Afterburner pays triple for
 locking it fast; the bumpers' banks are 20 hours for a player who lets them
 ring. Sixty seconds, points 45.
 
+*Retuned 2026-12-19: the bumper kicks whether or not it has hours.* Until
+now a charged bumper braked the ball 5% a bump and only a spent one kicked, so
+on this map, where every bumper is charged, "the corners kick the ball back
+faster" was not true until a bank ran dry; reported as "the bumpers need to
+give a lot more boost". Now every bump kicks, 1.75x (was 1.25x) capped at
+2.6x the ball's base (was 2.2x): one bump puts a red past punch-through, two
+put it where a slab goes in one hit, and a kick has its own pop and jolt. The
+brake survives as `bounceBrake`, set on the three archive maps built on it.
+Six players, 20 runs through map 8: Casual 85% of maps (was 80%), 50% of
+attempts (was 43%), losses still out of tools (91%); the faster slab kill
+outweighs the fences the faster ball eats. Maps 1 to 7 unchanged.
+
 **9. Merge Window.** The combination, nothing new: the wall and the patrolled
 door down the middle (faster than 7's), a cluster of nine bricks with a bomb
 at its heart on one side, two slabs on the other, and the win needs six
