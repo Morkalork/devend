@@ -192,7 +192,9 @@ along the plug's middle takes its two middle rows, so the win is two passes
 or one and the bounces. Points 60.
 
 **12. Tracer.** MEET the Trailblazer. A wide board with a lip a side, seven
-fences in the budget and 55% to claim in forty-five seconds. The
+fences in the budget and 80% to claim in forty-five seconds (55% until
+2026-12-21, when the owner raised it: the six players' Casual won it every
+time at 55%; `threshold: 20` is the space that may be left). The
 Trailblazer's trail is a fence for four seconds, and a pocket closed by its
 trail and one cut is claimed, the trail along it hardening. Points 65. The
 bot players cannot read this map: they fence on a timer and spend the budget

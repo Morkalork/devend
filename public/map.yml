@@ -1835,13 +1835,15 @@ levels:
 
   # 12 "Tracer" - MEET the Trailblazer.
   #
-  # A wide board with two lips for nooks, seven fences in the toolbox and 55%
-  # to claim in 45 seconds: a lot of ground for seven straight cuts drawn
-  # with a loose ball about. The map deals the Trailblazer, which lays a fence
+  # A wide board with two lips for nooks, seven fences in the toolbox and 80%
+  # to claim in 45 seconds (was 55% until 2026-12-21, on the owner's word:
+  # the six players' Casual won it every time): far too much ground for seven
+  # straight cuts drawn with a loose ball about. The map deals the Trailblazer, which lays a fence
   # behind it that stands four seconds and fades, and a pocket closed by its
   # trail and one cut is claimed, the trail along it hardening into a wall. So
   # the player reads its arc and spends a cut where the arc meets a wall, and
-  # claims the sweep of board behind it for one fence. Win: 55% claimed.
+  # claims the sweep of board behind it for one fence. Win: 80% claimed
+  # (`threshold: 20` is the space that may be left).
   #
   # Two answers: ride the trail, or draw seven careful fences. Tests a build:
   # fence speed (a cut onto a four-second trail has to land in time), Sight
@@ -1873,7 +1875,7 @@ levels:
     win:
       require:
         - kind: space
-          threshold: 45
+          threshold: 20
     entities:
       # Two lips, one a side, each the back of a corner nook.
       - id: lip-left
