@@ -40,7 +40,8 @@ real hardware shows those, which is what the device lab is for.
    - an invisible menu or board;
    - a map that did not load;
    - a fence not taken;
-   - a median frame slower than 20 fps;
+   - a median frame slower than 20 fps (55 ms, not 50: see "a steady 20 fps
+     failed on jitter" below);
    - any error on the page.
 
    It warns when a quarter of the frames are slower than 30 fps. The report
@@ -175,6 +176,27 @@ whether what is left is the board's render or the browser's. Admin's renderer
 card has "Try the lean 2D board". Whether this is enough for the A13 is for the
 next nightly run to say; `src/test/leanBoard.test.ts` holds the rules, and
 `scripts/profile-board.mjs` is the profile, to run again after the next change.
+
+**The Galaxy A53 spent all of map 1 on a tier it could not hold (2026-12-22).**
+After the A13 began passing, the nightly kept failing on the A53 (SC-53C,
+Mali-G68), on map 1 alone, 7 to 15 fps at the median on most nights. Test Lab
+installs fresh, so map 1 is always where auto quality learns: the A53 started
+on 3D "low", the governor judged the first window badly slow, and stepped to
+"minimal" at the NEXT map, dropping only the 3D resolution meanwhile. The rest
+of map 1 ran at "low". Now a badly slow window (over `SEVERE_FRAME_MS`)
+rebuilds at the cheaper tier straight after the frame
+(`ThreeRenderer.rebuildAfterFrame`): one shader compile mid-map, in exchange
+for the map. The governor keeps judging, so a "minimal" that is still too slow
+sends the next board to 2D as before. Merely over budget still waits for the
+next map.
+
+**A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
+on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
+every third refresh, a median of 50 ms give or take a fraction. The bar was a
+median over 50 ms, so the same A13 build read "20 fps" and failed on some
+nights (50.1 ms) and passed on others. The bar is now 55 ms
+(`PLAYABLE_MEDIAN_MS`): past that jitter, short of four refreshes (66.7 ms,
+15 fps), and the same at 90 and 120 Hz. It still reads "playable is 20+".
 
 **The governor's step-down threw on every slow device.** When a 3D board ran
 too slow, the quality governor stepped down mid-map and re-allocated the 3D

@@ -28,8 +28,17 @@ export const FENCE_AT_MS = 2000;
 
 /** Where a frame stops being smooth: two 60 Hz refreshes. */
 export const SLOW_FRAME_MS = 1000 / 30;
-/** A median frame slower than this (20 fps) is not playable. */
-export const PLAYABLE_MEDIAN_MS = 50;
+/** The slowest frame rate that is still playable. */
+export const PLAYABLE_FPS = 20;
+/**
+ * A median frame slower than this is not playable. Not 1000 / 20 = 50ms: a
+ * screen shows frames only on its refresh, so on a 60 Hz phone a steady 20 fps
+ * is every third refresh, 50ms give or take a fraction, and a median of 50.1ms
+ * failed the Galaxy A13 on some nights and passed it on others with the same
+ * build. 55ms is past that jitter and still short of the next step down (four
+ * refreshes, 66.7ms, 15 fps), and the same holds at 90 and 120 Hz.
+ */
+export const PLAYABLE_MEDIAN_MS = 55;
 /** The menu has to be on screen within this long of the page starting. */
 export const BOOT_LIMIT_MS = 20000;
 
@@ -184,7 +193,7 @@ export function verdict(
     } else if (!opts.judgeFrames) {
       // Reported in the result, judged only on a real device.
     } else if (m.frames.medianMs > PLAYABLE_MEDIAN_MS) {
-      failures.push(`${name}: ${m.frames.fps} fps at the median frame (playable is ${Math.round(1000 / PLAYABLE_MEDIAN_MS)}+)`);
+      failures.push(`${name}: ${m.frames.fps} fps at the median frame (playable is ${PLAYABLE_FPS}+)`);
     } else if (m.frames.slowShare > 0.25) {
       warnings.push(`${name}: ${Math.round(m.frames.slowShare * 100)}% of frames under 30 fps`);
     }

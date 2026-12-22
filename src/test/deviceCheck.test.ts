@@ -70,6 +70,73 @@ describe("the verdict", () => {
     expect(verdict({ ...ok, maps: [map({ frames: frameStats([]) })] }, { judgeFrames: false }).failures)
       .toEqual(["level 1: no frames were drawn"]);
   });
+
+  describe("on a real screen", () => {
+    // Frames land on the refresh: at 60 Hz a phone holds 60, 30, 20 or 15 fps.
+    // A steady 20 fps measured 50.1ms on the Galaxy A13 and flipped the nightly.
+    const jittered = (ms: number) => Array.from({ length: 101 }, (_, i) => ms + (i % 3 === 0 ? -0.4 : 0.3));
+
+    it("passes a steady three refreshes a frame (20 fps) despite the jitter", () => {
+      const twenty = map({ frames: frameStats(jittered(50)) });
+      expect(twenty.frames.medianMs).toBeGreaterThan(50);
+      expect(verdict({ ...ok, maps: [twenty] }).pass).toBe(true);
+    });
+
+    it("fails four refreshes a frame (15 fps), at 60, 90 and 120 Hz alike", () => {
+      expect(verdict({ ...ok, maps: [map({ frames: frameStats(jittered(1000 / 15)) })] }).pass).toBe(false);
+      // 90 Hz: five refreshes (55.6ms, 18 fps) is under the bar.
+      expect(verdict({ ...ok, maps: [map({ frames: frameStats(jittered(5000 / 90)) })] }).pass).toBe(false);
+      // 120 Hz: seven refreshes (58.3ms, 17 fps) is under the bar.
+      expect(verdict({ ...ok, maps: [map({ frames: frameStats(jittered(7000 / 120)) })] }).pass).toBe(false);
+    });
+
+    it("says the bar in frames per second", () => {
+      const slow = map({ frames: frameStats(jittered(1000 / 15)) });
+      expect(verdict({ ...ok, maps: [slow] }).failures[0]).toMatch(/\(playable is 20\+\)$/);
+    });
+  });
+});
+
+describe("a badly slow 3D tier", () => {
+  // The A53 on a fresh install: map 1 at "low", 11-15 fps, the whole map,
+  // because the cheaper tier waited for the next map.
+  it("rebuilds at the cheaper tier after the frame, without waiting for the next map", async () => {
+    const queued: Array<() => void> = [];
+    const spy = vi.spyOn(globalThis, "queueMicrotask").mockImplementation(cb => { queued.push(cb); });
+    const { ThreeRenderer } = await import("@/lib/rendering/three/ThreeRenderer");
+    const r = new ThreeRenderer() as unknown as {
+      pixi: unknown; renderer: unknown; lost: boolean; tier: string; pendingTier: string | null;
+      buildRig: (tier: string) => void;
+      stepDownForSlowFrames: (medianMs: number) => void;
+    };
+    const built: string[] = [];
+    r.pixi = {};
+    r.renderer = {};
+    r.lost = false;
+    r.tier = "low";
+    r.buildRig = (tier: string) => {
+      built.push(tier);
+      r.tier = tier;
+    };
+    r.stepDownForSlowFrames(80);
+    expect(r.pendingTier).toBeNull();
+    expect(built).toEqual([]);
+    expect(queued).toHaveLength(1);
+    queued[0]();
+    expect(built).toEqual(["minimal"]);
+    spy.mockRestore();
+  });
+
+  it("only over budget, still waits for the next map", async () => {
+    const { ThreeRenderer } = await import("@/lib/rendering/three/ThreeRenderer");
+    const r = new ThreeRenderer() as unknown as {
+      pixi: unknown; tier: string; pendingTier: string | null; stepDownForSlowFrames: (medianMs: number) => void;
+    };
+    r.pixi = null;
+    r.tier = "medium";
+    r.stepDownForSlowFrames(25);
+    expect(r.pendingTier).toBe("low");
+  });
 });
 
 describe("the maps it plays", () => {
