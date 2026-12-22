@@ -185,11 +185,20 @@ a tight pocket pressed to the slab wall its blast passes the wall and takes
 the column; the crater in the claim is the price. The slow way is through
 the slabs with a heavy ball. Points 55.
 
-**11. Bulldozer.** MEET the Plow. Map 7's wall with its doorway plugged three
-bricks deep, three columns of four; ten of the twelve to win in thirty
-seconds. The Plow drives through glass a step slower per brick, and a pass
-along the plug's middle takes its two middle rows, so the win is two passes
-or one and the bounces. Points 60.
+**11. Bulldozer.** MEET the Plow. Map 7's wall with its doorway plugged seven
+bricks deep, seven columns of four; 25 of the 28 to win in thirty seconds.
+The Plow drives through glass a step slower per brick, and a pass along the
+plug's middle takes its two middle rows, so the win is two full passes on
+different rows.
+
+*More bricks, 2026-12-22.* It was three deep and ten of twelve, and the
+owner's Plow started out aimed at the plug and won the map by itself. With no
+fence drawn at all that board won 72% of 144 deals; this one wins 21%, and
+the plain fencing bot 59% (was 75%). Six players, 20 runs through map 11:
+Casual 55% of attempts (was 74%), Overtime Earner 55% (76), Fence Engineer
+49% (76), Fleet 44% (91), Safe Hands 36% (63), Super Ball 35% (65). Nearly
+every loss is out of tools, so if it reads too hard by hand the knob is a
+fifth standard fence, and no build beats Casual here now.
 
 **12. Tracer.** MEET the Trailblazer. A wide board with a lip a side, seven
 fences in the budget and 80% to claim in forty-five seconds (55% until

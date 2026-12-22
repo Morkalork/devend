@@ -75,7 +75,7 @@ describe("map 11, Bulldozer: MEET the Plow", () => {
   const map = byLevel(LADDER, 11) as LevelConfig;
   const ents = rects(map);
 
-  it("is map 7's wall with its doorway plugged three bricks deep", () => {
+  it("is map 7's wall with its doorway plugged seven bricks deep", () => {
     const jambs = ents.filter(e => e.id.startsWith("jamb-")).sort((a, b) => a.y - b.y);
     expect(jambs).toHaveLength(2);
     expect(jambs[0].y).toBe(BOARD.min);
@@ -83,9 +83,9 @@ describe("map 11, Bulldozer: MEET the Plow", () => {
     const gapTop = jambs[0].y + jambs[0].height, gapBottom = jambs[1].y;
     expect(gapBottom - gapTop).toBe(120);
     const bricks = ents.filter(e => e.brittle);
-    expect(bricks).toHaveLength(12);
+    expect(bricks).toHaveLength(28);
     const columns = [...new Set(bricks.map(b => b.x))].sort((a, b) => a - b);
-    expect(columns).toEqual([377, 437, 497]);
+    expect(columns).toEqual([257, 317, 377, 437, 497, 557, 617]);
     // Touching columns, four rows filling the gap to within the gap rule.
     expect(columns[1] - columns[0]).toBe(60);
     const rows = [...new Set(bricks.map(b => b.y))].sort((a, b) => a - b);
@@ -94,8 +94,9 @@ describe("map 11, Bulldozer: MEET the Plow", () => {
     expect(gapBottom - (rows[3] + 22)).toBeLessThanOrEqual(12);
   });
 
-  it("asks for ten of the twelve, in thirty seconds", () => {
-    expect(map.win?.require).toEqual([{ kind: "smashed", count: 10, of: "shards" }]);
+  // Ten of twelve was won with no fence drawn at all in 72% of deals.
+  it("asks for 25 of the 28, in thirty seconds", () => {
+    expect(map.win?.require).toEqual([{ kind: "smashed", count: 25, of: "shards" }]);
     expect(map.timeLimit).toBe(30);
     expect(map.brief).toEqual({ action: "plowThrough", how: "fenceDown" });
   });

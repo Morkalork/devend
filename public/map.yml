@@ -1674,14 +1674,22 @@ levels:
 
   # 11 "Bulldozer" - MEET the Plow.
   #
-  # Map 7's wall down the middle, and its doorway plugged three bricks deep:
-  # three columns of four, touching, filling the 120-high gap between the
-  # jambs. An ordinary ball breaks the brick it hits and comes back; the Plow
+  # Map 7's wall down the middle, and its doorway plugged seven bricks deep:
+  # seven columns of four, touching, filling the 120-high gap between the
+  # jambs and standing out into both rooms. An ordinary ball breaks the brick it hits and comes back; the Plow
   # does not bounce off glass, it breaks the brick and drives on, a step
   # slower for each, so lined up with the plug it goes clean through and comes
   # to a crawl in the far room. A pass along the plug's middle takes the two
   # middle rows (a ball is 18 wide and the rows 30 apart), so the win asks
-  # for ten of the twelve: two passes, or one and the bounces. 30 seconds.
+  # for 25 of the 28: two full passes on different rows. 30 seconds.
+  #
+  # It was three deep and ten of twelve until 2026-12-22, when the owner's
+  # Plow started out aimed at the plug and won the map by itself. Measured
+  # with no fence drawn at all, 144 deals: that board won 72% of them, this
+  # one 21%, while the bot that fences wins 59%. Depth alone does not do it
+  # (the Plow never slows below its floor, so it crosses any depth): the
+  # count and the unmoved clock do. Where the plug stands matters as much:
+  # 17 units further left, no play wins 34%.
   #
   # Two answers: line the Plow up (hold it still with a freeze, or read its
   # bounce off the far wall), or send every ball at the plug and take the
@@ -1694,7 +1702,7 @@ levels:
   - id: level-11
     name: Bulldozer
     level: 11
-    premise: "The one where the doorway is plugged three bricks deep, so you line the Plow up with it and let it drive through."
+    premise: "The one where the doorway is plugged seven bricks deep, so you line the Plow up with it and let it drive through."
     guest: plow
     brief:
       action: plowThrough
@@ -1715,7 +1723,7 @@ levels:
     win:
       require:
         - kind: smashed
-          count: 10
+          count: 25
           of: shards
     entities:
       - id: jamb-top
@@ -1734,11 +1742,11 @@ levels:
         width: 26
         height: 345
         rise: 1.5
-      # The plug: three columns of four, touching, 4 from each jamb.
+      # The plug: seven columns of four, touching, 4 from each jamb.
       - id: plug-11
         kind: wall
         shape: rect
-        x: 377
+        x: 257
         'y': 394
         width: 60
         height: 22
@@ -1746,7 +1754,7 @@ levels:
       - id: plug-21
         kind: wall
         shape: rect
-        x: 377
+        x: 257
         'y': 424
         width: 60
         height: 22
@@ -1754,7 +1762,7 @@ levels:
       - id: plug-31
         kind: wall
         shape: rect
-        x: 377
+        x: 257
         'y': 454
         width: 60
         height: 22
@@ -1762,7 +1770,7 @@ levels:
       - id: plug-41
         kind: wall
         shape: rect
-        x: 377
+        x: 257
         'y': 484
         width: 60
         height: 22
@@ -1770,7 +1778,7 @@ levels:
       - id: plug-12
         kind: wall
         shape: rect
-        x: 437
+        x: 317
         'y': 394
         width: 60
         height: 22
@@ -1778,7 +1786,7 @@ levels:
       - id: plug-22
         kind: wall
         shape: rect
-        x: 437
+        x: 317
         'y': 424
         width: 60
         height: 22
@@ -1786,7 +1794,7 @@ levels:
       - id: plug-32
         kind: wall
         shape: rect
-        x: 437
+        x: 317
         'y': 454
         width: 60
         height: 22
@@ -1794,7 +1802,7 @@ levels:
       - id: plug-42
         kind: wall
         shape: rect
-        x: 437
+        x: 317
         'y': 484
         width: 60
         height: 22
@@ -1802,7 +1810,7 @@ levels:
       - id: plug-13
         kind: wall
         shape: rect
-        x: 497
+        x: 377
         'y': 394
         width: 60
         height: 22
@@ -1810,7 +1818,7 @@ levels:
       - id: plug-23
         kind: wall
         shape: rect
-        x: 497
+        x: 377
         'y': 424
         width: 60
         height: 22
@@ -1818,7 +1826,7 @@ levels:
       - id: plug-33
         kind: wall
         shape: rect
-        x: 497
+        x: 377
         'y': 454
         width: 60
         height: 22
@@ -1826,7 +1834,135 @@ levels:
       - id: plug-43
         kind: wall
         shape: rect
+        x: 377
+        'y': 484
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-14
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 394
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-24
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 424
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-34
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 454
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-44
+        kind: wall
+        shape: rect
+        x: 437
+        'y': 484
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-15
+        kind: wall
+        shape: rect
         x: 497
+        'y': 394
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-25
+        kind: wall
+        shape: rect
+        x: 497
+        'y': 424
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-35
+        kind: wall
+        shape: rect
+        x: 497
+        'y': 454
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-45
+        kind: wall
+        shape: rect
+        x: 497
+        'y': 484
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-16
+        kind: wall
+        shape: rect
+        x: 557
+        'y': 394
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-26
+        kind: wall
+        shape: rect
+        x: 557
+        'y': 424
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-36
+        kind: wall
+        shape: rect
+        x: 557
+        'y': 454
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-46
+        kind: wall
+        shape: rect
+        x: 557
+        'y': 484
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-17
+        kind: wall
+        shape: rect
+        x: 617
+        'y': 394
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-27
+        kind: wall
+        shape: rect
+        x: 617
+        'y': 424
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-37
+        kind: wall
+        shape: rect
+        x: 617
+        'y': 454
+        width: 60
+        height: 22
+        brittle: true
+      - id: plug-47
+        kind: wall
+        shape: rect
+        x: 617
         'y': 484
         width: 60
         height: 22
