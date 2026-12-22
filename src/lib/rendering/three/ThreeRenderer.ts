@@ -124,6 +124,7 @@ export class ThreeRenderer implements BoardRenderer, HybridHost {
   private pendingTier: QualityTier | null = null;
   /** A resize is queued for the end of this frame (resizeAfterFrame). */
   private resizeQueued = false;
+  private rebuildQueued = false;
   /** Fast windows in a row at this tier (quality.ts FAST_WINDOWS). */
   private fastWindows = 0;
   private windowsSeen = 0;
@@ -568,16 +569,43 @@ export class ThreeRenderer implements BoardRenderer, HybridHost {
     });
   }
 
+  /**
+   * Rebuild at a cheaper tier once the frame being drawn is finished, for the
+   * same reason resizeAfterFrame waits: buildRig re-makes the frame's targets.
+   */
+  private rebuildAfterFrame(tier: QualityTier): void {
+    if (!this.pixi || this.rebuildQueued) {
+      return;
+    }
+    this.rebuildQueued = true;
+    queueMicrotask(() => {
+      this.rebuildQueued = false;
+      if (this.pixi && this.renderer && !this.lost && this.tier !== tier) {
+        this.buildRig(tier);
+      }
+    });
+  }
+
   /** The governor said this tier is too slow on this device (see renderScene). */
   private stepDownForSlowFrames(medianMs: number): void {
     this.fastWindows = 0;
     const next = stepDown(this.tier);
     if (next) {
-      this.pendingTier = next;
       setLearnedLimit(next);
       // Whatever was earned above this is gone with it.
       setEarnedTier(next);
       recordQualityDrop(this.tier, next, medianMs);
+      // Badly slow: the cheaper tier now, not at the next map. Its shaders
+      // compile mid-map, one hitch, but waiting cost the whole map: a Galaxy
+      // A53 on a fresh install ran all of map 1 at 11-15 fps on "low" while
+      // "minimal" was one step away (the nightly device lab, every night).
+      // The governor keeps judging the new tier, so a tier that is still too
+      // slow sends the next board to 2D within the same map.
+      if (medianMs > SEVERE_FRAME_MS) {
+        this.rebuildAfterFrame(next);
+        return;
+      }
+      this.pendingTier = next;
     } else {
       // Already the cheapest 3D tier: the 2D board, from the next board on.
       this.exhausted = true;
