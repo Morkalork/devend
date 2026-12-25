@@ -94,6 +94,10 @@ describe("ball colours", () => {
         if ((a.ability ?? "none") === (b.ability ?? "none")) {
           continue;
         }
+        // A chrome ball beside a lamp is told apart by what it is made of.
+        if ((a.finish ?? "glow") !== (b.finish ?? "glow")) {
+          continue;
+        }
         const d = ciede2000(a.color, b.color);
         if (d < MIN_DISTANCE) {
           clashes.push(`${a.id} ${a.color} (${a.ability}) vs ${b.id} ${b.color} (${b.ability}): ${d.toFixed(1)}`);
@@ -101,6 +105,11 @@ describe("ball colours", () => {
       }
     }
     expect(clashes).toEqual([]);
+  });
+
+  it("makes the Plow chrome, the one metal ball, so strength reads without colour", () => {
+    const metal = balls.filter(b => b.finish === "chrome").map(b => b.id);
+    expect(metal).toEqual(["plow"]);
   });
 
   it("draws the brief's balls in the catalogue's colours, never a copy", () => {

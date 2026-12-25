@@ -75,7 +75,7 @@ rest. Everything that is not a brittle brick it meets as any ball does.
 
 - `public/balls.yml` `plow`: speed 300, floor 110, a step of 45 per brick
   (`plowSpeedLoss`, scaled as the speed is), density 1.6, lock x2, pattern
-  quarters, colour `#8a5a30` (a bronze brown; it was gold `#c9a227`, which read as the yellow ball, `src/test/ballColours.test.ts`).
+  quarters, colour `#c4ccd6` with `finish: chrome`: polished steel, the one metal ball, drawn as a mirror on both boards (`balls3d.ts` shell, `ballLayer.chromeTexture`), so it reads as strong before its colour does. It was gold `#c9a227`, which read as the yellow ball, then briefly bronze.
 - `src/lib/physics/plow.ts` (`plowsThrough`, `plowSpeedAfter`); the one hook
   is updateBall's punch-through branch, which the Plow takes at any speed
   against a brittle brick and pays its step in.

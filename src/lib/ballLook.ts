@@ -1,4 +1,4 @@
-import { BALL_PATTERNS, type BallPattern } from "@/lib/ballTypes";
+import { BALL_FINISHES, BALL_PATTERNS, ballFinish, type BallFinish, type BallPattern } from "@/lib/ballTypes";
 
 /**
  * How the balls are dressed: the web on the shell and the flicker of the
@@ -28,10 +28,12 @@ export interface BallLook {
   glint: number;
   /** 3D board: every ball in one pattern, for comparing; "auto" = each type's own. */
   pattern: BallPattern | "auto";
+  /** Both boards: every ball in one finish, for comparing; "auto" = each type's own. */
+  finish: BallFinish | "auto";
 }
 
 const KEY = "devend.ballLook";
-export const DEFAULT_BALL_LOOK: BallLook = { web: 0.6, flicker: true, shade: 0.85, glint: 0.8, pattern: "auto" };
+export const DEFAULT_BALL_LOOK: BallLook = { web: 0.6, flicker: true, shade: 0.85, glint: 0.8, pattern: "auto", finish: "auto" };
 
 let current: BallLook | null = null;
 
@@ -57,6 +59,7 @@ function sanitise(l: BallLook): BallLook {
     shade: unit(l.shade, DEFAULT_BALL_LOOK.shade),
     glint: unit(l.glint, DEFAULT_BALL_LOOK.glint),
     pattern: (BALL_PATTERNS as readonly string[]).includes(l.pattern) ? l.pattern : "auto",
+    finish: (BALL_FINISHES as readonly string[]).includes(l.finish) ? l.finish : "auto",
   };
 }
 
@@ -64,6 +67,12 @@ function sanitise(l: BallLook): BallLook {
 export function getBallLook(): BallLook {
   if (!current) current = load();
   return current;
+}
+
+/** The finish a ball of this type wears: the Playground's override, else its type's own. */
+export function finishFor(typeId: string | undefined): BallFinish {
+  const f = getBallLook().finish;
+  return f !== "auto" ? f : ballFinish(typeId);
 }
 
 /** Change part of the look; persisted, and live from the next frame. */

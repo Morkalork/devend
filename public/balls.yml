@@ -11,6 +11,9 @@
 #   color          hex colour WITH a leading '#' (quote it so YAML keeps the '#')
 #                  Colour is the ability: two balls that do different things must not look
 #                  alike (src/test/ballColours.test.ts holds every pair apart).
+#   finish         glow (default: the lamp, lit from inside) | chrome (polished metal, a
+#                  mirror; for a ball whose power is strength, the Plow). Says what colour
+#                  cannot, on both boards, and to a player who cannot tell the colours apart.
 #   pattern        the shell's pattern on the 3D board, which is what shows it rolling:
 #                  seam | stripe | bands | quarters | panels | dimples | plain
 #                  (absent = seam). Big shapes, so they read at phone size; one per
@@ -292,11 +295,13 @@ balls:
   # PLOW: goes straight through bricks. It does not bounce off a brittle brick:
   # it breaks it and keeps going, a step slower for each one, until it is down
   # to a crawl in the rubble. You line it up rather than fence it, and the fence
-  # you draw is the one that catches it where it comes to rest.
+  # you draw is the one that catches it where it comes to rest. It is the one
+  # chrome ball: polished steel says "strong" before its colour does.
   - id: plow
     name: Plow
-    color: "#8a5a30"
+    color: "#c4ccd6"
     pattern: quarters
+    finish: chrome
     baseSpeed: 300
     minimumSpeed: 110
     unlockLevel: 1

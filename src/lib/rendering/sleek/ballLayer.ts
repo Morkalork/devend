@@ -48,7 +48,8 @@ import {
   BREATHE, CORONA_FLARE, type Lag,
 } from "@/lib/rendering/ballLife";
 import { webTex, clearWebTextures, WEB_SPIN } from "./ballWeb";
-import { getBallLook } from "@/lib/ballLook";
+import { finishFor, getBallLook } from "@/lib/ballLook";
+import type { BallFinish } from "@/lib/ballTypes";
 import { bossSplashFrame } from "@/lib/rendering/bossSplash";
 import { getHeadingCue } from "@/lib/rendering/headingCue";
 import { BALL_FALLBACK, PALETTE, mix, withAlpha } from "./palette";
@@ -81,7 +82,7 @@ const ATTRACT_RING_MS = 6000;
 import { ballTrail } from "./ballTrail";
 import type { Pt } from "./pixelGrid";
 import {
-  markFor, markColor, markWidth, MARK_MIN_RADIUS_PX,
+  markFor, markColor, markWidth, MARK_MIN_RADIUS_PX, type MarkStroke,
 } from "@/lib/rendering/sleek/ballMark";
 
 type W2S = (x: number, y: number) => Pt;
@@ -119,7 +120,88 @@ function parseColor(c: string): number {
  */
 const SPHERE_MARGIN = 1.14;
 
-function sphereTexture(color: number, radius: number): Texture {
+/** Paint a chrome ball of `radius` centred at (half, half): see chromeTexture. */
+export function drawChrome(ctx: CanvasRenderingContext2D, half: number, radius: number, color: number): void {
+  const size = half * 2;
+  const top = half - radius;
+  const horizon = half + radius * 0.12;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(half, half, radius, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.clip();
+  // The sky: pale at the top, deepening toward the horizon.
+  const sky = ctx.createLinearGradient(0, top, 0, horizon);
+  sky.addColorStop(0, "#f4f7fa");
+  sky.addColorStop(0.7, "#aab4c2");
+  sky.addColorStop(1, "#7d8899");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, top, size, horizon - top);
+  // The floor: near black at the horizon, lifting toward the bottom rim.
+  const floor = ctx.createLinearGradient(0, horizon, 0, half + radius);
+  floor.addColorStop(0, "#0c0e12");
+  floor.addColorStop(1, "#4a5260");
+  ctx.fillStyle = floor;
+  ctx.fillRect(0, horizon, size, half + radius - horizon);
+  // The bright band along the horizon.
+  const band = ctx.createLinearGradient(0, horizon - radius * 0.2, 0, horizon);
+  band.addColorStop(0, "rgba(255,255,255,0)");
+  band.addColorStop(1, "rgba(255,255,255,0.7)");
+  ctx.fillStyle = band;
+  ctx.fillRect(0, horizon - radius * 0.2, size, radius * 0.2);
+  // The ball's colour, as a tint.
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = withAlpha(mix(0xffffff, color, 0.3), 1);
+  ctx.fillRect(0, 0, size, size);
+  // Darker toward the rim, which is what rounds a mirror.
+  ctx.globalCompositeOperation = "source-over";
+  const rim = ctx.createRadialGradient(half, half, radius * 0.55, half, half, radius);
+  rim.addColorStop(0, "rgba(0,0,0,0)");
+  rim.addColorStop(1, "rgba(0,0,0,0.45)");
+  ctx.fillStyle = rim;
+  ctx.fillRect(0, 0, size, size);
+  // A hard little highlight, up and to the left.
+  const hx = half - radius * 0.36;
+  const hy = half - radius * 0.42;
+  const spot = ctx.createRadialGradient(hx, hy, 0, hx, hy, radius * 0.22);
+  spot.addColorStop(0, "rgba(255,255,255,1)");
+  spot.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = spot;
+  ctx.fillRect(0, 0, size, size);
+  ctx.restore();
+}
+
+/**
+ * Bake a chrome ball (ballTypes.BallFinish): a mirror of a made-up room, a
+ * bright sky over a sharp horizon a little below the middle and a dark floor
+ * under it, the ball's colour only a tint. The same room the 3D board's shader
+ * reflects (balls3d.ts), so a chrome ball reads the same on both boards.
+ */
+function chromeTexture(color: number, radius: number): Texture {
+  const key = `chrome:${color}:${radius}`;
+  const cached = sphereCache.get(key);
+  if (cached) {
+    return cached;
+  }
+  const half = Math.ceil(radius * SPHERE_MARGIN);
+  const size = half * 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    return Texture.WHITE;
+  }
+  drawChrome(ctx, half, radius, color);
+  const tex = Texture.from(canvas);
+  sphereCache.set(key, tex);
+  return tex;
+}
+
+function sphereTexture(color: number, radius: number, finish: BallFinish = "glow"): Texture {
+  if (finish === "chrome") {
+    return chromeTexture(color, radius);
+  }
   const key = `${color}:${radius}`;
   const cached = sphereCache.get(key);
   if (cached) return cached;
@@ -603,23 +685,33 @@ export class SleekBallLayer {
     const strokes = markFor(ball.ability);
     if (!strokes) return;
 
-    const color = markColor(ball.color);
     const width = markWidth(r);
+    if (finishFor(ball.typeId) === "chrome") {
+      // A mirror is light above its horizon and dark below, so no one ink
+      // holds across it: white, ringed in black, reads on both halves.
+      this.strokeMark(strokes, c, r, 0x101418, width * 2, 0.85);
+      this.strokeMark(strokes, c, r, 0xffffff, width, 0.95);
+      return;
+    }
+    this.strokeMark(strokes, c, r, markColor(ball.color), width, 0.92);
+  }
+
+  private strokeMark(strokes: MarkStroke[], c: Pt, r: number, color: number, width: number, alpha: number): void {
     for (const st of strokes) {
       if (st.kind === "dot") {
         this.overlays
-          .circle(c.x + st.at[0] * r, c.y + st.at[1] * r, st.r * r)
-          .fill({ color, alpha: 0.92 });
+          .circle(c.x + st.at[0] * r, c.y + st.at[1] * r, st.r * r + (width - markWidth(r)) / 2)
+          .fill({ color, alpha });
       } else {
         // moveTo first, for the same reason drawTurnRing does: Pixi continues
         // the current path, so without opening a subpath every mark would be
         // joined to the previous ball's by a line across the board.
-        this.overlays.moveTo(c.x + st.pts[0][0] * r, c.y + st.pts[0][1] * r);
-        for (let i = 1; i < st.pts.length; i++) {
-          this.overlays.lineTo(c.x + st.pts[i][0] * r, c.y + st.pts[i][1] * r);
+        const pts = st.close ? [...st.pts, st.pts[0]] : st.pts;
+        this.overlays.moveTo(c.x + pts[0][0] * r, c.y + pts[0][1] * r);
+        for (let i = 1; i < pts.length; i++) {
+          this.overlays.lineTo(c.x + pts[i][0] * r, c.y + pts[i][1] * r);
         }
-        if (st.close) this.overlays.lineTo(c.x + st.pts[0][0] * r, c.y + st.pts[0][1] * r);
-        this.overlays.stroke({ width, color, alpha: 0.92, cap: "round", join: "round" });
+        this.overlays.stroke({ width, color, alpha, cap: "round", join: "round" });
       }
     }
   }
@@ -905,7 +997,7 @@ export class SleekBallLayer {
     } else {
       if (view.liquid) view.liquid.body.visible = view.liquid.glow.visible = false;
       body.visible = !this.hybrid;
-      body.texture = sphereTexture(bodyColor, bucket(r));
+      body.texture = sphereTexture(bodyColor, bucket(r), finishFor(ball.typeId));
       body.alpha = bodyAlpha;
 
       // The fan, in screen space. Both meshes are the same silhouette pushed out

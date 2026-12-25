@@ -74,6 +74,16 @@ export type BallAbility =
 export type BallPattern = 'seam' | 'stripe' | 'bands' | 'quarters' | 'panels' | 'dimples' | 'plain';
 export const BALL_PATTERNS: readonly BallPattern[] = ['seam', 'stripe', 'bands', 'quarters', 'panels', 'dimples', 'plain'];
 
+/**
+ * What a ball is made of, which says something colour cannot. "glow" is the
+ * lamp every ball has been (a body lit from inside); "chrome" is polished
+ * metal, a mirror with the room's bright top and dark floor in it, for a ball
+ * whose power is that it is strong (the Plow, which drives through glass).
+ * Read at a glance even by a player who cannot tell its colour from another.
+ */
+export type BallFinish = 'glow' | 'chrome';
+export const BALL_FINISHES: readonly BallFinish[] = ['glow', 'chrome'];
+
 export interface BallTypeDef {
   id: string;
   /** Display name (tutorial). */
@@ -82,6 +92,8 @@ export interface BallTypeDef {
   color: string;
   /** The shell's pattern on the 3D board. Absent = the seam. */
   pattern?: BallPattern;
+  /** What the ball is made of (BallFinish). Absent = glow. */
+  finish?: BallFinish;
   /** Flat base speed in world units/second. */
   baseSpeed: number;
   /**
@@ -226,6 +238,9 @@ function parseBallTypeEntry(raw: unknown): BallTypeDef | null {
     pattern: typeof r.pattern === 'string' && (BALL_PATTERNS as readonly string[]).includes(r.pattern)
       ? r.pattern as BallPattern
       : undefined,
+    finish: typeof r.finish === 'string' && (BALL_FINISHES as readonly string[]).includes(r.finish)
+      ? r.finish as BallFinish
+      : undefined,
     baseSpeed,
     minimumSpeed,
     unlockLevel: Number.isFinite(Number(r.unlockLevel)) ? Math.max(1, Math.round(Number(r.unlockLevel))) : 1,
@@ -300,6 +315,11 @@ let liveBallTypes: BallTypeDef[] = DEFAULT_BALL_TYPES;
 let ballTypeById = new Map(liveBallTypes.map(t => [t.id, t]));
 
 /** All ball types currently in effect (default or YAML-loaded). */
+/** A type's finish, glow when it names none. */
+export function ballFinish(typeId: string | undefined): BallFinish {
+  return (typeId ? getBallType(typeId)?.finish : undefined) ?? 'glow';
+}
+
 export function getAllBallTypes(): BallTypeDef[] {
   return liveBallTypes;
 }

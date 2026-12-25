@@ -18,6 +18,25 @@ import { getBallType } from "@/lib/ballTypes";
  * of it: the colour says what the ball does, so the brief must show the one
  * the board will. A copy here kept the Plow gold after the catalogue moved.
  */
+/**
+ * A chrome ball (ballTypes.BallFinish), the brief's short hand for the board's
+ * mirror: its colour above a horizon a little below the middle, near black
+ * under it, and a hard highlight.
+ */
+function chromeBall(g: Graphics, x: number, y: number, r: number, color: number): void {
+  g.circle(x, y, r).fill(color);
+  const horizon = r * 0.12;
+  const a = Math.asin(horizon / r);
+  const pts: number[] = [];
+  const steps = 16;
+  for (let i = 0; i <= steps; i++) {
+    const t = a + ((Math.PI - 2 * a) * i) / steps;
+    pts.push(x + Math.cos(t) * r, y + Math.sin(t) * r);
+  }
+  g.poly(pts).fill({ color: 0x14171d });
+  g.circle(x - r * 0.36, y - r * 0.42, r * 0.16).fill({ color: 0xffffff, alpha: 0.95 });
+}
+
 function ballColor(id: string): number {
   const hex = getBallType(id)?.color ?? "#ff5b5b";
   return parseInt(hex.replace("#", ""), 16);
@@ -253,10 +272,10 @@ function drawPlowThrough(g: Graphics, u: number): void {
     [0, hits[0], hits[1], hits[2], 0.9, 0.97, 1], u,
   );
   const r = 11;
-  g.circle(p.x, p.y, r).fill(ballColor("plow"));
-  g.moveTo(p.x - r * 0.55, p.y - r * 0.35).quadraticCurveTo(p.x - r * 0.2, p.y - r * 0.95, p.x + r * 0.3, p.y - r * 0.7)
-    .stroke({ width: 2, color: INK.ballLight, cap: "round" });
-  g.moveTo(p.x - 5, p.y - 4).lineTo(p.x, p.y + 4).lineTo(p.x + 5, p.y - 4).stroke({ width: 2.5, color: INK.board, cap: "round", join: "round" });
+  chromeBall(g, p.x, p.y, r, ballColor("plow"));
+  // The blade, white ringed in black: the mirror is light above and dark below.
+  g.moveTo(p.x - 5, p.y - 4).lineTo(p.x, p.y + 4).lineTo(p.x + 5, p.y - 4).stroke({ width: 4.5, color: INK.board, cap: "round", join: "round" });
+  g.moveTo(p.x - 5, p.y - 4).lineTo(p.x, p.y + 4).lineTo(p.x + 5, p.y - 4).stroke({ width: 2, color: INK.white, cap: "round", join: "round" });
 }
 
 function drawBreakBrick(g: Graphics, u: number): void {

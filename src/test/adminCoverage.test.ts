@@ -65,7 +65,7 @@ describe("every look dial has a Playground slider", () => {
   // interface fails here until its slider exists.
   const dials: [string, string][] = [
     ...Object.keys(DEFAULT_LIGHT_LOOK).map(k => [k, `light-${kebab(k)}`] as [string, string]),
-    ...Object.keys(DEFAULT_BALL_LOOK).filter(k => k !== "flicker" && k !== "pattern")
+    ...Object.keys(DEFAULT_BALL_LOOK).filter(k => k !== "flicker" && k !== "pattern" && k !== "finish")
       .map(k => [k, `ball-${kebab(k)}-strength`] as [string, string]),
   ];
 
@@ -95,6 +95,14 @@ describe("every look dial has a Playground slider", () => {
     expect(PLAYGROUND).toMatch(/id="ball-pattern"/);
     expect(PLAYGROUND).toMatch(/\['auto', \.\.\.BALL_PATTERNS\]/);
     expect(PLAYGROUND).toMatch(/setBallLook\(\{ pattern:/);
+  });
+
+  it("the finish is a picker over every finish, not a list", () => {
+    // Forcing chrome on every ball is how the mirror is checked against each
+    // colour; the picker reads BALL_FINISHES, so a new finish is listed too.
+    expect(PLAYGROUND).toMatch(/id="ball-finish"/);
+    expect(PLAYGROUND).toMatch(/\['auto', \.\.\.BALL_FINISHES\]/);
+    expect(PLAYGROUND).toMatch(/setBallLook\(\{ finish:/);
   });
 });
 

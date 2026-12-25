@@ -20,7 +20,7 @@ import { uiCovers } from '@/ui/hitGate';
 import { useColorProgression } from '@/hooks/useColorProgression';
 import { AreaKind, ColoredArea, LevelConfig, LevelData, LevelEntity, BallConfig, WallRectEntity, WallCircleEntity, WallPolygonEntity } from '@/types/level';
 import { makeColoredArea } from '@/lib/coloredAreas';
-import { BallTypeDef, BALL_PATTERNS, getAllBallTypes, getBallType, getGuestBallTypes, loadBallTypes, selectBallTypesForMap } from '@/lib/ballTypes';
+import { BallTypeDef, BALL_FINISHES, BALL_PATTERNS, getAllBallTypes, getBallType, getGuestBallTypes, loadBallTypes, selectBallTypesForMap } from '@/lib/ballTypes';
 import { getActiveRuleSet, setActiveRuleSet } from '@/lib/cardRules';
 import { RUNG_IDS, RUNG_META, ROSTER_MAX, defaultRoster, setActiveRoster, type Roster, type RungRank } from '@/lib/roster';
 import { LevelPanel } from './LevelPanel';
@@ -1816,6 +1816,22 @@ export function PlaygroundScreen({ onBack, accentColor = '#00ff88' }: Playground
                 >
                   {(['auto', ...BALL_PATTERNS] as const).map(p => (
                     <option key={p} value={p}>{p}</option>
+                  ))}
+                </select>
+                <label className="block text-xs font-semibold mt-3 mb-1" htmlFor="ball-finish">
+                  Ball finish
+                  <span className="block text-[10px] font-normal opacity-60">
+                    Auto gives each type its own (the Plow is chrome). Pick one to put every ball in it.
+                  </span>
+                </label>
+                <select
+                  id="ball-finish"
+                  value={ballLook.finish}
+                  onChange={e => setBallLookState(setBallLook({ finish: e.target.value as BallLook['finish'] }))}
+                  className="w-full px-2 py-1 rounded bg-background border border-border text-xs"
+                >
+                  {(['auto', ...BALL_FINISHES] as const).map(f => (
+                    <option key={f} value={f}>{f}</option>
                   ))}
                 </select>
               </div>

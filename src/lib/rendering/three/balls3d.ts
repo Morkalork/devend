@@ -33,7 +33,7 @@ import { warmup, WARMUP_EMBER } from "@/lib/rendering/ballTell";
 import { getLightLook } from "@/lib/lightLook";
 import { PALETTE, mix, BALL_FALLBACK } from "@/lib/rendering/sleek/palette";
 import { BALL_PATTERNS, getBallType, type BallPattern } from "@/lib/ballTypes";
-import { getBallLook } from "@/lib/ballLook";
+import { finishFor, getBallLook } from "@/lib/ballLook";
 import { BOARD_CENTRE } from "./floorCamera";
 
 /** What a ball looks like this frame, in world units. */
@@ -184,6 +184,8 @@ interface ShellUniforms {
   uGlint: { value: number };
   /** Direction to the key light, in VIEW space. */
   uGlintDir: { value: Vector3 };
+  /** 1 for a chrome ball (ballTypes.BallFinish), 0 for the lamp. */
+  uChrome: { value: number };
 }
 
 /**
@@ -216,6 +218,7 @@ uniform float uShade;
 uniform float uPattern;
 uniform float uGlint;
 uniform vec3 uGlintDir;
+uniform float uChrome;
 varying vec3 vBallN;
 float aastep(float edge, float v) {
   float w = fwidth(v) * 0.75 + 1e-4;
@@ -268,6 +271,26 @@ float ballShade(vec3 n) {
   // The glint: fixed toward the key light, so the pattern rolls under it.
   vec3 H = normalize(uGlintDir + V);
   glowCol += vec3(1.0) * pow(max(dot(N, H), 0.0), 48.0) * uGlint * 1.6;
+  if (uChrome > 0.5) {
+    // Chrome: a mirror, not a lamp. What it reflects is a made-up room (no
+    // environment map to load or keep): a bright sky above a sharp horizon and
+    // a dark floor below, the look that says "polished metal" even at 20px.
+    // Up is the screen's up, so the horizon lies across every chrome ball the
+    // same way, as on the 2D board's bake (ballLayer.chromeTexture). The
+    // ball's colour only tints it; the pattern is engraved, faint.
+    vec3 R = reflect(-V, N);
+    float t = R.y;
+    vec3 tint = mix(vec3(1.0), totalEmissiveRadiance / max(0.001, max(totalEmissiveRadiance.r, max(totalEmissiveRadiance.g, totalEmissiveRadiance.b))), 0.3);
+    vec3 sky = mix(vec3(0.5, 0.55, 0.62), vec3(0.86), smoothstep(-0.1, 0.8, t));
+    vec3 ground = mix(vec3(0.03, 0.035, 0.045), vec3(0.22, 0.24, 0.28), smoothstep(-1.0, -0.2, t));
+    vec3 env = mix(ground, sky, aastep(-0.12, t));
+    // The bright band along the horizon, the brightest thing in a chrome ball.
+    env += vec3(0.28) * exp(-pow((t + 0.06) / 0.07, 2.0));
+    env *= tint * mix(0.7, 1.0, facing);
+    env *= 1.0 - 0.35 * uShade * ballShade(normalize(vBallN));
+    env += vec3(1.0) * pow(max(dot(N, H), 0.0), 120.0) * uGlint * 2.2;
+    glowCol = env * max(uGlow, 0.25);
+  }
   totalEmissiveRadiance = glowCol;
 }`,
     );
@@ -335,7 +358,7 @@ export class Balls3D {
     if (v) return v;
     const uniforms: ShellUniforms = {
       uGlow: { value: 1 }, uShade: { value: 0 }, uPattern: { value: 0 },
-      uGlint: { value: 0 }, uGlintDir: { value: new Vector3(0, 0, 1) },
+      uGlint: { value: 0 }, uGlintDir: { value: new Vector3(0, 0, 1) }, uChrome: { value: 0 },
     };
     const material = new MeshStandardMaterial({ color: 0x222222, roughness: 0.32, metalness: 0 });
     // The ball's own light sits at its centre. Front faces only in the shadow
@@ -406,6 +429,7 @@ export class Balls3D {
       v.material.color.setHex(mix(pose.color, 0x000000, 0.7));
       v.uniforms.uGlow.value = pose.glow;
       v.uniforms.uPattern.value = patternIndex(ball, dress.pattern);
+      v.uniforms.uChrome.value = finishFor(ball.typeId) === "chrome" ? 1 : 0;
       v.uniforms.uShade.value = dress.shade
         * shellContrast(v.spin, pose.r * (look?.pxPerUnit ?? 1));
       v.uniforms.uGlint.value = pose.dormant ? 0 : dress.glint * pose.glow;
