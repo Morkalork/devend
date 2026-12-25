@@ -22,7 +22,7 @@ import { MapBriefModal } from "../../game/MapBrief";
 import { resolveWinSpec, NO_RUN_RULES } from "@/lib/winSpec";
 import {
   LADDER_SAMPLE_BRICKS, LADDER_SAMPLE_DOOR, LADDER_SAMPLE_GUEST, LADDER_SAMPLE_PLOW, LADDER_SAMPLE_TRAIL, LADDER_SAMPLE_TOOLBOX,
-  LADDER_SAMPLE_REGROW, LADDER_SAMPLE_ONEWAY, LADDER_SAMPLE_HATCH, LADDER_SAMPLE_WELL,
+  LADDER_SAMPLE_REGROW, LADDER_SAMPLE_ONEWAY, LADDER_SAMPLE_HATCH, LADDER_SAMPLE_WELL, LADDER_SAMPLE_TIP,
 } from "./briefSamples";
 import { BreakArt, CircuitArt, FenceArt, LockArt, MoverArt, PickupArt } from "../../game/TutorialArt";
 import { SuperiorLockInfoModal } from "../../game/SuperiorLockInfoModal";
@@ -212,5 +212,6 @@ export const entries: GalleryEntry[] = [
   { id: "MapBrief-oneWay", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_ONEWAY} levelNumber={14} spec={resolveWinSpec(LADDER_SAMPLE_ONEWAY, NO_RUN_RULES)} clockSeconds={60} criteria={winConditions(t, LADDER_SAMPLE_ONEWAY, 14, DEFAULT_MODIFIERS)} accentColor="#7fd4ff" onDismiss={noop} /> },
   { id: "MapBrief-hatch", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_HATCH} levelNumber={15} spec={resolveWinSpec(LADDER_SAMPLE_HATCH, NO_RUN_RULES)} clockSeconds={30} criteria={winConditions(t, LADDER_SAMPLE_HATCH, 15, DEFAULT_MODIFIERS)} accentColor="#ffb4a2" onDismiss={noop} /> },
   { id: "MapBrief-well", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_WELL} levelNumber={16} spec={resolveWinSpec(LADDER_SAMPLE_WELL, NO_RUN_RULES)} clockSeconds={50} criteria={winConditions(t, LADDER_SAMPLE_WELL, 16, DEFAULT_MODIFIERS)} accentColor="#8fb0ff" onDismiss={noop} /> },
+  { id: "MapBrief-tip", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_TIP} levelNumber={16} spec={resolveWinSpec(LADDER_SAMPLE_TIP, NO_RUN_RULES)} clockSeconds={50} criteria={winConditions(t, LADDER_SAMPLE_TIP, 16, DEFAULT_MODIFIERS)} accentColor="#8fb0ff" onDismiss={noop} /> },
   { id: "MapBrief-words", group: "modal", render: () => <MapBriefModal level={LADDER_SAMPLE_BRICKS} levelNumber={2} spec={resolveWinSpec(LADDER_SAMPLE_BRICKS, NO_RUN_RULES)} clockSeconds={30} criteria={winConditions(t, LADDER_SAMPLE_BRICKS, 2, DEFAULT_MODIFIERS)} accentColor={ACCENT} startWithWords onDismiss={noop} /> },
 ];

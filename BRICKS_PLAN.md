@@ -328,17 +328,14 @@ fourteen and forty it still took fifteen; the bot never runs a ball into its
 own fence, which is the risk the map is about, so its read of this map is a
 floor, and the clock was cut to thirty for the player who does.
 
-**16. Memory Leak.** MEET the gravity well, the archive's (`gravityWells`,
-`physics/gravityWells.ts`). The lower half of the board pulls down, and
-twelve bricks are banked along the bottom edge in three rows, ten to win.
-Every pass through the lower half ends at the bricks, which is the gift, and
-the ball is never where a straight read puts it, which is the price. Never
-rotates: the pull stays screen-down while a board turns under it, and here
-the bricks have to be under the pull. Fifty seconds, points 85; four standard
-fences and two Ice fences.
+**16. Memory Leak.** MEET the tipping room (`mutator: tipping`, full-map
+gravity, the archive's map 14). Everything falls, and every ten seconds the
+room tips a quarter while down stays screen-down. One block of 36 square
+bricks in the middle, 22 to win, sixty seconds, four standard fences and two
+Ice fences. See "Map 16 tips" below for what it was before and why.
 
 Each map has a brief of its own (`regrowBrick` with the new how
-`claimCleared`, `throughOneWay`, `hatchBall`, `fallIn`: `mapBriefScenes.ts`,
+`claimCleared`, `throughOneWay`, `hatchBall`, `tipOver`: `mapBriefScenes.ts`,
 words in all four languages), and the brief's guess from the board names each
 mechanic before the plain brick (`briefOf`). The Map Builder edits both brick
 types (EntityPanel: "Regrows after", "Hatches a ball", the latter from the
@@ -351,7 +348,7 @@ The plain bot (one ball with weight 1, then two balls; 16 seeds; freezes on):
 | 13 | 7 of 16, wins at 29 s | 12 of 16 | out of tools, buried bricks |
 | 14 | 10 of 16, wins at 30 s | 12 of 16 | out of tools, the clock |
 | 15 | 14 of 16, wins at 15 s | 15 of 16 | one buried |
-| 16 | 7 of 16, wins at 15 s | 14 of 16 | out of tools |
+| 16 (the well, replaced) | 7 of 16, wins at 15 s | 14 of 16 | out of tools |
 
 The six players (practice, no par, every player through maps 1-16, 20 runs),
 after map 13 eased to twelve seconds, seven of twelve and six fences and map
@@ -362,7 +359,7 @@ after map 13 eased to twelve seconds, seven of twelve and six fences and map
 | 13 Flaky Tests | 18% of attempts, 45% of maps | Fleet 74% (100% of maps) | out of tools 79% | 95h | too hard for the Casual bot, which claims a row's ground before it has broken it and is left with nothing to hit; the build gap is the widest on the ladder, which is the map's claim; read it by hand before moving it again |
 | 14 Read Only | 45% | Super Ball 64% | out of tools 69% | 104h | five points under the band; the bot herds nothing, so the door is luck for it |
 | 15 Fork Bomb | 80% | Fleet 95% | out of tools 65% | 111h | meets all |
-| 16 Memory Leak | 74% | Fleet 87% | out of tools 97% | 117h | one knob: out of tools |
+| 16 Memory Leak (the well, replaced) | 74% | Fleet 87% | out of tools 97% | 117h | one knob: out of tools |
 
 Maps won per player over the sixteen: 13.9 to 15.6, Casual 14.3.
 
@@ -547,3 +544,37 @@ is gone is dropped (`fenceSurvivesRebuild.test.ts`).
 - The slingshot as a standing tool, and where on the ladder it arrives.
 - Brick types: the regrowing and the hatching brick are built (maps 13 and 15); an armoured one, and cards for any of them, are not.
 - Scoring: breaking as a main source of pay, not a side bonus.
+
+## Map 16 tips (2026-12-25)
+
+Reported: "Lvl 16 makes less sense when the board isn't tipping over every
+once in a while." Map 16 was a gravity well over the lower half with twelve
+bricks along the bottom, and it was pinned never to turn.
+
+**Why not the sporadic tilt.** `boardTiltRoll` turns the board now and then on
+maps with a well, from level 21. It turns the picture and the touches, and
+nothing in the physics reads it: `wellStep` pulls in board space, so after a
+tilt the well pulls sideways on screen. The notes say a well's pull stays
+screen-down under a tilt; it does not. That still stands for the archive's
+well maps from 21 up, and no map on the ladder is touched by it.
+
+**So full-map gravity**, which does turn the pull with the room, and brings its
+own warning, countdown bar and next-side edge. The well leaves the ladder with
+this change: no ladder map has one now.
+
+**Where the bricks go** was measured (one plain ball, then two; 32 to 48 seeds):
+
+| Board | One ball | Two balls | Two balls, nobody playing |
+|---|---|---|---|
+| The well, as it was | 14 of 48 | 37 of 48 | 36 of 48 |
+| Banks along all four sides, 16 of 24 in 50 s | 0 of 48 | 9 of 48 | 28 of 48 |
+| Block of 36 in the middle, 22 to win in 60 s, five fences | 15 of 32 | 22 of 32 | 21 of 32 |
+
+A falling ball meets the floor about once in three seconds, so edge banks lose
+to any clock. On top of a block it lands again and again, and each tip brings
+up a new top. Four fences or five made no difference, so it kept four.
+
+The six players (practice, 16 runs each, the board as shipped), share of
+attempts won: Casual 62%, Fleet 73%, Super Ball 80%, Fence Engineer 68%,
+Overtime Earner 100%, Safe Hands 36% (nearly always out of tools). Wins take 29
+to 40 seconds at the median, two or three tips.

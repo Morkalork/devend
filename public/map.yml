@@ -2240,33 +2240,39 @@ levels:
       - { id: fork-44, kind: wall, shape: rect, x: 519, 'y': 484, width: 60, height: 22, brittle: true }
     balls: []
 
-  # 16 "Memory Leak" - MEET the gravity well.
+  # 16 "Memory Leak" - MEET the tipping room (full-map gravity, `tipping`).
   #
-  # The lower half of the board is a well: a ball inside it bends toward the
-  # bottom, so every pass through the lower half ends at the bricks banked
-  # along the bottom edge, twelve of them in three rows; the win is ten.
-  # The pull aims the ball for you, which is the gift, and it means the ball
-  # is never where a straight read puts it, which is the price: a fence drawn
-  # in the well meets a ball curving back into it. Fence the upper half down
-  # and the ball falls through the well sooner; or fence the well's edges
-  # and let it rattle.
+  # Everything falls, and every ten seconds the room tips a quarter while down
+  # stays screen-down. The bricks are one block in the middle, 36 of them,
+  # and 22 win. A ball rains on whichever face is up, so ten seconds eats one
+  # side of the block and the next tip deals a fresh one: the turn is what the
+  # map runs on, not weather over it.
   #
-  # Tests a build: fence speed and grace (the fences drawn in the pull),
-  # Sight (the curve drawn ahead), Ice to take the dive's speed back, and a
-  # second ball. Never rotates: the pull stays screen-down while a board turns
-  # under it (types/level.ts), and here the bricks have to be under the pull.
+  # It was a gravity well over the lower half on a board that never tipped,
+  # reported as "makes less sense when the board isn't tipping over every once
+  # in a while" (2026-12-25). The sporadic tilt could not fix that board: it
+  # turns the picture and leaves a well's pull with the board, so the well
+  # would have pulled sideways on screen. Here the pull is the map's.
   #
-  # Toolbox: four standard fences and two Ice fences, which slow a ball the
-  # well keeps feeding.
+  # In the middle, not along the edges: banks on the four sides were tried
+  # first, and a falling ball meets the floor about once in three seconds,
+  # too seldom for any clock. On top of a block it lands again and again.
+  #
+  # Tests a build: a second ball, weight, and fences that stand before the
+  # next tip. A fence is a floor for ten seconds and a wall for the next ten.
+  #
+  # Toolbox: four standard fences, and two Ice fences to take the speed of a
+  # fall back out of a ball.
   - id: level-16
     name: Memory Leak
     level: 16
-    premise: "The one where the lower half pulls everything down into the bricks, so the ball keeps coming back to them and never leaves you a safe line."
+    premise: "The one where everything falls and the whole room tips a quarter every ten seconds, so the bricks you cannot reach now are the ones you land on next."
     brief:
-      action: fallIn
+      action: tipOver
       how: fenceDown
     sizeThreshold: 15
-    timeLimit: 50
+    timeLimit: 60
+    mutator: tipping
     neverRotates: true
     toolbox:
       - tool: standard
@@ -2282,26 +2288,43 @@ levels:
     win:
       require:
         - kind: smashed
-          count: 10
+          count: 22
           of: shards
-    gravityWells:
-      - x: 45
-        'y': 450
-        width: 810
-        height: 405
-        turnRate: 3.0
-        pull: down
     entities:
-      - { id: sink-11, kind: wall, shape: rect, x: 321, 'y': 763, width: 60, height: 22, brittle: true }
-      - { id: sink-12, kind: wall, shape: rect, x: 387, 'y': 763, width: 60, height: 22, brittle: true }
-      - { id: sink-13, kind: wall, shape: rect, x: 453, 'y': 763, width: 60, height: 22, brittle: true }
-      - { id: sink-14, kind: wall, shape: rect, x: 519, 'y': 763, width: 60, height: 22, brittle: true }
-      - { id: sink-21, kind: wall, shape: rect, x: 321, 'y': 793, width: 60, height: 22, brittle: true }
-      - { id: sink-22, kind: wall, shape: rect, x: 387, 'y': 793, width: 60, height: 22, brittle: true }
-      - { id: sink-23, kind: wall, shape: rect, x: 453, 'y': 793, width: 60, height: 22, brittle: true }
-      - { id: sink-24, kind: wall, shape: rect, x: 519, 'y': 793, width: 60, height: 22, brittle: true }
-      - { id: sink-31, kind: wall, shape: rect, x: 321, 'y': 823, width: 60, height: 22, brittle: true }
-      - { id: sink-32, kind: wall, shape: rect, x: 387, 'y': 823, width: 60, height: 22, brittle: true }
-      - { id: sink-33, kind: wall, shape: rect, x: 453, 'y': 823, width: 60, height: 22, brittle: true }
-      - { id: sink-34, kind: wall, shape: rect, x: 519, 'y': 823, width: 60, height: 22, brittle: true }
+      - { id: room-11, kind: wall, shape: rect, x: 315, 'y': 315, width: 40, height: 40, brittle: true }
+      - { id: room-12, kind: wall, shape: rect, x: 361, 'y': 315, width: 40, height: 40, brittle: true }
+      - { id: room-13, kind: wall, shape: rect, x: 407, 'y': 315, width: 40, height: 40, brittle: true }
+      - { id: room-14, kind: wall, shape: rect, x: 453, 'y': 315, width: 40, height: 40, brittle: true }
+      - { id: room-15, kind: wall, shape: rect, x: 499, 'y': 315, width: 40, height: 40, brittle: true }
+      - { id: room-16, kind: wall, shape: rect, x: 545, 'y': 315, width: 40, height: 40, brittle: true }
+      - { id: room-21, kind: wall, shape: rect, x: 315, 'y': 361, width: 40, height: 40, brittle: true }
+      - { id: room-22, kind: wall, shape: rect, x: 361, 'y': 361, width: 40, height: 40, brittle: true }
+      - { id: room-23, kind: wall, shape: rect, x: 407, 'y': 361, width: 40, height: 40, brittle: true }
+      - { id: room-24, kind: wall, shape: rect, x: 453, 'y': 361, width: 40, height: 40, brittle: true }
+      - { id: room-25, kind: wall, shape: rect, x: 499, 'y': 361, width: 40, height: 40, brittle: true }
+      - { id: room-26, kind: wall, shape: rect, x: 545, 'y': 361, width: 40, height: 40, brittle: true }
+      - { id: room-31, kind: wall, shape: rect, x: 315, 'y': 407, width: 40, height: 40, brittle: true }
+      - { id: room-32, kind: wall, shape: rect, x: 361, 'y': 407, width: 40, height: 40, brittle: true }
+      - { id: room-33, kind: wall, shape: rect, x: 407, 'y': 407, width: 40, height: 40, brittle: true }
+      - { id: room-34, kind: wall, shape: rect, x: 453, 'y': 407, width: 40, height: 40, brittle: true }
+      - { id: room-35, kind: wall, shape: rect, x: 499, 'y': 407, width: 40, height: 40, brittle: true }
+      - { id: room-36, kind: wall, shape: rect, x: 545, 'y': 407, width: 40, height: 40, brittle: true }
+      - { id: room-41, kind: wall, shape: rect, x: 315, 'y': 453, width: 40, height: 40, brittle: true }
+      - { id: room-42, kind: wall, shape: rect, x: 361, 'y': 453, width: 40, height: 40, brittle: true }
+      - { id: room-43, kind: wall, shape: rect, x: 407, 'y': 453, width: 40, height: 40, brittle: true }
+      - { id: room-44, kind: wall, shape: rect, x: 453, 'y': 453, width: 40, height: 40, brittle: true }
+      - { id: room-45, kind: wall, shape: rect, x: 499, 'y': 453, width: 40, height: 40, brittle: true }
+      - { id: room-46, kind: wall, shape: rect, x: 545, 'y': 453, width: 40, height: 40, brittle: true }
+      - { id: room-51, kind: wall, shape: rect, x: 315, 'y': 499, width: 40, height: 40, brittle: true }
+      - { id: room-52, kind: wall, shape: rect, x: 361, 'y': 499, width: 40, height: 40, brittle: true }
+      - { id: room-53, kind: wall, shape: rect, x: 407, 'y': 499, width: 40, height: 40, brittle: true }
+      - { id: room-54, kind: wall, shape: rect, x: 453, 'y': 499, width: 40, height: 40, brittle: true }
+      - { id: room-55, kind: wall, shape: rect, x: 499, 'y': 499, width: 40, height: 40, brittle: true }
+      - { id: room-56, kind: wall, shape: rect, x: 545, 'y': 499, width: 40, height: 40, brittle: true }
+      - { id: room-61, kind: wall, shape: rect, x: 315, 'y': 545, width: 40, height: 40, brittle: true }
+      - { id: room-62, kind: wall, shape: rect, x: 361, 'y': 545, width: 40, height: 40, brittle: true }
+      - { id: room-63, kind: wall, shape: rect, x: 407, 'y': 545, width: 40, height: 40, brittle: true }
+      - { id: room-64, kind: wall, shape: rect, x: 453, 'y': 545, width: 40, height: 40, brittle: true }
+      - { id: room-65, kind: wall, shape: rect, x: 499, 'y': 545, width: 40, height: 40, brittle: true }
+      - { id: room-66, kind: wall, shape: rect, x: 545, 'y': 545, width: 40, height: 40, brittle: true }
     balls: []

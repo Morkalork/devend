@@ -86,7 +86,18 @@ export const LADDER_SAMPLE_HATCH: LevelConfig = {
   }))),
 } as unknown as LevelConfig;
 
-/** Map 16's board: a well over the lower half, twelve bricks along the bottom, ten to win. */
+/** Map 16's board: a block of 36 in a room that tips a quarter every ten seconds, 22 to win. */
+export const LADDER_SAMPLE_TIP: LevelConfig = {
+  id: "level-16", name: "Memory Leak", level: 16, sizeThreshold: 15, points: 31, timeLimit: 60, neverRotates: true,
+  premise: "The one where everything falls and the whole room tips a quarter every ten seconds, so the bricks you cannot reach now are the ones you land on next.",
+  brief: { action: "tipOver", how: "fenceDown" },
+  mutator: "tipping",
+  toolbox: [{ tool: "standard", count: 4 }, { tool: "ice", count: 2 }],
+  win: { require: [{ kind: "smashed", count: 22, of: "shards" }] },
+  entities: [0, 1, 2, 3, 4, 5].flatMap(r => [0, 1, 2, 3, 4, 5].map(c => ({ id: `t-${r}-${c}`, kind: "wall", shape: "rect", x: 315 + 46 * c, y: 315 + 46 * r, width: 40, height: 40, brittle: true }))),
+} as unknown as LevelConfig;
+
+/** A gravity well over the lower half, twelve bricks along the bottom, ten to win (no ladder map now: the brief's well picture). */
 export const LADDER_SAMPLE_WELL: LevelConfig = {
   id: "level-16", name: "Memory Leak", level: 16, sizeThreshold: 15, points: 85, timeLimit: 50, neverRotates: true,
   premise: "The one where the lower half pulls everything down into the bricks, so the ball keeps coming back to them and never leaves you a safe line.",

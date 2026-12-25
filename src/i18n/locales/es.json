@@ -2415,7 +2415,7 @@
       },
       "level-16": {
         "name": "Fuga de memoria",
-        "premise": "Aquel en el que la mitad inferior lo arrastra todo hacia los ladrillos, así que la bola vuelve a ellos una y otra vez y nunca te deja una línea segura."
+        "premise": "Aquel en el que todo cae y la sala entera se vuelca un cuarto cada diez segundos, así que los ladrillos que ahora no alcanzas son los siguientes sobre los que caes."
       },
       "level-17": {
         "name": "Deprecation",
@@ -3022,7 +3022,8 @@
       "regrowBrick": "Un ladrillo roto vuelve a crecer en doce segundos. Valla el suelo despejado antes de que lo haga, o rompe el resto primero.",
       "throughOneWay": "La puerta deja entrar una bola y nunca salir. Una vez dentro, la tuya se queda con los ladrillos.",
       "hatchBall": "Uno de cada dos ladrillos suelta una bola al romperse. Más martillos, y más cuerpos camino de tu valla.",
-      "fallIn": "La mitad inferior tira de la bola hacia los ladrillos. Vuelve a ellos sola, y nunca por donde esperas."
+      "fallIn": "La mitad inferior tira de la bola hacia los ladrillos. Vuelve a ellos sola, y nunca por donde esperas.",
+      "tipOver": "Todo cae, y la sala se vuelca un cuarto cada diez segundos. El lado del bloque que no alcanzabas es donde caes después."
     }
   },
   "boardInfo": {

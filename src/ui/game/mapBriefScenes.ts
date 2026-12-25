@@ -133,6 +133,7 @@ export function drawAction(g: Graphics, action: BriefAction, u: number): void {
     case "throughOneWay": drawThroughOneWay(g, u); break;
     case "hatchBall": drawHatchBall(g, u); break;
     case "fallIn": drawFallIn(g, u); break;
+    case "tipOver": drawTipOver(g, u); break;
   }
 }
 
@@ -351,7 +352,7 @@ function drawHatchBall(g: Graphics, u: number): void {
   }
 }
 
-/** The ball enters the well and bends down into the bricks at the bottom (map 16). */
+/** The ball enters the well and bends down into the bricks at the bottom. */
 function drawFallIn(g: Graphics, u: number): void {
   const hit = ACTION_HITS.fallIn[0];
   // The well: the lower half, tinted, with its pull marked.
@@ -375,6 +376,55 @@ function drawFallIn(g: Graphics, u: number): void {
   const sy = 24 + 22 * k + 40 * bend * bend;
   const p = u < hit ? { x: sx, y: Math.min(sy, 86) } : along([{ x: 213, y: 86 }, { x: 110, y: 30 }], [hit, 1], u);
   ball(g, p);
+}
+
+/** The ball lands on the block, the room tips a quarter, and it falls on the next face (map 16). */
+function drawTipOver(g: Graphics, u: number): void {
+  const [first, second] = ACTION_HITS.tipOver;
+  const centre = { x: SCENE_W / 2, y: SCENE_H / 2 };
+  // The tip, between the landings. Shrunk in the middle of it, as the board
+  // is, so the corners stay in the picture.
+  const k = easeInOut(phase(u, 0.4, 0.58));
+  const angle = k * Math.PI / 2;
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  const fit = 1 / (Math.abs(cos) + Math.abs(sin));
+  const turn = (x: number, y: number): Pt => ({
+    x: centre.x + (x * cos - y * sin) * fit, y: centre.y + (x * sin + y * cos) * fit,
+  });
+  const square = (cx: number, cy: number, half: number): number[] =>
+    [[-half, -half], [half, -half], [half, half], [-half, half]].flatMap(([dx, dy]) => {
+      const p = turn(cx + dx, cy + dy);
+      return [p.x, p.y];
+    });
+  g.poly(square(0, 0, 49)).stroke({ width: 3, color: INK.solid });
+  // The block, three by three. The top middle goes first, then the left
+  // middle, which the tip has made the top.
+  for (const by of [-13, 0, 13]) {
+    for (const bx of [-13, 0, 13]) {
+      const gone = u < 0.97 && ((bx === 0 && by === -13 && u >= first) || (bx === -13 && by === 0 && u >= second));
+      if (!gone) {
+        g.poly(square(bx, by, 5.5)).fill(INK.glass);
+      }
+    }
+  }
+  const top = { x: centre.x, y: centre.y - 26 };
+  for (const hit of [first, second]) {
+    shards(g, { x: top.x, y: top.y + 10 }, phase(u, hit, hit + 0.16));
+    flash(g, { x: top.x, y: top.y + 6 }, phase(u, hit, hit + 0.12), 9);
+  }
+  // Lands, hops to the room's left side, is carried round to the top, falls again.
+  const p = u < 0.4
+    ? along([{ x: centre.x, y: centre.y - 39 }, top, { x: centre.x - 38, y: centre.y }], [0, first, 0.4], u)
+    : u < 0.58
+      ? turn(-38, 0)
+      : along([{ x: centre.x, y: centre.y - 38 }, top, { x: centre.x, y: centre.y - 39 }], [0.58, second, 1], u);
+  ball(g, p, 7);
+  // Down is always down, and an arc says which way the room goes.
+  g.moveTo(40, 34).lineTo(40, 76).stroke({ width: 3, color: INK.patrol });
+  g.moveTo(32, 66).lineTo(40, 76).lineTo(48, 66).stroke({ width: 3, color: INK.patrol });
+  const lit = u >= 0.36 && u < 0.62 ? 1 : 0.35;
+  g.moveTo(236, 34).arc(236, 56, 22, -Math.PI / 2, 0).stroke({ width: 3, color: INK.fence, alpha: lit });
+  g.moveTo(250, 50).lineTo(258, 58).lineTo(266, 50).stroke({ width: 3, color: INK.fence, alpha: lit });
 }
 
 function drawBreakSlab(g: Graphics, u: number): void {

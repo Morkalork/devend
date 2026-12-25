@@ -1,15 +1,18 @@
 /**
  * Maps 13 to 16 (map.yml notes): the regrowing brick, the one-way membrane,
- * the hatching brick and the gravity well, each the only new thing on its
+ * the hatching brick and the tipping room, each the only new thing on its
  * map. Each pins the shape the notes promise and the brief it shows.
  */
 import { describe, it, expect } from "vitest";
 import { LADDER, byLevel } from "./fixtures/maps";
 import { briefOf } from "@/ui/game/mapBriefModel";
 import { toolboxProblems } from "@/lib/toolbox";
+import { mutatorById } from "@/lib/mapMutators";
+import { normaliseGravity } from "@/lib/physics/gravity";
 import type { LevelConfig } from "@/types/level";
 
 type Rect = { id: string; kind: string; shape: string; x: number; y: number; width: number; height: number; brittle?: boolean; regrow?: number; hatch?: string; oneWay?: string };
+
 const rects = (map: LevelConfig) => (map.entities ?? []) as unknown as Rect[];
 const bricks = (map: LevelConfig) => rects(map).filter(e => e.brittle);
 const smashed = (map: LevelConfig) => map.win!.require.find(c => c.kind === "smashed") as { count: number } | undefined;
@@ -84,25 +87,32 @@ describe("map 15, Fork Bomb: MEET the hatching brick", () => {
   });
 });
 
-describe("map 16, Memory Leak: MEET the gravity well", () => {
+describe("map 16, Memory Leak: MEET the tipping room", () => {
   const map = byLevel(LADDER, 16) as LevelConfig;
-  it("is a well over the lower half pulling down onto twelve bricks along the bottom, ten to win, and never rotates", () => {
-    const well = map.gravityWells![0];
-    expect(map.gravityWells).toHaveLength(1);
-    expect(well.pull).toBe("down");
-    expect(well.y).toBe(450);
-    expect(well.y + well.height).toBe(855);
-    expect(well.x).toBe(45);
-    expect(well.width).toBe(810);
-    const all = bricks(map);
-    expect(all).toHaveLength(12);
-    for (const b of all) {
-      expect(b.y).toBeGreaterThan(well.y);
-      expect(b.y + b.height).toBeLessThanOrEqual(855);
-    }
-    expect(smashed(map)!.count).toBe(10);
+  it("falls everywhere and tips a quarter every ten seconds, with time for five tips", () => {
+    const mutator = mutatorById(map.mutator)!;
+    expect(mutator.behavior).toBe("gravity");
+    const cfg = normaliseGravity(mutator.gravity)!;
+    expect(cfg.period).toBe(10);
+    expect(new Set(cfg.sequence).size).toBe(4);
+    expect(map.timeLimit! / cfg.period).toBeGreaterThanOrEqual(5);
+    // One pull to read, not two, and always dealt upright.
+    expect(map.gravityWells ?? []).toEqual([]);
     expect(map.neverRotates).toBe(true);
-    expect(map.brief!.action).toBe("fallIn");
+  });
+
+  it("is a block that looks the same whichever side is up, and more than one side wins it", () => {
+    const all = bricks(map);
+    expect(all).toHaveLength(36);
+    const at = new Set(all.map(b => `${b.x + b.width / 2},${b.y + b.height / 2}`));
+    for (const b of all) {
+      expect(b.width).toBe(b.height);
+      // A quarter turn about the board's centre lands on another brick.
+      const x = b.x + b.width / 2 - 450, y = b.y + b.height / 2 - 450;
+      expect(at.has(`${450 - y},${450 + x}`)).toBe(true);
+    }
+    expect(smashed(map)!.count).toBe(22);
+    expect(map.brief!.action).toBe("tipOver");
     expect(map.toolbox!.find(t => t.tool === "ice")?.count).toBe(2);
   });
 });

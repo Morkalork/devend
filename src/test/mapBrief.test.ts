@@ -11,6 +11,7 @@ import { resolveWinSpec, NO_RUN_RULES } from "@/lib/winSpec";
 import {
   ACTION_HITS, ACTION_PERIOD, BRIEF_ACTIONS, BRIEF_HOWS, briefGoals, briefOf, goalFigure, loopPhase,
 } from "@/ui/game/mapBriefModel";
+import { mutatorById } from "@/lib/mapMutators";
 import type { LevelConfig } from "@/types/level";
 import { LADDER, byLevel } from "./fixtures/maps";
 
@@ -56,6 +57,7 @@ describe("every ladder map has a brief that matches its board", () => {
     if (a === "regrowBrick") expect(more.some(e => e.regrow)).toBe(true);
     if (a === "hatchBall") expect(more.some(e => e.hatch)).toBe(true);
     if (a === "throughOneWay") expect(more.some(e => e.oneWay)).toBe(true);
+    if (a === "tipOver") expect(mutatorById(level.mutator)?.behavior).toBe("gravity");
     if (a === "fallIn") expect((level.gravityWells?.length ?? 0) > 0).toBe(true);
   });
 

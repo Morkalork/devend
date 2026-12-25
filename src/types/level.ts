@@ -398,7 +398,8 @@ export type BriefAction =
   | "regrowBrick"  // a brick breaks, and grows back where it stood
   | "throughOneWay" // a ball passes the membrane into the vault and cannot come back out
   | "hatchBall"    // a brick breaks and a ball is born where it stood
-  | "fallIn";      // the well bends the ball down into the bricks
+  | "fallIn"       // the well bends the ball down into the bricks
+  | "tipOver";     // the ball lands on the block, the room tips, it lands on the next face
 export type BriefHow =
   | "fenceDown"        // fence empty board away so the ball comes back sooner
   | "fenceBehindDoor"  // fence the ball in once it is through the door

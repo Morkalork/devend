@@ -1113,7 +1113,8 @@
       "regrowBrick": "A broken brick grows back in twelve seconds. Fence the cleared ground off before it does, or break the rest first.",
       "throughOneWay": "The door lets a ball in and never out. Once yours is through, it stays with the bricks.",
       "hatchBall": "Every other brick hatches a ball when it breaks. More hammers, and more bodies heading for your fence.",
-      "fallIn": "The lower half pulls the ball down into the bricks. It comes back to them on its own, and never where you expect."
+      "fallIn": "The lower half pulls the ball down into the bricks. It comes back to them on its own, and never where you expect.",
+      "tipOver": "Everything falls, and the room tips a quarter every ten seconds. The side of the block you could not reach is the one you land on next."
     }
   },
   "boardInfo": {

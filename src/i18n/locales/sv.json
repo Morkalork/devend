@@ -2415,7 +2415,7 @@
       },
       "level-16": {
         "name": "Minnesläcka",
-        "premise": "Den där nedre halvan drar ner allt i tegelstenarna, så bollen kommer tillbaka till dem gång på gång och aldrig lämnar dig en säker linje."
+        "premise": "Den där allt faller och hela rummet tippar ett kvarts varv var tionde sekund, så tegelstenarna du inte når nu är de du landar på härnäst."
       },
       "level-17": {
         "name": "Deprecation",
@@ -3022,7 +3022,8 @@
       "regrowBrick": "En krossad tegelsten växer tillbaka på tolv sekunder. Stängsla in den rensade marken innan dess, eller krossa resten först.",
       "throughOneWay": "Dörren släpper in en boll men aldrig ut. När din väl är igenom stannar den hos tegelstenarna.",
       "hatchBall": "Varannan tegelsten kläcker en boll när den går sönder. Fler hammare, och fler kroppar på väg mot ditt staket.",
-      "fallIn": "Nedre halvan drar ner bollen i tegelstenarna. Den kommer tillbaka till dem av sig själv, och aldrig där du väntar dig."
+      "fallIn": "Nedre halvan drar ner bollen i tegelstenarna. Den kommer tillbaka till dem av sig själv, och aldrig där du väntar dig.",
+      "tipOver": "Allt faller, och rummet tippar ett kvarts varv var tionde sekund. Sidan av blocket du inte nådde är den du landar på härnäst."
     }
   },
   "boardInfo": {

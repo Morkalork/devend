@@ -12,8 +12,9 @@
 import type { TFunction } from "i18next";
 import type { BriefAction, BriefHow, LevelConfig, MapBrief } from "@/types/level";
 import type { WinCondition, WinSpec } from "@/types/winSpec";
+import { mutatorById } from "@/lib/mapMutators";
 
-export const BRIEF_ACTIONS: readonly BriefAction[] = ["breakBrick", "breakSlab", "throughDoor", "bounceKick", "breakCore", "hitBomb", "lockBall", "lockBlast", "plowThrough", "layTrail", "regrowBrick", "throughOneWay", "hatchBall", "fallIn"];
+export const BRIEF_ACTIONS: readonly BriefAction[] = ["breakBrick", "breakSlab", "throughDoor", "bounceKick", "breakCore", "hitBomb", "lockBall", "lockBlast", "plowThrough", "layTrail", "regrowBrick", "throughOneWay", "hatchBall", "fallIn", "tipOver"];
 export const BRIEF_HOWS: readonly BriefHow[] = ["fenceDown", "fenceBehindDoor", "shutInWithSlab", "fenceIn", "lockNook", "claimCleared"];
 
 /** What a goal panel pictures. */
@@ -90,7 +91,7 @@ export function briefGoals(spec: WinSpec, level: Pick<LevelConfig, "entities">):
  * bricks is a door; bumpers kick; slabs crack; bricks break; and a map with
  * none of those is about the lock.
  */
-export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" | "win" | "guest" | "gravityWells">): MapBrief {
+export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" | "win" | "guest" | "gravityWells" | "mutator">): MapBrief {
   if (level.brief) {
     return level.brief;
   }
@@ -114,6 +115,9 @@ export function briefOf(level: Pick<LevelConfig, "brief" | "entities" | "boss" |
     action = "hatchBall";
   } else if (has(e => e.oneWay !== undefined) && has(e => isShard(e) || isMonolith(e))) {
     action = "throughOneWay";
+  // A room that tips is the loudest thing on any board that has one.
+  } else if (mutatorById(level.mutator)?.behavior === "gravity" && has(e => isShard(e) || isMonolith(e))) {
+    action = "tipOver";
   } else if ((level.gravityWells?.length ?? 0) > 0 && has(e => isShard(e) || isMonolith(e))) {
     action = "fallIn";
   } else if (has(e => e.bomb === true && e.brittle === true)) {
@@ -158,7 +162,7 @@ export function goalFigure(goal: BriefGoal): { big: string; small: string } {
 export const ACTION_PERIOD: Record<BriefAction, number> = {
   breakBrick: 2.6, breakSlab: 3.9, throughDoor: 3.2, bounceKick: 2.8, breakCore: 3.4, hitBomb: 3.0, lockBall: 6.0,
   lockBlast: 4.4, plowThrough: 3.4, layTrail: 4.2,
-  regrowBrick: 4.6, throughOneWay: 4.0, hatchBall: 3.2, fallIn: 3.4,
+  regrowBrick: 4.6, throughOneWay: 4.0, hatchBall: 3.2, fallIn: 3.4, tipOver: 4.6,
 };
 
 export const clamp01 = (x: number): number => Math.max(0, Math.min(1, x));
@@ -201,4 +205,6 @@ export const ACTION_HITS: Record<BriefAction, number[]> = {
   hatchBall: [0.4],
   // The ball enters the well and bends down into the brick.
   fallIn: [0.72],
+  // One landing on each side of the tip.
+  tipOver: [0.22, 0.78],
 };
