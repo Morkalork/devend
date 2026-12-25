@@ -13,6 +13,11 @@ import type { RenderContext } from "./types";
 export interface BoardRenderer {
   /** True once the WebGL context is live and the scene graph is built. */
   readonly isReady: boolean;
+  /**
+   * The device cannot hold this renderer: swap in the 2D one now, during the
+   * map (GameCanvas, at the next idle moment). Only the 3D renderer sets it.
+   */
+  readonly wants2d?: boolean;
   /** Attach to a canvas already sized in PHYSICAL pixels. */
   init(canvas: HTMLCanvasElement, width: number, height: number): Promise<void>;
   /** Physical-pixel dimensions; a same-size call must be a no-op. */

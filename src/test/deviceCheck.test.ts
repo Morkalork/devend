@@ -11,6 +11,8 @@ import {
   DEVICE_CHECK_LEVELS, PLAYABLE_MEDIAN_MS, SLOW_FRAME_MS, frameStats, verdict, type MapCheck,
 } from "@/lib/deviceCheck/model";
 import { onNextBoardFrame, runBoardFrameHooks } from "@/lib/rendering/boardFrameHook";
+import { getLearnedLimit, isSlowSimulated, setLearnedLimit, setSlowSimulated } from "@/lib/rendering/render3dSettings";
+import { SEVERE_FRAME_MS, slowStep } from "@/lib/rendering/three/quality";
 
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 
@@ -100,6 +102,51 @@ describe("the verdict", () => {
 describe("a badly slow 3D tier", () => {
   // The A53 on a fresh install: map 1 at "low", 11-15 fps, the whole map,
   // because the cheaper tier waited for the next map.
+  it("goes to the cheapest tier only when it could plausibly hold it, else straight to 2D", () => {
+    expect(slowStep("low", SEVERE_FRAME_MS + 6)).toBe("minimal");
+    expect(slowStep("low", 65.7)).toBe("2d");
+    // Two tiers above the cheapest there is still something to try first.
+    expect(slowStep("medium", 90)).toBe("low");
+    expect(slowStep("minimal", 25)).toBe("2d");
+  });
+
+  it("asks for the 2D board during the map when it is badly slow, and only then", async () => {
+    const { ThreeRenderer } = await import("@/lib/rendering/three/ThreeRenderer");
+    type Inner = { tier: string; wants2d: boolean; exhausted: boolean; stepDownForSlowFrames: (medianMs: number) => void };
+    const a53 = new ThreeRenderer() as unknown as Inner;
+    a53.tier = "low";
+    a53.stepDownForSlowFrames(65.7);
+    expect(a53.wants2d).toBe(true);
+    expect(getLearnedLimit()).toBe("2d");
+    setLearnedLimit(null);
+    const close = new ThreeRenderer() as unknown as Inner;
+    close.tier = "minimal";
+    close.stepDownForSlowFrames(25);
+    expect(close.wants2d).toBe(false);
+    expect(close.exhausted).toBe(true);
+    setLearnedLimit(null);
+  });
+
+  it("swaps without starting the map over, and never under a finger, a fence or a strike", () => {
+    const src = read("src/components/game/GameCanvas.tsx");
+    const swap = src.slice(src.indexOf("swapInterval = window.setInterval"), src.indexOf('setGlKind("sleek");\n      }, 100);'));
+    for (const held of ["loopHoldReason(holdFlagsOf(game)) !== null", "game.isRecovering", "game.swipeStart !== null", "game.activeWalls.length > 0", "shakeTimeoutRef.current !== null"]) {
+      expect(swap).toContain(held);
+    }
+    // The shields are a map's allowance: a swap must not refill them.
+    expect(src).toMatch(/\} else \{\s*\/\/ Second Wind capstone[^\n]*\n\s*game\.wallShieldsRemaining = mapStartShields/);
+    // A strike's shake timer has to clear itself, or one lost life blocks the swap for good.
+    expect(read("src/lib/physics/fenceStrike.ts")).toContain("callbacks.shakeTimeoutRef.current = null;");
+  });
+
+  it("can be watched on any phone from Admin", () => {
+    expect(read("src/components/admin/RendererDiagCard.tsx")).toContain("admin-renderer-simulate-slow");
+    setSlowSimulated(true);
+    expect(isSlowSimulated()).toBe(true);
+    setSlowSimulated(false);
+    expect(isSlowSimulated()).toBe(false);
+  });
+
   it("rebuilds at the cheaper tier after the frame, without waiting for the next map", async () => {
     const queued: Array<() => void> = [];
     const spy = vi.spyOn(globalThis, "queueMicrotask").mockImplementation(cb => { queued.push(cb); });
@@ -118,7 +165,7 @@ describe("a badly slow 3D tier", () => {
       built.push(tier);
       r.tier = tier;
     };
-    r.stepDownForSlowFrames(80);
+    r.stepDownForSlowFrames(45);
     expect(r.pendingTier).toBeNull();
     expect(built).toEqual([]);
     expect(queued).toHaveLength(1);

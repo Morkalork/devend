@@ -239,6 +239,23 @@ export function isLeanBoard(): boolean {
 }
 
 /**
+ * Admin's "play the next 3D board as a slow phone": the first window the
+ * governor judges reads as badly slow, once, so the mid-map swap to 2D can be
+ * watched on a phone that is not slow. Cleared when it is used.
+ */
+export const SIMULATE_SLOW_KEY = "devend:render3d:simulateSlow";
+/** The median the simulated window reads as: the Galaxy A53's on "low". */
+export const SIMULATED_SLOW_MS = 80;
+
+export function isSlowSimulated(): boolean {
+  return read(SIMULATE_SLOW_KEY) === "1";
+}
+
+export function setSlowSimulated(on: boolean): void {
+  write(SIMULATE_SLOW_KEY, on ? "1" : null);
+}
+
+/**
  * What `auto` has learned this device can hold: the tier the frame-time
  * governor last stepped down to, or "2d" when even the cheapest 3D tier ran
  * slow. Null until it has had to step down at all.

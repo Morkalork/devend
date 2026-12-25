@@ -39,11 +39,12 @@ import { boardAngleFor } from "@/lib/boardTilt";
 import { fitScale } from "@/lib/boardConstants";
 import {
   getFov, getHeightScale, getLean, getQualitySetting, resolvedTier, setLearnedLimit,
+  isSlowSimulated, setSlowSimulated, SIMULATED_SLOW_MS,
   autoCeiling, deviceEnv, getLearnedLimit, setEarnedTier, cheaperTier,
   type QualityTier,
 } from "@/lib/rendering/render3dSettings";
 import { boardTiltElements, eyeDistance, floorCamera, leanProjection } from "./floorCamera";
-import { FAST_FRAME_MS, FAST_WINDOWS, QUALITY_PRESETS, QualityGovernor, SEVERE_FRAME_MS, stepDown, stepUp, type QualityPreset } from "./quality";
+import { FAST_FRAME_MS, FAST_WINDOWS, QUALITY_PRESETS, QualityGovernor, SEVERE_FRAME_MS, slowStep, stepUp, type QualityPreset } from "./quality";
 import { createSurfaceShared, makeSurfaceMaterial } from "./surfaceMaterial";
 import { createCodeTexture, createUnderlayUniforms, syncUnderlay } from "./codeUnderlay";
 import { pixiGlTexture, releasePixiWrap, threeViewOf, wrapForPixi } from "./textureBridge";
@@ -129,10 +130,12 @@ export class ThreeRenderer implements BoardRenderer, HybridHost {
   private fastWindows = 0;
   private windowsSeen = 0;
   /**
-   * Set when the cheapest tier still ran slow: the 2D board is learned for
-   * this device, and takes over at the next board (GameCanvas reads it).
+   * Set when no 3D tier is left to try: the 2D board is learned for this
+   * device, and the governor stops judging.
    */
   private exhausted = false;
+  /** Badly slow with nothing cheaper in 3D: GameCanvas swaps in the 2D board during the map. */
+  wants2d = false;
   /**
    * A cap on the 3D frame's pixels per CSS pixel, under the tier's own, put on
    * mid-map when frames are badly slow (resizeScene). Cleared with a rebuild.
@@ -388,15 +391,19 @@ export class ThreeRenderer implements BoardRenderer, HybridHost {
     if (!renderer || !rig || !pixi || !this.sceneRT || !this.outRT || this.lost) return;
     const { game, now } = frame;
 
-    // Too slow for this tier? Step down at the next map (auto only, and
-    // never up again), and remember it for every board after this one. Not
-    // now: a rebuild compiles shaders, which is a hitch, and a hitch mid-map
-    // is the thing this is trying to remove. Badly slow, though, and the 3D
-    // frame's resolution drops at once: that is only a render target, no
-    // shader, and the rest of the map is worth more than its sharpness.
+    // Too slow for this tier? Step down (auto only), and remember it for every
+    // board after this one. Merely over budget, at the next map: a rebuild
+    // compiles shaders, a hitch, so until then only the 3D frame's resolution
+    // drops. Badly slow, now: a cheaper tier, or the 2D board when there is
+    // none worth trying (stepDownForSlowFrames).
     if (this.auto && !this.pendingTier && !this.exhausted) {
       const slow = this.governor.frame(performance.now());
-      if (slow) {
+      if ((slow || this.governor.windows !== this.windowsSeen) && isSlowSimulated()) {
+        // Admin: judged as the slow phone would be, on "low" whatever this one runs.
+        setSlowSimulated(false);
+        this.tier = "low";
+        this.stepDownForSlowFrames(SIMULATED_SLOW_MS);
+      } else if (slow) {
         this.stepDownForSlowFrames(this.governor.lastMedianMs);
       } else if (this.governor.windows !== this.windowsSeen) {
         this.windowsSeen = this.governor.windows;
@@ -589,29 +596,32 @@ export class ThreeRenderer implements BoardRenderer, HybridHost {
   /** The governor said this tier is too slow on this device (see renderScene). */
   private stepDownForSlowFrames(medianMs: number): void {
     this.fastWindows = 0;
-    const next = stepDown(this.tier);
-    if (next) {
+    const next = slowStep(this.tier, medianMs);
+    if (next !== "2d") {
       setLearnedLimit(next);
       // Whatever was earned above this is gone with it.
       setEarnedTier(next);
       recordQualityDrop(this.tier, next, medianMs);
       // Badly slow: the cheaper tier now, not at the next map. Its shaders
-      // compile mid-map, one hitch, but waiting cost the whole map: a Galaxy
-      // A53 on a fresh install ran all of map 1 at 11-15 fps on "low" while
-      // "minimal" was one step away (the nightly device lab, every night).
-      // The governor keeps judging the new tier, so a tier that is still too
-      // slow sends the next board to 2D within the same map.
+      // compile mid-map, one hitch, but waiting cost the whole map. The
+      // governor keeps judging the new tier, so one that is still badly slow
+      // goes to the 2D board within the same map.
       if (medianMs > SEVERE_FRAME_MS) {
         this.rebuildAfterFrame(next);
         return;
       }
       this.pendingTier = next;
     } else {
-      // Already the cheapest 3D tier: the 2D board, from the next board on.
+      // No 3D tier left worth trying: the 2D board. Badly slow, during this
+      // map (GameCanvas reads wants2d); merely over budget, from the next one.
       this.exhausted = true;
       setLearnedLimit("2d");
       setEarnedTier(null);
       recordQualityDrop(this.tier, "2d", medianMs);
+      if (medianMs > SEVERE_FRAME_MS) {
+        this.wants2d = true;
+        return;
+      }
     }
     // Something now, not only at the next map: the 3D frame's resolution is
     // a render target, no shader, so it can change mid-map for the price of

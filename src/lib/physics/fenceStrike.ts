@@ -100,6 +100,7 @@ function flashAndShake(
   }, flashMs);
   callbacks.shakeTimeoutRef.current = setTimeout(() => {
     callbacks.setIsShaking(false);
+    callbacks.shakeTimeoutRef.current = null;
     onShakeEnd();
   }, SHAKE_MS);
 }

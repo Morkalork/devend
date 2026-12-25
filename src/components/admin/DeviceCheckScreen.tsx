@@ -95,6 +95,18 @@ function rendererLines(): string[] {
   return lines;
 }
 
+/** What the board is drawn with right now: "3d low", "2d lean". */
+function rendererLabel(): string {
+  // Off the canvas itself: the settings already say 2D while a 3D board that was
+  // only a little slow finishes its map.
+  const drawing = boardCanvas()?.dataset.boardRenderer ?? getBoardRenderer();
+  if (drawing !== 'three') {
+    return isLeanBoard() ? '2d lean' : '2d';
+  }
+  const learned = getLearnedLimit();
+  return `3d ${resolvedTier()}${learned ? ` (learned ${learned})` : ''}`;
+}
+
 export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit: () => void }) {
   const [levels, setLevels] = useState<LevelConfig[] | null>(null);
   const [current, setCurrent] = useState<LevelConfig | null>(null);
@@ -166,7 +178,9 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
         setProgress(`Level ${n}: settling`);
         await sleep(WARMUP_MS);
         setProgress(`Level ${n}: measuring`);
-        const board = await readAfterDraw(canvas);
+        // The board on screen now: a slow phone's 3D canvas can be swapped for a 2D one.
+        const board = await readAfterDraw(boardCanvas() ?? canvas);
+        const startedOn = rendererLabel();
         const frames = sampleFrames(MEASURE_MS);
         await sleep(FENCE_AT_MS);
         // Across the middle, or above or below it where an interface widget
@@ -185,7 +199,7 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
         }
         const intervals = await frames;
         const perf = getFrameStats();
-        const renderer = getBoardRenderer();
+        const endedOn = rendererLabel();
         maps.push({
           level: n,
           id: level.id,
@@ -194,9 +208,7 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
           board,
           fenceTaken,
           ...(fenceTaken ? {} : { fenceTrace: touchTraceLines().slice(-12) }),
-          tier: renderer === 'three'
-            ? `3d ${resolvedTier()}${getLearnedLimit() ? ` (learned ${getLearnedLimit()})` : ''}`
-            : isLeanBoard() ? '2d lean' : '2d',
+          tier: startedOn === endedOn ? endedOn : `${startedOn}, then ${endedOn}`,
           renderAvgMs: Math.round(perf.renderAvg * 10) / 10,
           physicsPeakMs: Math.round(perf.physPeak * 10) / 10,
           frame: {

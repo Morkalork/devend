@@ -6,7 +6,7 @@ import {
 } from '@/lib/rendering/rendererDiag';
 import {
   deviceMemoryGb, getBoardRatioLimit, getEarnedTier, getLearnedLimit, getQualitySetting, lowMemoryDevice,
-  setBoardRatioLimit, setEarnedTier, setLearnedLimit, type RendererChoice,
+  setBoardRatioLimit, setEarnedTier, setLearnedLimit, isSlowSimulated, setSlowSimulated, type RendererChoice,
 } from '@/lib/rendering/render3dSettings';
 
 /**
@@ -21,6 +21,7 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
   const [learned, setLearned] = useState(getLearnedLimit);
   const [earned, setEarned] = useState(getEarnedTier);
   const [steps, setSteps] = useState(getQualitySteps);
+  const [slowNext, setSlowNext] = useState(isSlowSimulated);
   const [boardRatio, setBoardRatio] = useState(getBoardRatioLimit);
 
   const failed = diag?.outcome === 'failed';
@@ -160,6 +161,20 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
             className="px-3 py-1.5 rounded border border-border text-xs hover:border-primary/50 flex items-center gap-1"
           >
             Try the lean 2D board
+          </button>
+        )}
+        {learned !== '2d' && getQualitySetting() === 'auto' && (
+          <button
+            id="admin-renderer-simulate-slow"
+            onClick={() => {
+              // The next 3D board reads its first few seconds as badly slow
+              // and hands over to 2D mid-map, as a Galaxy A53 does.
+              setSlowSimulated(!slowNext);
+              setSlowNext(!slowNext);
+            }}
+            className={`px-3 py-1.5 rounded border text-xs hover:border-primary/50 ${slowNext ? 'border-primary text-primary' : 'border-border'}`}
+          >
+            {slowNext ? 'Next 3D board will play slow' : 'Play the next 3D board as a slow phone'}
           </button>
         )}
         {diag && (

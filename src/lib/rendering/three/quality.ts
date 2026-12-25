@@ -110,6 +110,23 @@ export const FAST_WINDOWS = 3;
 export const SEVERE_FRAME_MS = 34;
 
 /**
+ * Past this median frame gap (ms, 18 fps) on the tier above the cheapest, the
+ * cheapest is not worth trying: the 2D board takes over at once. The Galaxy
+ * A53 ran "low" at 66ms and "minimal" at 42ms after it, both badly slow, so
+ * the stop in between only cost it more of the map (DEVICE_LAB.md).
+ */
+export const SKIP_MINIMAL_MS = 55;
+
+/** What a slow window on this tier asks for: the next tier, or the 2D board. */
+export function slowStep(tier: QualityTier, medianMs: number): QualityTier | "2d" {
+  const next = stepDown(tier);
+  if (next === null || (next === "minimal" && medianMs > SKIP_MINIMAL_MS)) {
+    return "2d";
+  }
+  return next;
+}
+
+/**
  * Watches the gap between presented frames and asks for a cheaper tier when
  * the median stays over budget.
  *

@@ -190,6 +190,22 @@ for the map. The governor keeps judging, so a "minimal" that is still too slow
 sends the next board to 2D as before. Merely over budget still waits for the
 next map.
 
+**The A53 still failed map 1, so a badly slow phone now swaps to 2D during the
+map (2026-12-25).** The rebuild above landed on "minimal", which the A53 cannot
+hold either: "low" at 66 ms, "minimal" at 42 ms nineteen seconds later, and the
+2D board, which it does hold, only from the next map. Two changes. Past
+`SKIP_MINIMAL_MS` (55 ms) on the tier above it, "minimal" is not tried at all
+(`slowStep`, `three/quality.ts`). And when no 3D tier is left and frames are
+badly slow, the renderer raises `wants2d` and GameCanvas swaps in the lean 2D
+board within the same map, at the first moment with no finger down, no fence
+growing and no strike playing out. The map carries on where it was: balls,
+bricks, clock and shields are untouched, and the loop waits for the new board
+to be able to draw. It is learned, so it happens once per device. Merely over
+budget still waits for the next map. A phone that is not slow can be made to do
+it: Admin's renderer card, "Play the next 3D board as a slow phone". The report
+now names both renderers when a map used two ("3d low, then 2d lean"), read off
+the board's canvas instead of the settings.
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a

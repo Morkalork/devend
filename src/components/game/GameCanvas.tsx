@@ -555,6 +555,10 @@ export function GameCanvas({
   deadlineLimitRef.current = deadlineLimit;
   const pixiRef = useRef<BoardRenderer | null>(null);
   const pixiInitStartedRef = useRef(false);
+  // The 3D renderer asked for the 2D board during a map (BoardRenderer.wants2d):
+  // set as the switch is asked for, read by the board effect's re-run, which
+  // must carry the map on rather than start it.
+  const swappingTo2dRef = useRef(false);
   const pixiSizeRef = useRef<{ w: number; h: number } | null>(null);
   const startDissolveRef = useRef<((onComplete: () => void, tint?: string) => void) | null>(null);
   const deliverLevelCompleteRef = useRef<((d: LevelScoreData) => void) | null>(null);
@@ -1228,9 +1232,26 @@ export function GameCanvas({
 
     const game = gameRef.current;
     game.regionColor = regionColorProp;
-    // Second Wind capstone: N fence-hit shields granted fresh every map.
-    game.wallShieldsRemaining = mapStartShields(activeModifiers);
-    setWallShieldCount(game.wallShieldsRemaining);
+    const swappingTo2d = swappingTo2dRef.current;
+    swappingTo2dRef.current = false;
+    if (swappingTo2d) {
+      // Torn down here and not where the switch was asked for: Pixi takes its
+      // canvas out of the page as it goes, and React has to have done so first.
+      try { pixiRef.current?.destroy(); } catch { /* going away regardless */ }
+      pixiRef.current = null;
+      pixiInitStartedRef.current = false;
+      // A finger that came down between the request and here did so on the
+      // canvas that is gone, and its lift will never arrive.
+      game.swipeStart = null;
+      game.swipeRegionId = null;
+      game.currentSwipePos = null;
+      game.swipePointerId = null;
+      game.slingDrag = null;
+    } else {
+      // Second Wind capstone: N fence-hit shields granted fresh every map.
+      game.wallShieldsRemaining = mapStartShields(activeModifiers);
+      setWallShieldCount(game.wallShieldsRemaining);
+    }
 
     // Two WebGL renderers: the 3D one (rendering/three, the default) and the
     // sleek 2D one it is built on, chosen in Admin and the step down when the
@@ -2168,10 +2189,18 @@ export function GameCanvas({
     // which on a fresh mount is not this one - the WebGL chunk and its init
     // are still landing - so ready waits for the renderer. The 2D path draws
     // synchronously, so it is ready at once.
-    startGameLoop(game);
+    // A swap mid-map is the exception: the balls are in play, so the loop
+    // waits for a board that can show them.
+    if (!swappingTo2d) {
+      startGameLoop(game);
+    }
     const signalWhenDrawn = () => {
       if (disposed) return;
       if (ctx || pixiRef.current?.isReady) {
+        if (swappingTo2d && loopHoldReason(holdFlagsOf(game)) === null) {
+          game.lastTime = 0; // the wait is not time the balls moved
+          startGameLoop(game);
+        }
         signalCanvasReady();
         return;
       }
@@ -2209,6 +2238,27 @@ export function GameCanvas({
         resizeCanvas();
       }, 1000);
     }
+    // The 3D board found this phone cannot hold it: the 2D one takes over
+    // during the map, at the first moment nothing is in flight. The switch
+    // re-runs this effect, whose cleanup cancels the strike and game-over
+    // timers, so never while one is pending; nor under a finger or a fence.
+    let swapInterval: number | undefined;
+    if (!useFallback2d && glKind === "three") {
+      swapInterval = window.setInterval(() => {
+        if (!pixiRef.current?.wants2d) {
+          return;
+        }
+        const busy = loopHoldReason(holdFlagsOf(game)) !== null || game.isRecovering || !!game.dissolve
+          || game.swipeStart !== null || game.activeWalls.length > 0
+          || flashTimeoutRef.current !== null || shakeTimeoutRef.current !== null;
+        if (busy) {
+          return;
+        }
+        window.clearInterval(swapInterval);
+        swappingTo2dRef.current = true;
+        setGlKind("sleek");
+      }, 100);
+    }
     if (useFallback2d) {
       let dprRampChecks = 0;
       dprRampInterval = window.setInterval(() => {
@@ -2226,6 +2276,7 @@ export function GameCanvas({
       containerWatch?.disconnect();
       if (dprRampInterval !== undefined) window.clearInterval(dprRampInterval);
       if (boardRatioInterval !== undefined) window.clearInterval(boardRatioInterval);
+      if (swapInterval !== undefined) window.clearInterval(swapInterval);
       stopGameLoop(game);
       // Cancel any pending flash/shake/game-over timeouts so they can't fire a
       // React setter (or onGameEnd, via the 1s game-over timeout) after unmount
@@ -2721,7 +2772,7 @@ export function GameCanvas({
           the board is on the interface canvas (CANVAS_UI_PLAN.md), positioned
           from this container's box on screen. */}
       <div ref={containerRef} className="flex-1 min-h-0 relative overflow-visible" style={{ height: "70%" }}>
-        <canvas key={useFallback2d ? '2d' : glKind} ref={canvasRef} data-board-canvas="" className="absolute inset-0 touch-none cursor-crosshair" style={{ zIndex: 2 }} />
+        <canvas key={useFallback2d ? '2d' : glKind} ref={canvasRef} data-board-canvas="" data-board-renderer={useFallback2d ? '2d' : glKind} className="absolute inset-0 touch-none cursor-crosshair" style={{ zIndex: 2 }} />
         <canvas
           ref={overlayCanvasRef}
           className="absolute inset-0 pointer-events-none"
