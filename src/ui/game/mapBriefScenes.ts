@@ -11,6 +11,17 @@ import type { Graphics } from "pixi.js";
 import type { BriefAction, BriefHow } from "@/types/level";
 import { ACTION_HITS, easeInOut, easeOut, lerp, phase, type BriefGoal } from "./mapBriefModel";
 import { markFor } from "@/lib/rendering/sleek/ballMark";
+import { getBallType } from "@/lib/ballTypes";
+
+/**
+ * A ball's colour in the brief, from the catalogue (balls.yml), never a copy
+ * of it: the colour says what the ball does, so the brief must show the one
+ * the board will. A copy here kept the Plow gold after the catalogue moved.
+ */
+function ballColor(id: string): number {
+  const hex = getBallType(id)?.color ?? "#ff5b5b";
+  return parseInt(hex.replace("#", ""), 16);
+}
 
 /** The action loop's logical box. */
 export const SCENE_W = 296;
@@ -163,7 +174,7 @@ function drawLayTrail(g: Graphics, u: number): void {
   }
   const p = arc(travel);
   const r = 11;
-  g.circle(p.x, p.y, r).fill(0x7ef0b2);
+  g.circle(p.x, p.y, r).fill(ballColor("trailblazer"));
   g.moveTo(p.x - r * 0.55, p.y - r * 0.35).quadraticCurveTo(p.x - r * 0.2, p.y - r * 0.95, p.x + r * 0.3, p.y - r * 0.7)
     .stroke({ width: 2, color: INK.ballLight, cap: "round" });
 }
@@ -196,7 +207,7 @@ function drawLockBlast(g: Graphics, u: number): void {
   const wander = u < lock ? { x: 150 + 24 * Math.sin(u * 15), y: 56 + 22 * Math.cos(u * 11) } : { x: 150, y: 56 };
   // The Payload in its own colour, and its fuse ring burning down to the blast.
   const r = 11;
-  g.circle(wander.x, wander.y, r).fill(0xff8c42);
+  g.circle(wander.x, wander.y, r).fill(ballColor("payload"));
   g.moveTo(wander.x - r * 0.55, wander.y - r * 0.35).quadraticCurveTo(wander.x - r * 0.2, wander.y - r * 0.95, wander.x + r * 0.3, wander.y - r * 0.7)
     .stroke({ width: 2, color: INK.ballLight, cap: "round" });
   if (u >= lock && u < blast) {
@@ -209,7 +220,7 @@ function drawLockBlast(g: Graphics, u: number): void {
       const a = -Math.PI / 2 + (sweep * i) / steps;
       g.lineTo(wander.x + Math.cos(a) * rr, wander.y + Math.sin(a) * rr);
     }
-    g.stroke({ width: 2.5, color: left < 0.35 ? INK.bomb : 0xff8c42, cap: "round" });
+    g.stroke({ width: 2.5, color: left < 0.35 ? INK.bomb : ballColor("payload"), cap: "round" });
     const k = phase(u, lock, lock + 0.14);
     if (k > 0 && k < 1) {
       flash(g, wander, k, 18);
@@ -241,7 +252,7 @@ function drawPlowThrough(g: Graphics, u: number): void {
     [0, hits[0], hits[1], hits[2], 0.9, 0.97, 1], u,
   );
   const r = 11;
-  g.circle(p.x, p.y, r).fill(0xc9a227);
+  g.circle(p.x, p.y, r).fill(ballColor("plow"));
   g.moveTo(p.x - r * 0.55, p.y - r * 0.35).quadraticCurveTo(p.x - r * 0.2, p.y - r * 0.95, p.x + r * 0.3, p.y - r * 0.7)
     .stroke({ width: 2, color: INK.ballLight, cap: "round" });
   g.moveTo(p.x - 5, p.y - 4).lineTo(p.x, p.y + 4).lineTo(p.x + 5, p.y - 4).stroke({ width: 2.5, color: INK.board, cap: "round", join: "round" });
@@ -336,7 +347,7 @@ function drawHatchBall(g: Graphics, u: number): void {
     const k = easeOut(phase(u, hit, hit + 0.2));
     const away = easeInOut(phase(u, hit + 0.1, 0.97));
     const q = { x: 215 + 60 * away, y: 53 + 30 * away };
-    g.circle(q.x, q.y, 11 * k).fill(0x9ad36a);
+    g.circle(q.x, q.y, 11 * k).fill(ballColor("fork"));
   }
 }
 

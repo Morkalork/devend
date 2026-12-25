@@ -186,10 +186,11 @@ export const PALETTE = {
   /** Portal mouth: a cold violet, so it never reads as the warm sprung bumper. */
   portal: 0xa77cff,
   danger: 0xff2244,
-  /** The compass ball's countdown ring, in its own violet rather than the accent:
-   *  the ring belongs to the BALL, and wearing the player's colour would read as
-   *  something the player did to it. */
-  compassRing: 0xc08cff,
+  /** The compass ball's countdown ring, in the ball's own teal (a shade lighter,
+   *  to read against it) rather than the accent: the ring belongs to the BALL,
+   *  and wearing the player's colour would read as something the player did to
+   *  it. */
+  compassRing: 0x4fd6c4,
   amber: 0xffd76b,
   frost: 0xbfefff,
   /** The gravity indicator. Its own violet-blue rather than the accent or the

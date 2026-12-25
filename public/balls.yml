@@ -9,6 +9,8 @@
 #   id             unique key (also used for the ball's element id)
 #   name           display name (tutorial)
 #   color          hex colour WITH a leading '#' (quote it so YAML keeps the '#')
+#                  Colour is the ability: two balls that do different things must not look
+#                  alike (src/test/ballColours.test.ts holds every pair apart).
 #   pattern        the shell's pattern on the 3D board, which is what shows it rolling:
 #                  seam | stripe | bands | quarters | panels | dimples | plain
 #                  (absent = seam). Big shapes, so they read at phone size; one per
@@ -132,7 +134,7 @@ balls:
   # thing that robs you. Slots into the gap between green (13) and black (25).
   - id: compass
     name: Compass
-    color: "#c08cff"
+    color: "#00a896"
     pattern: quarters
     baseSpeed: 235
     minimumSpeed: 150
@@ -150,7 +152,7 @@ balls:
   # simultaneous-lock multiplier on purpose rather than by luck.
   - id: lodestone
     name: Lodestone
-    color: "#ff9e4d"
+    color: "#3d5afe"
     pattern: bands
     baseSpeed: 210
     minimumSpeed: 150
@@ -198,7 +200,7 @@ balls:
   # across on purpose, timed to its off window.
   - id: featureflag
     name: Feature Flag
-    color: "#ffd166"
+    color: "#c6ff3d"
     pattern: seam
     baseSpeed: 260
     minimumSpeed: 160
@@ -261,7 +263,7 @@ balls:
   # guest; it arrives only out of a brick (map 15, Fork Bomb).
   - id: fork
     name: Fork
-    color: "#9ad36a"
+    color: "#ffb4a2"
     pattern: seam
     baseSpeed: 250
     minimumSpeed: 150
@@ -293,7 +295,7 @@ balls:
   # you draw is the one that catches it where it comes to rest.
   - id: plow
     name: Plow
-    color: "#c9a227"
+    color: "#8a5a30"
     pattern: quarters
     baseSpeed: 300
     minimumSpeed: 110
@@ -312,7 +314,7 @@ balls:
   # through its own trail; every other ball bounces off it.
   - id: trailblazer
     name: Trailblazer
-    color: "#7ef0b2"
+    color: "#b2ffd9"
     pattern: stripe
     baseSpeed: 230
     minimumSpeed: 150

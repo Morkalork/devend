@@ -75,7 +75,7 @@ rest. Everything that is not a brittle brick it meets as any ball does.
 
 - `public/balls.yml` `plow`: speed 300, floor 110, a step of 45 per brick
   (`plowSpeedLoss`, scaled as the speed is), density 1.6, lock x2, pattern
-  quarters, colour `#c9a227`.
+  quarters, colour `#8a5a30` (a bronze brown; it was gold `#c9a227`, which read as the yellow ball, `src/test/ballColours.test.ts`).
 - `src/lib/physics/plow.ts` (`plowsThrough`, `plowSpeedAfter`); the one hook
   is updateBall's punch-through branch, which the Plow takes at any speed
   against a brittle brick and pays its step in.
@@ -100,7 +100,7 @@ reading its path and spending the one cut that anchors the trail at the
 right moment.
 
 - `public/balls.yml` `trailblazer`: `trailSeconds` 4, speed 230, lock x2,
-  pattern stripe, colour `#7ef0b2`.
+  pattern stripe, colour `#b2ffd9` (was `#7ef0b2`, too near the green ball).
 - `src/lib/physics/trail.ts`: `tickTrails` lays a piece every 18 units of
   travel, from the last piece's end to a gap behind the ball (its radius
   plus 6, so the ball never stands on its own band), rasterized into the
