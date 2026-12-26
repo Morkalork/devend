@@ -206,6 +206,24 @@ it: Admin's renderer card, "Play the next 3D board as a slow phone". The report
 now names both renderers when a map used two ("3d low, then 2d lean"), read off
 the board's canvas instead of the settings.
 
+**The first night with the swap: it fired, and the A53 still failed map 1
+(2026-12-26, 29c7058).** Median frame rates:
+
+| Phone | Map 1 | Map 6 | Map 9 | Map 27 | Board |
+|---|---|---|---|---|---|
+| Galaxy A53 (failed) | 17.1 | 59.5 | 119 | 59.9 | 3D low, then lean 2D during map 1 |
+| Galaxy A13 | 30 | 29.9 | 20 | 29.9 | lean 2D |
+| Pixel 6a | 59.9 | 59.9 | 59.9 | 59.9 | 3D low |
+| Galaxy S22 | 119 | 119 | 119 | 119 | 3D low |
+
+The A53 read 77.6 ms on "low" and went straight to 2D, but 21 seconds after the
+check started, late in map 1. And 2D did not run at its later speed right
+away: only 147 frames came in the 12 seconds, with a stall of about a second.
+Whether that is the swap, a cold phone or the late decision, one median cannot
+say. The report now carries each map's frames second by second and the moment
+the board was swapped (`timeline`), printed for a map that failed or swapped,
+so the next run can. Nothing else was changed on a guess.
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a

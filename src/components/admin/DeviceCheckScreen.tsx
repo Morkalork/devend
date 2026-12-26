@@ -24,7 +24,7 @@ import { getBoardRenderer, getLearnedLimit, resolvedTier , isLeanBoard } from '@
 import { gpuRenderer } from '@/lib/rendering/canvasCompat';
 import { isTouchTraceEnabled, resetTouchTrace, setTouchTraceEnabled, touchTraceLines } from '@/lib/touchTrace';
 import {
-  DEVICE_CHECK_LEVELS, FENCE_AT_MS, MEASURE_MS, WARMUP_MS, frameStats, verdict,
+  DEVICE_CHECK_LEVELS, FENCE_AT_MS, MEASURE_MS, WARMUP_MS, frameStats, framesPerSecond, verdict,
   type DeviceCheckResult, type MapCheck,
 } from '@/lib/deviceCheck/model';
 import { boardCanvas, drawFence, readAfterDraw, sampleFrames } from '@/lib/deviceCheck/probes';
@@ -149,6 +149,7 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
     let live = true;
     (async () => {
       const startedAt = new Date().toISOString();
+      const checkFrom = performance.now();
       const maps: MapCheck[] = [];
       // The board's touch trace, on for the run, so a fence it did not take says why.
       const traceWas = isTouchTraceEnabled();
@@ -181,7 +182,16 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
         // The board on screen now: a slow phone's 3D canvas can be swapped for a 2D one.
         const board = await readAfterDraw(boardCanvas() ?? canvas);
         const startedOn = rendererLabel();
+        const measuredFrom = performance.now();
         const frames = sampleFrames(MEASURE_MS);
+        const kindAtStart = boardCanvas()?.dataset.boardRenderer;
+        let swapAtS: number | null = null;
+        const swapWatch = window.setInterval(() => {
+          const kind = boardCanvas()?.dataset.boardRenderer;
+          if (swapAtS === null && kind !== undefined && kind !== kindAtStart) {
+            swapAtS = round1((performance.now() - measuredFrom) / 1000);
+          }
+        }, 100);
         await sleep(FENCE_AT_MS);
         // Across the middle, or above or below it where an interface widget
         // covers the middle (a map's banner). Taken means the board turned the
@@ -198,6 +208,7 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
           }
         }
         const intervals = await frames;
+        window.clearInterval(swapWatch);
         const perf = getFrameStats();
         const endedOn = rendererLabel();
         maps.push({
@@ -218,6 +229,9 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
             otherAvgMs: round1(perf.otherAvg),
             otherPeakMs: round1(perf.otherPeak),
             longTaskPeakMs: round1(perf.taskPeak),
+          },
+          timeline: {
+            fromS: round1((measuredFrom - checkFrom) / 1000), fps: framesPerSecond(intervals), swapAtS,
           },
         });
       }

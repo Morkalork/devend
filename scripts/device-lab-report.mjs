@@ -101,6 +101,20 @@ export function frameCell(m) {
     + (peaks.length > 0 ? ` (${peaks.join(", ")})` : "");
 }
 
+/**
+ * A map's frame rate second by second, for a map that failed or changed
+ * renderer, with the moment the board was swapped. Null for a
+ * steady map, or an older report.
+ */
+export function timelineLine(m, failed) {
+  const t = m.timeline;
+  if (!t || (!failed && t.swapAtS === null)) {
+    return null;
+  }
+  const swap = t.swapAtS === null ? "" : ` (board swapped at ${t.swapAtS}s)`;
+  return `map ${m.level}, frames each second from ${t.fromS}s into the check: ${t.fps.join(" ")}${swap}`;
+}
+
 /** Markdown for the job summary, and whether every phone passed. Pure, for the tests. */
 export function summarize(devices) {
   const lines = ["## Device lab: the device check on real phones", ""];
@@ -127,6 +141,9 @@ export function summarize(devices) {
       "",
       ...(result.failures ?? []).map(f => `- ❌ ${f}`),
       ...(result.warnings ?? []).map(w => `- ⚠️ ${w}`),
+      ...(result.maps ?? [])
+        .map(m => timelineLine(m, (result.failures ?? []).some(f => f.startsWith(`level ${m.level}:`))))
+        .filter(l => l !== null).map(l => `- ${l}`),
       ...(result.renderer ?? []).map(r => `- renderer: ${r}`),
       ...(result.errors ?? []).map(e => `- error: \`${String(e).slice(0, 300)}\``),
       "",

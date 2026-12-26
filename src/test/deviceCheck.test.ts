@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
 import {
-  DEVICE_CHECK_LEVELS, PLAYABLE_MEDIAN_MS, SLOW_FRAME_MS, frameStats, verdict, type MapCheck,
+  DEVICE_CHECK_LEVELS, PLAYABLE_MEDIAN_MS, SLOW_FRAME_MS, frameStats, framesPerSecond, verdict, type MapCheck,
 } from "@/lib/deviceCheck/model";
 import { onNextBoardFrame, runBoardFrameHooks } from "@/lib/rendering/boardFrameHook";
 import { getLearnedLimit, isSlowSimulated, setLearnedLimit, setSlowSimulated } from "@/lib/rendering/render3dSettings";
@@ -17,6 +17,11 @@ import { SEVERE_FRAME_MS, slowStep } from "@/lib/rendering/three/quality";
 const read = (p: string) => readFileSync(resolve(process.cwd(), p), "utf8");
 
 describe("frame statistics", () => {
+  it("count the frames in each second, a stall being an empty one", () => {
+    expect(framesPerSecond([])).toEqual([]);
+    expect(framesPerSecond([400, 400, 2300, 100, 100])).toEqual([2, 0, 0, 3]);
+  });
+
   it("are zeros for no frames", () => {
     expect(frameStats([])).toEqual({ frames: 0, medianMs: 0, p95Ms: 0, fps: 0, slowShare: 0 });
   });
@@ -319,7 +324,7 @@ describe("the device lab's phones", async () => {
 });
 
 describe("the device lab's report", async () => {
-  const { resultFromLogcat, summarize, frameCell } = await import("../../scripts/device-lab-report.mjs");
+  const { resultFromLogcat, summarize, frameCell, timelineLine } = await import("../../scripts/device-lab-report.mjs");
   const result = {
     pass: true, bootMs: 4200, device: { gpu: "Mali-G52", screen: "360x800", dpr: 2, cores: 8 },
     maps: [{ level: 1, frames: frameStats(Array(100).fill(16.7)), board: { lit: 160, total: 256 }, fenceTaken: true, tier: "3d low" }],
@@ -346,6 +351,12 @@ describe("the device lab's report", async () => {
     expect(frameCell(m)).toBe("50 = 3 + 24 + 23 (peak other 180, long task 210)");
     expect(frameCell({ ...m, frame: { ...m.frame, otherPeakMs: 0, longTaskPeakMs: 0 } })).toBe("50 = 3 + 24 + 23");
     expect(frameCell(result.maps[0])).toBe("-");
+    // Second by second for a map that failed or swapped boards; nothing for a steady one.
+    const timeline = { fromS: 14.2, fps: [13, 0, 41], swapAtS: 1.9 };
+    expect(timelineLine({ ...m, timeline }, false)).toBe(`map ${m.level}, frames each second from 14.2s into the check: 13 0 41 (board swapped at 1.9s)`);
+    expect(timelineLine({ ...m, timeline: { ...timeline, swapAtS: null } }, false)).toBeNull();
+    expect(timelineLine({ ...m, timeline: { ...timeline, swapAtS: null } }, true)).toContain("13 0 41");
+    expect(timelineLine(m, true)).toBeNull();
     const md = summarize([{ device: "a13-34", result: { ...result, maps: [m] }, from: "results file" }]).markdown;
     expect(md).toContain("| Frame ms: physics + render + other |");
     expect(md).toContain("| 2d lean | 50 = 3 + 24 + 23 (peak other 180, long task 210) |");

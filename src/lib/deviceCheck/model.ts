@@ -70,6 +70,26 @@ export function frameStats(intervals: readonly number[]): FrameStats {
   };
 }
 
+/**
+ * Frames presented in each second of the measuring. A median cannot tell a map
+ * that was slow throughout from one that was slow until the board was swapped
+ * for the 2D one, or slow again just after it (the Galaxy A53, DEVICE_LAB.md).
+ * A stall shows as a second with nothing in it.
+ */
+export function framesPerSecond(intervals: readonly number[]): number[] {
+  const out: number[] = [];
+  let t = 0;
+  for (const ms of intervals) {
+    t += ms;
+    const second = Math.floor(t / 1000);
+    while (out.length <= second) {
+      out.push(0);
+    }
+    out[second]++;
+  }
+  return out;
+}
+
 function round1(v: number): number {
   return Math.round(v * 10) / 10;
 }
@@ -110,6 +130,14 @@ export interface MapCheck {
     otherAvgMs: number;
     otherPeakMs: number;
     longTaskPeakMs: number;
+  };
+  /** The measuring second by second (framesPerSecond), and what moved in it. */
+  timeline?: {
+    /** Seconds from the check's start to the measuring's: how late the map's board was up. */
+    fromS: number;
+    fps: number[];
+    /** Seconds into the measuring when another renderer's board took over, or null. */
+    swapAtS: number | null;
   };
 }
 
