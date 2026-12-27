@@ -126,6 +126,36 @@ export function slowStep(tier: QualityTier, medianMs: number): QualityTier | "2d
   return next;
 }
 
+/** How long a new tier runs before its frames are judged: its shaders compile first. */
+export const SETTLE_MS = 1500;
+/**
+ * The same for the first board after the app starts. A cold phone is slow
+ * whatever it can hold: a Galaxy S22 drew 21, 50, 53 and 65 frames in its first
+ * measured seconds, then 120, and one window of those taught it "minimal" for
+ * good (DEVICE_LAB.md, 2026-12-27). What is learned is remembered on the
+ * device, so it must not be learned from a phone still starting up.
+ */
+export const STARTUP_SETTLE_MS = 6000;
+
+let startupUntil: number | null = null;
+
+/**
+ * How long to ignore frames for a tier built at `now`. The startup time runs
+ * from the first board only, so a later board, or a rebuild once it is over,
+ * waits just SETTLE_MS.
+ */
+export function settleMsAt(now: number): number {
+  if (startupUntil === null) {
+    startupUntil = now + STARTUP_SETTLE_MS;
+  }
+  return Math.max(SETTLE_MS, startupUntil - now);
+}
+
+/** For the tests: the app as just started. */
+export function resetStartupSettle(): void {
+  startupUntil = null;
+}
+
 /**
  * Watches the gap between presented frames and asks for a cheaper tier when
  * the median stays over budget.
@@ -174,7 +204,7 @@ export class QualityGovernor {
   ) {}
 
   /** Forget everything, and ignore the next `settleMs` (a tier just changed). */
-  reset(now: number, settleMs = 1500): void {
+  reset(now: number, settleMs = SETTLE_MS): void {
     this.samples.length = 0;
     this.sampledMs = 0;
     this.longGaps.length = 0;

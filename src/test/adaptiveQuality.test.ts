@@ -123,7 +123,7 @@ describe("the renderer", () => {
     expect(step).toContain("this.emergencyRatio = ratioNext;");
     expect(src).toContain("const ratio = Math.min(preset.maxPixelRatio, this.emergencyRatio);");
     // A rebuild lifts the cap, so the next tier is measured on its own.
-    expect(src).toMatch(/this\.governor\.reset\(performance\.now\(\)\);\s*this\.fastWindows = 0;\s*this\.windowsSeen = 0;\s*this\.emergencyRatio = Number\.POSITIVE_INFINITY;/);
+    expect(src).toMatch(/this\.governor\.reset\(builtAt, settleMsAt\(builtAt\)\);\s*this\.fastWindows = 0;\s*this\.windowsSeen = 0;\s*this\.emergencyRatio = Number\.POSITIVE_INFINITY;/);
   });
 
   it("learns on auto only: a pinned tier is never second-guessed", () => {

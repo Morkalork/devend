@@ -44,7 +44,7 @@ import {
   type QualityTier,
 } from "@/lib/rendering/render3dSettings";
 import { boardTiltElements, eyeDistance, floorCamera, leanProjection } from "./floorCamera";
-import { FAST_FRAME_MS, FAST_WINDOWS, QUALITY_PRESETS, QualityGovernor, SEVERE_FRAME_MS, slowStep, stepUp, type QualityPreset } from "./quality";
+import { FAST_FRAME_MS, FAST_WINDOWS, QUALITY_PRESETS, QualityGovernor, SEVERE_FRAME_MS, settleMsAt, slowStep, stepUp, type QualityPreset } from "./quality";
 import { createSurfaceShared, makeSurfaceMaterial } from "./surfaceMaterial";
 import { createCodeTexture, createUnderlayUniforms, syncUnderlay } from "./codeUnderlay";
 import { pixiGlTexture, releasePixiWrap, threeViewOf, wrapForPixi } from "./textureBridge";
@@ -299,7 +299,8 @@ export class ThreeRenderer implements BoardRenderer, HybridHost {
       preview, phaseShadows, sparks: new CircuitSparks(),
       materials: [floorMat, wallMat, solidMat, fillMat, plateMat, phaseMat],
     };
-    this.governor.reset(performance.now());
+    const builtAt = performance.now();
+    this.governor.reset(builtAt, settleMsAt(builtAt));
     this.fastWindows = 0;
     this.windowsSeen = 0;
     this.emergencyRatio = Number.POSITIVE_INFINITY;

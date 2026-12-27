@@ -92,7 +92,8 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
           and the next map tries the tier above, up to MEDIUM on a phone; that is remembered.
           When frames run slow on Auto, the board steps down a tier at the next map and this
           device starts every later board there. Under ~30 fps it also drops the 3D resolution
-          at once. On the 2D board, frames still slow step its resolution down toward 1x, and
+          at once. The first 6 seconds of the first 3D map after the app starts are not
+          judged: a phone still starting up is slow whatever it can hold. On the 2D board, frames still slow step its resolution down toward 1x, and
           that is remembered too. Reset to let it start from the device guess again.
         </div>
         <div>

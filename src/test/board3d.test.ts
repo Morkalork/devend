@@ -28,7 +28,7 @@ import {
 } from "@/lib/rendering/three/lights3d";
 import { Explosions3D, blastEnvelope, BLAST_MS } from "@/lib/rendering/three/explosions3d";
 import { shoulder, SHOULDER_KNEE } from "@/lib/rendering/three/outputPass";
-import { QualityGovernor, QUALITY_PRESETS, SEVERE_FRAME_MS, stepDown } from "@/lib/rendering/three/quality";
+import { QualityGovernor, SETTLE_MS, STARTUP_SETTLE_MS, resetStartupSettle, settleMsAt, QUALITY_PRESETS, SEVERE_FRAME_MS, stepDown } from "@/lib/rendering/three/quality";
 import { poolLightsChunk } from "@/lib/rendering/three/surfaceMaterial";
 import {
   autoCeiling, autoTier, getFov, getHeightScale, getQualitySetting, getRendererChoice, setFov, setHeightScale,
@@ -509,6 +509,36 @@ describe("quality", () => {
     while (!asked && frames < 120) { t += 60; frames++; asked = gov.frame(t); }
     expect(asked).toBe(true);
     expect(frames).toBeLessThan(120); // 4000ms / 60ms, about 67 frames
+  });
+
+  it("does not judge a phone by its first seconds after the app starts", () => {
+    // The Galaxy S22's shape: slow while the phone starts up, then 120 fps.
+    const judged = (settleMs: number, gapAt: (t: number) => number): number | null => {
+      const gov = new QualityGovernor();
+      gov.reset(0, settleMs);
+      let t = 0;
+      while (t < 20000) {
+        t += gapAt(t);
+        if (gov.frame(t)) {
+          return t;
+        }
+      }
+      return null;
+    };
+    const coldS22 = (t: number) => t < 3000 ? 45 : t < 6000 ? 23 : 8.3;
+    expect(judged(SETTLE_MS, coldS22)).not.toBeNull();
+    expect(judged(STARTUP_SETTLE_MS, coldS22)).toBeNull();
+    // A phone that really is slow is still caught, within about ten seconds.
+    expect(judged(STARTUP_SETTLE_MS, () => 90)).toBeLessThan(10500);
+  });
+
+  it("gives only the first board the startup time, and a rebuild inside it only what is left", () => {
+    resetStartupSettle();
+    expect(settleMsAt(10000)).toBe(STARTUP_SETTLE_MS);
+    expect(settleMsAt(12000)).toBe(STARTUP_SETTLE_MS - 2000);
+    expect(settleMsAt(15500)).toBe(SETTLE_MS);
+    expect(settleMsAt(60000)).toBe(SETTLE_MS);
+    resetStartupSettle();
   });
 
   it("reports the median it judged by, for the step log", () => {

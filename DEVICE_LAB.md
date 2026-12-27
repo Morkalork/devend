@@ -250,6 +250,14 @@ its slow first seconds (21, 50, 53, 65 frames, then 120), and keeps that plainer
 board for good though it runs at 120 fps. A phone still starting up is judged
 as if it were slow.
 
+**A phone's first seconds are not judged (2026-12-27).** The answer to the S22
+above: the first 3D board after the app starts runs `STARTUP_SETTLE_MS` (6 s)
+before its frames count (`settleMsAt` in `three/quality.ts`); later boards and
+rebuilds wait 1.5 s as before. The price is that an unlisted slow phone gets its
+cheaper board about 4.5 s later, once per launch. The 2D board's own resolution step is
+unchanged: only phones already found slow are on it. A phone that learned
+"minimal" this way before the fix keeps it until Admin's "Reset learned quality".
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a
