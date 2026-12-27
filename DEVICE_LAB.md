@@ -224,6 +224,32 @@ say. The report now carries each map's frames second by second and the moment
 the board was swapped (`timeline`), printed for a map that failed or swapped,
 so the next run can. Nothing else was changed on a guess.
 
+**The frames second by second: 3D never held on the A53, so its GPU now starts
+on 2D (2026-12-27, c527379).** The night passed, the A53 only just: map 1 ran
+at exactly 20 fps. Median frame rates:
+
+| Phone | Map 1 | Map 6 | Map 9 | Map 27 | Board |
+|---|---|---|---|---|---|
+| Galaxy A53 | 20 | 40 | 59.9 | 59.9 | 3D low, then lean 2D during map 1 |
+| Galaxy A13 | 20 | 20 | 29.9 | 30 | lean 2D |
+| Pixel 6a | 59.9 | 59.9 | 59.9 | 59.8 | 3D low |
+| Galaxy S22 | 119 | 119 | 119 | 119 | 3D low, then minimal |
+
+The A53's map 1, frames each second: `10 10 6 10 11 0 3 24 4 3 23 26`, the board
+swapped at 4.7 s. Both halves cost: 3D ran at 10 fps, and the 2D board stalled
+as it started. Its measuring also began 15.6 s into the check, against 5.4 s on
+the A13, which starts on 2D. So the swap is the safety net, not the answer: a
+phone whose GPU the lab has measured too slow (`SLOW_GPUS` in
+`render3dSettings.ts`: Mali-G52 and Mali-G68) starts on the lean 2D board
+without trying 3D. Memory could not decide it, the Pixel 6a reports the same
+4 GB. A pinned quality still gets 3D, and Admin's renderer card says why. Expect
+the A53's renderer column to read "2d lean" on all four maps.
+
+Also seen, not changed: the S22 learned "minimal" from one window at 22.2 ms in
+its slow first seconds (21, 50, 53, 65 frames, then 120), and keeps that plainer
+board for good though it runs at 120 fps. A phone still starting up is judged
+as if it were slow.
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a

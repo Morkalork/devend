@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  LOW_MEMORY_GB, getBoardRenderer, isLeanBoard, lowMemoryDevice, setLearnedLimit, setQualitySetting, setRendererChoice,
+  LOW_MEMORY_GB, getBoardRenderer, isLeanBoard, lowMemoryDevice, skips3d, slowGpu, setLearnedLimit, setQualitySetting, setRendererChoice,
 } from "@/lib/rendering/render3dSettings";
 
 const src = (p: string) => readFileSync(resolve(__dirname, "..", p), "utf8");
@@ -119,5 +119,26 @@ describe("the device check", () => {
     const card = src("components/admin/RendererDiagCard.tsx");
     expect(card).toContain('id="admin-renderer-lean"');
     expect(card).toContain("setLearnedLimit('2d')");
+  });
+});
+
+describe("a phone whose GPU the device lab measured too slow for 3D", () => {
+  it("is the A13's or the A53's GPU, however the browser spells it, and not the phones that hold 3D", () => {
+    for (const gpu of ["Mali-G68", "Mali-G52", "ANGLE (ARM, Mali-G68 MC4, OpenGL ES 3.2)"]) {
+      expect(slowGpu(gpu), gpu).toBe(true);
+    }
+    for (const gpu of ["Mali-G78", "Mali-G615", "Mali-G680", "Adreno (TM) 730", "", null]) {
+      expect(slowGpu(gpu), String(gpu)).toBe(false);
+    }
+  });
+
+  it("skips 3D on a touch device only, and a desktop is never asked for its GPU", () => {
+    const a53 = () => "Mali-G68";
+    expect(skips3d({ coarsePointer: true, memoryGb: 4 }, a53)).toBe("gpu");
+    expect(skips3d({ coarsePointer: true, memoryGb: 2 }, a53)).toBe("memory");
+    expect(skips3d({ coarsePointer: true, memoryGb: 4 }, () => "Mali-G78")).toBeNull();
+    expect(skips3d({ coarsePointer: false, memoryGb: 4 }, () => {
+      throw new Error("asked");
+    })).toBeNull();
   });
 });

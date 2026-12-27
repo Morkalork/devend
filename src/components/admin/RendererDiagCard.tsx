@@ -4,8 +4,9 @@ import {
   clearQualitySteps, clearRendererDiag, diagText, getQualitySteps, getRendererDiag, probeWebGL, qualityStepText,
   type WebGLProbe,
 } from '@/lib/rendering/rendererDiag';
+import { gpuRenderer } from '@/lib/rendering/canvasCompat';
 import {
-  deviceMemoryGb, getBoardRatioLimit, getEarnedTier, getLearnedLimit, getQualitySetting, lowMemoryDevice,
+  deviceMemoryGb, getBoardRatioLimit, getEarnedTier, getLearnedLimit, getQualitySetting, skips3d,
   setBoardRatioLimit, setEarnedTier, setLearnedLimit, isSlowSimulated, setSlowSimulated, type RendererChoice,
 } from '@/lib/rendering/render3dSettings';
 
@@ -31,8 +32,8 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
     ? 'Switched to the 2D board below, so the 3D board is not being tried.'
     : learned === '2d' && getQualitySetting() === 'auto'
       ? 'Auto quality found even the cheapest 3D tier too slow here, so boards use the lean 2D board (no light pass, motes, face or bounce light). Reset learned quality to try 3D again.'
-    : lowMemoryDevice() && getQualitySetting() === 'auto'
-      ? `This phone says it has ${deviceMemoryGb()} GB, so boards start on the lean 2D board without trying 3D (DEVICE_LAB.md). Pin a quality to try 3D anyway.`
+    : skips3d() !== null && getQualitySetting() === 'auto'
+      ? `This phone says it has ${skips3d() === 'gpu' ? `a ${gpuRenderer()} GPU, too slow for 3D in the device lab` : `${deviceMemoryGb()} GB`}, so boards start on the lean 2D board without trying 3D (DEVICE_LAB.md). Pin a quality to try 3D anyway.`
     : !diag
       ? 'No 3D start recorded on this device yet. Start a map, then come back.'
       : failed

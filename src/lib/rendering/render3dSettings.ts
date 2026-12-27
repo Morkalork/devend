@@ -18,6 +18,8 @@
  * effect on the next board without a reload.
  */
 
+import { gpuRenderer } from "./canvasCompat";
+
 export type RendererChoice = "three" | "sleek";
 export type QualityTier = "minimal" | "low" | "medium" | "high";
 export type QualitySetting = QualityTier | "auto";
@@ -229,13 +231,43 @@ export function lowMemoryDevice(env: { coarsePointer: boolean; memoryGb: number 
 }
 
 /**
+ * GPUs the device lab has measured unable to hold the cheapest 3D tier: the
+ * Galaxy A13's Mali-G52 (15 fps) and the Galaxy A53's Mali-G68 (7 to 15 fps on
+ * every night measured; the Galaxy A33 has it too). Memory cannot tell them
+ * apart: the A53 reports the same 4 GB as a Pixel 6a, which holds 3D at 60.
+ * Swapping during the map worked and still cost a slow map: 3D at 10 fps, then
+ * a stall while the 2D board started (DEVICE_LAB.md, 2026-12-27). Only measured
+ * GPUs belong here; any other slow one is found by the governor.
+ */
+const SLOW_GPUS = /\bMali-G(52|68)\b/i;
+
+export function slowGpu(renderer: string | null): boolean {
+  return renderer !== null && SLOW_GPUS.test(renderer);
+}
+
+/** Why this phone starts on the lean 2D board without trying 3D, or null when it does try. */
+export function skips3d(
+  env: { coarsePointer: boolean; memoryGb: number | null } = deviceEnv(),
+  gpu: () => string | null = gpuRenderer,
+): "memory" | "gpu" | null {
+  if (lowMemoryDevice(env)) {
+    return "memory";
+  }
+  // The GPU's name costs a throwaway WebGL context (once), so a desktop is not asked.
+  if (env.coarsePointer && slowGpu(gpu())) {
+    return "gpu";
+  }
+  return null;
+}
+
+/**
  * The lean 2D board (SleekRenderer.lean): the 2D renderer with its light pass,
  * motes, face light and bounce light off, for a device that auto quality has
  * found cannot hold even the cheapest 3D tier, or that starts there for its
- * memory. The board a player can play on beats the one that looks best.
+ * memory or its GPU (skips3d). The board a player can play on beats the one that looks best.
  */
 export function isLeanBoard(): boolean {
-  return getQualitySetting() === "auto" && (getLearnedLimit() === "2d" || lowMemoryDevice());
+  return getQualitySetting() === "auto" && (getLearnedLimit() === "2d" || skips3d() !== null);
 }
 
 /**
@@ -311,7 +343,7 @@ export function autoStartTier(guess: QualityTier, learned: LearnedLimit | null, 
  */
 export function getBoardRenderer(): RendererChoice {
   const choice = getRendererChoice();
-  if (choice === "three" && getQualitySetting() === "auto" && (getLearnedLimit() === "2d" || lowMemoryDevice())) return "sleek";
+  if (choice === "three" && getQualitySetting() === "auto" && (getLearnedLimit() === "2d" || skips3d() !== null)) return "sleek";
   return choice;
 }
 
