@@ -294,6 +294,11 @@ the check in Chromium, software drawn: interface draws in a quiet second went
 from every frame to 4, the heartbeat, and board frames from about 9 to 14 to 18.
 It speaks for every map, not for map 9's own spike above, which stays open.
 
+A hand-started run on the real A13 the same afternoon (abb746d) passed: 29.9,
+20, 29.9 and 30 fps, 994 frames over the four maps against 939, 955 and 835 on
+the three nights before. One run is not proof: it is only 4% over the best of
+those, and map 6 is still at 20. The next nights say whether it holds.
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a
