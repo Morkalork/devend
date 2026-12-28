@@ -115,6 +115,9 @@ describe("the application's draw", () => {
     const flash = readFileSync("src/ui/game/TopBarFlash.tsx", "utf8");
     expect(flash).toContain("export const BREATH_FPS = 20;");
     expect(flash).toContain("if (now - last < 1000 / BREATH_FPS) return;");
+    // Still on the lean board: 20 steps a second is every frame of a 20 fps phone.
+    expect(flash).toContain("const lean = isLeanBoard();");
+    expect(flash).toMatch(/if \(still\) \{\s*return;/);
   });
 });
 

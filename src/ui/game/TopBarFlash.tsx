@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { animate } from "motion";
 import { ColorMatrixFilter } from "pixi.js";
 import type { LayoutContainer } from "@pixi/layout/components";
+import { isLeanBoard } from "@/lib/rendering/render3dSettings";
 import { RESOLUTION, type Layout } from "../kit/ui";
 import { FLASH_REST, STAT_FLASH_MS, heartPulse, statFlashAt, type FlashFrame } from "./topBarModel";
 
@@ -29,6 +30,8 @@ interface Props {
 
 /** Steps a second for a perpetual breath (see the breathing effect below). */
 export const BREATH_FPS = 20;
+/** How often the breath asks whether this phone is on the lean board: it can move there mid-map. */
+const LEAN_CHECK_MS = 1000;
 
 export function StatFlash({ flashKey = 0, breatheMs, layout, children }: Props) {
   const ref = useRef<LayoutContainer | null>(null);
@@ -56,6 +59,8 @@ export function StatFlash({ flashKey = 0, breatheMs, layout, children }: Props) 
     if (!breatheMs || !node) return;
     let raf = 0;
     let last = 0;
+    let leanAt = Number.NEGATIVE_INFINITY;
+    let still = false;
     const start = performance.now();
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
@@ -66,6 +71,24 @@ export function StatFlash({ flashKey = 0, breatheMs, layout, children }: Props) 
       // same in 20 steps a second.
       if (now - last < 1000 / BREATH_FPS) return;
       last = now;
+      // Not at all on the lean 2D board. Twenty steps a second is every frame
+      // of a phone that draws twenty, so there the breath redrew this whole
+      // full-screen canvas with every board frame (a Galaxy A13, DEVICE_LAB.md).
+      if (now - leanAt >= LEAN_CHECK_MS) {
+        leanAt = now;
+        const lean = isLeanBoard();
+        if (lean && !still) {
+          breath.current = 1;
+          if (!node.destroyed) {
+            node.alpha = 1;
+          }
+          apply();
+        }
+        still = lean;
+      }
+      if (still) {
+        return;
+      }
       // 0..1 and back, like usePulse, without a React render per frame.
       const p = heartPulse(0.5 - 0.5 * Math.cos(((now - start) / breatheMs) * Math.PI * 2));
       breath.current = p.scale;

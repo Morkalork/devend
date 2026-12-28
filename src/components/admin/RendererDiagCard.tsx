@@ -31,7 +31,7 @@ export function RendererDiagCard({ choice }: { choice: RendererChoice }) {
   const status = choice === 'sleek'
     ? 'Switched to the 2D board below, so the 3D board is not being tried.'
     : learned === '2d' && getQualitySetting() === 'auto'
-      ? 'Auto quality found even the cheapest 3D tier too slow here, so boards use the lean 2D board (no light pass, motes, face or bounce light). Reset learned quality to try 3D again.'
+      ? 'Auto quality found even the cheapest 3D tier too slow here, so boards use the lean 2D board (no light pass, motes, face or bounce light, and the lives heart holds still). Reset learned quality to try 3D again.'
     : skips3d() !== null && getQualitySetting() === 'auto'
       ? `This phone says it has ${skips3d() === 'gpu' ? `a ${gpuRenderer()} GPU, too slow for 3D in the device lab` : `${deviceMemoryGb()} GB`}, so boards start on the lean 2D board without trying 3D (DEVICE_LAB.md). Pin a quality to try 3D anyway.`
     : !diag

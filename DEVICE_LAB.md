@@ -283,6 +283,17 @@ What the check plays matters here: its four maps are the ARCHIVE's (map 9 is
 "Regression Suite"), not the ladder's, so this failure is on a map a player
 only meets in the Playground.
 
+**The interface redrew with every frame on a slow phone (2026-12-28).** Found
+looking for what the A13 spends outside the board's render. The interface is a
+second full-screen canvas, at 2 pixels per CSS pixel with antialiasing, and it
+draws only on change (`src/ui/onDemand.ts`). But the lives heart in the top bar
+breathes for the whole map in 20 steps a second, and 20 steps a second is every
+frame of a phone that draws 20: the slower the phone, the larger the share. On
+the lean 2D board the heart now holds still (`TopBarFlash.tsx`). Counted over
+the check in Chromium, software drawn: interface draws in a quiet second went
+from every frame to 4, the heartbeat, and board frames from about 9 to 14 to 18.
+It speaks for every map, not for map 9's own spike above, which stays open.
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a
