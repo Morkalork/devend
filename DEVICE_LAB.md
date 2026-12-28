@@ -258,6 +258,31 @@ cheaper board about 4.5 s later, once per launch. The 2D board's own resolution 
 unchanged: only phones already found slow are on it. A phone that learned
 "minimal" this way before the fix keeps it until Admin's "Reset learned quality".
 
+**Both fixes held; the A13 failed map 9 (2026-12-28, c430335).** Median frame
+rates:
+
+| Phone | Map 1 | Map 6 | Map 9 | Map 27 | Board |
+|---|---|---|---|---|---|
+| Galaxy A53 | 29.9 | 40 | 40 | 59.9 | lean 2D |
+| Galaxy A13 (failed) | 20 | 20 | 15 | 30 | lean 2D |
+| Pixel 6a | 60 | 60 | 60 | 60 | 3D low |
+| Galaxy S22 | 119 | 119 | 119 | 119 | 3D low |
+
+The A53 started on 2D and its map 1 went from 20 to 30 fps. The S22 stayed on
+"low" and learned nothing.
+
+The A13's map 9 is open. It read 20, 29.9 and 15 fps on three nights with no
+change to the 2D board between them. On the two slower nights the render took
+42 to 44 ms a frame there, against 20 on the good one and 15 to 20 on the other
+maps, and physics rose with it. Ruled out or not supported: the map's moving
+wall (profiled in Chromium, map 9's JavaScript per frame is level with map 6's),
+heat (the phone was as warm on maps that ran well), and a background job (none
+stands out in its log).
+
+What the check plays matters here: its four maps are the ARCHIVE's (map 9 is
+"Regression Suite"), not the ladder's, so this failure is on a map a player
+only meets in the Playground.
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a
