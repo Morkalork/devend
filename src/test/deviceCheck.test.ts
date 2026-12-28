@@ -7,8 +7,9 @@ import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
+import { rosterForMap } from "@/lib/roster";
 import {
-  DEVICE_CHECK_LEVELS, PLAYABLE_MEDIAN_MS, SLOW_FRAME_MS, frameStats, framesPerSecond, verdict, type MapCheck,
+  DEVICE_CHECK_LEVELS, DEVICE_CHECK_ROSTER, MEASURE_MS, PLAYABLE_MEDIAN_MS, WARMUP_MS, SLOW_FRAME_MS, frameStats, framesPerSecond, verdict, type MapCheck,
 } from "@/lib/deviceCheck/model";
 import { onNextBoardFrame, runBoardFrameHooks } from "@/lib/rendering/boardFrameHook";
 import { getLearnedLimit, isSlowSimulated, setLearnedLimit, setSlowSimulated } from "@/lib/rendering/render3dSettings";
@@ -192,7 +193,7 @@ describe("a badly slow 3D tier", () => {
 });
 
 describe("the maps it plays", () => {
-  const levels = (yaml.load(read("public/maps-archive.yml")) as { levels: Array<Record<string, unknown>> }).levels;
+  const levels = (yaml.load(read("public/map.yml")) as { levels: Array<Record<string, unknown>> }).levels;
 
   it("exist, and each plays from its first frame: no launcher waiting for a pull", () => {
     for (const n of DEVICE_CHECK_LEVELS) {
@@ -200,6 +201,26 @@ describe("the maps it plays", () => {
       expect(level, `level ${n}`).toBeDefined();
       expect(JSON.stringify(level).toLowerCase(), `level ${n}`).not.toContain("launcher");
     }
+  });
+
+  it("are the ladder's, and their clocks outlast the measuring", () => {
+    const screen = read("src/components/admin/DeviceCheckScreen.tsx");
+    expect(screen).toContain("fetch('/map.yml')");
+    expect(screen).not.toContain("maps-archive");
+    for (const n of DEVICE_CHECK_LEVELS) {
+      const limit = levels.find(l => l.level === n)?.timeLimit as number | undefined;
+      if (limit !== undefined) {
+        expect(limit * 1000, `level ${n}`).toBeGreaterThan(WARMUP_MS + MEASURE_MS + 5000);
+      }
+    }
+  });
+
+  it("are played with the check's own balls, and a run's are handed back after", () => {
+    expect(rosterForMap(DEVICE_CHECK_ROSTER, levels.find(l => l.level === 1)?.maxBalls as number)).toHaveLength(1);
+    expect(rosterForMap(DEVICE_CHECK_ROSTER, levels.find(l => l.level === 16)?.maxBalls as number)).toHaveLength(2);
+    const screen = read("src/components/admin/DeviceCheckScreen.tsx");
+    expect(screen).toMatch(/live = false;\s*handBack\(\);/);
+    expect(screen).toContain("setActiveRoster(rosterWas);");
   });
 });
 

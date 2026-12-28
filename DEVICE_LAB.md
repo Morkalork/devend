@@ -299,6 +299,19 @@ A hand-started run on the real A13 the same afternoon (abb746d) passed: 29.9,
 the three nights before. One run is not proof: it is only 4% over the best of
 those, and map 6 is still at 20. The next nights say whether it holds.
 
+**The check plays the ladder now (2026-12-28).** It had stayed on four archive
+maps after the brick pivot, which a player meets only in the Playground. It now
+plays maps 1, 9, 11 and 16 of `public/map.yml` (`DEVICE_CHECK_LEVELS`), picked
+by measuring all sixteen on the 2D board in Chromium: 11 cost the most to draw,
+9 has the moving door, 16 the most bricks and the tipping room, 1 is where every
+install learns its renderer. Map 6 is left out because its bombs empty the board
+while it is measured. The ladder's maps bring no balls, so the check brings two
+plain ones (`DEVICE_CHECK_ROSTER`, capped by a map's `maxBalls`) under the tree
+rules, and puts back what a run on the phone had. **Frame rates from before this
+do not compare with those after it**, map 1 excepted; "map 9" above is the
+archive's Regression Suite, below this date it is Merge Window. The pass mark is
+unchanged. The A13's spike on the archive's map 9 was never explained.
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a

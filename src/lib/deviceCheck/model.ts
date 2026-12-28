@@ -12,13 +12,23 @@
  * trusting that a draw call means a picture.
  */
 
+import type { Roster } from '@/lib/roster';
+
 /**
- * The maps it plays, light to heavy: one ball; 22 obstacles; 17 obstacles and
- * three balls; four balls. Each plays from its first frame: a launcher map
- * (17, Demolition) waits for the player's pull, takes no fence until then, and
- * barely redraws, so it would measure the wait rather than the device.
+ * The maps it plays, from the ladder (public/map.yml), so a failure is on a map
+ * a player meets: the first map; the moving door; the thirty-piece plug, the
+ * dearest of the sixteen to draw when this was picked; and the tipping room
+ * with 36 bricks. Each plays from its first frame, no launcher waiting for a
+ * pull, and none empties itself in the measuring as map 6's bombs do, which
+ * would measure a bare board.
  */
-export const DEVICE_CHECK_LEVELS = [1, 6, 9, 27] as const;
+export const DEVICE_CHECK_LEVELS = [1, 9, 11, 16] as const;
+/**
+ * The balls it brings: two plain ones, what a run has by the middle of the
+ * ladder and the most these maps take. A map's `maxBalls` caps it, so map 1
+ * still plays with one.
+ */
+export const DEVICE_CHECK_ROSTER: Roster = [{ slot: 1, rungs: {} }, { slot: 2, rungs: {} }];
 /** Settling time per map before measuring: the board loads, the quality governor gets its look. */
 export const WARMUP_MS = 3000;
 /** Frames measured per map. */

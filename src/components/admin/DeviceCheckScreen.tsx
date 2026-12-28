@@ -17,14 +17,16 @@ import type { GameStateInfo } from '@/components/game/GameCanvas';
 import { useActiveModifiers } from '@/hooks/useActiveModifiers';
 import { loadAbilities } from '@/lib/abilities';
 import { loadBallTypes } from '@/lib/ballTypes';
+import { getActiveRuleSet, setActiveRuleSet } from '@/lib/cardRules';
 import { loadFenceTypes } from '@/lib/fences';
 import { getFrameStats } from '@/lib/rendering/perfStats';
 import { getRendererDiag, getQualitySteps, qualityStepText } from '@/lib/rendering/rendererDiag';
 import { getBoardRenderer, getLearnedLimit, resolvedTier , isLeanBoard } from '@/lib/rendering/render3dSettings';
 import { gpuRenderer } from '@/lib/rendering/canvasCompat';
+import { getActiveRoster, setActiveRoster } from '@/lib/roster';
 import { isTouchTraceEnabled, resetTouchTrace, setTouchTraceEnabled, touchTraceLines } from '@/lib/touchTrace';
 import {
-  DEVICE_CHECK_LEVELS, FENCE_AT_MS, MEASURE_MS, WARMUP_MS, frameStats, framesPerSecond, verdict,
+  DEVICE_CHECK_LEVELS, DEVICE_CHECK_ROSTER, FENCE_AT_MS, MEASURE_MS, WARMUP_MS, frameStats, framesPerSecond, verdict,
   type DeviceCheckResult, type MapCheck,
 } from '@/lib/deviceCheck/model';
 import { boardCanvas, drawFence, readAfterDraw, sampleFrames } from '@/lib/deviceCheck/probes';
@@ -120,10 +122,8 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
   useEffect(() => {
     let live = true;
     Promise.all([
-      // The archive, not the ladder: the check measures a phone on four maps
-      // chosen for what they cost to draw (DEVICE_CHECK_LEVELS), and those are
-      // the pre-pivot maps. The ladder was started over and does not have them.
-      fetch('/maps-archive.yml').then(r => r.text()),
+      // The ladder, so a failure is on a map a player meets.
+      fetch('/map.yml').then(r => r.text()),
       loadBallTypes(), loadAbilities(), loadFenceTypes(),
     ]).then(([text]) => {
       if (!live) {
@@ -147,6 +147,16 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
       return;
     }
     let live = true;
+    // The ladder's maps bring no balls, the player does (lib/roster.ts), so the
+    // check brings its own, and hands back what a run on this phone had.
+    const rulesWas = getActiveRuleSet();
+    const rosterWas = getActiveRoster();
+    setActiveRuleSet('tree');
+    setActiveRoster(DEVICE_CHECK_ROSTER);
+    const handBack = () => {
+      setActiveRuleSet(rulesWas);
+      setActiveRoster(rosterWas);
+    };
     (async () => {
       const startedAt = new Date().toISOString();
       const checkFrom = performance.now();
@@ -260,6 +270,7 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
     })();
     return () => {
       live = false;
+      handBack();
     };
   }, [levels, run]);
 

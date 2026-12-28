@@ -312,11 +312,9 @@ describe("map 3: the slab Meets in an alcove", () => {
 });
 
 describe("the device check", () => {
-  it("measures a phone on the archived maps it was tuned on", async () => {
-    const { DEVICE_CHECK_LEVELS } = await import("@/lib/deviceCheck/model");
-    expect(src("components/admin/DeviceCheckScreen.tsx")).toMatch(/fetch\('\/maps-archive\.yml'\)/);
-    for (const n of DEVICE_CHECK_LEVELS) {
-      expect(byLevel(ARCHIVE, n), `archive has no level ${n}`).toBeDefined();
-    }
+  it("measures a phone on the ladder's own maps, not the archive's", () => {
+    const screen = readFileSync("src/components/admin/DeviceCheckScreen.tsx", "utf8");
+    expect(screen).toMatch(/fetch\('\/map\.yml'\)/);
+    expect(screen).not.toMatch(/maps-archive/);
   });
 });
