@@ -6,6 +6,7 @@
  */
 import type { LitSample } from "./model";
 import { onNextBoardFrame } from "@/lib/rendering/boardFrameHook";
+import { touchTraceLines } from "@/lib/touchTrace";
 
 /** Every frame interval (ms) the browser delivers for `ms`, as requestAnimationFrame sees them. */
 export function sampleFrames(ms: number): Promise<number[]> {
@@ -147,19 +148,26 @@ const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 /**
  * A fence across the board: a touch pressed at one point, dragged in steps to
  * another and lifted, as pointer events on the board canvas, which is where
- * the game listens (useGameInput). From 20% to 80% of the width, at `y` (0 to
- * 1) of its height.
+ * the game listens (useGameInput). From `x` across 60% of the width, at `y` of
+ * the height (both 0 to 1).
  */
-export async function drawFence(canvas: HTMLCanvasElement, y = 0.5): Promise<void> {
+export async function drawFence(canvas: HTMLCanvasElement, y = 0.5, x = 0.2): Promise<void> {
   const r = canvas.getBoundingClientRect();
   const at = (fx: number) => ({ clientX: r.left + r.width * fx, clientY: r.top + r.height * y });
   const base = { pointerId: 4242, pointerType: "touch", isPrimary: true, bubbles: true, cancelable: true };
-  canvas.dispatchEvent(new PointerEvent("pointerdown", { ...base, ...at(0.2), buttons: 1 }));
+  canvas.dispatchEvent(new PointerEvent("pointerdown", { ...base, ...at(x), buttons: 1 }));
+  // A finger set down on a brick or a wall starts nothing: lift it at once, so
+  // the next place is tried without waiting out the swipe.
+  if (touchTraceLines().at(-1)?.includes("down: refused")) {
+    canvas.dispatchEvent(new PointerEvent("pointerup", { ...base, ...at(x), buttons: 0 }));
+    return;
+  }
+  const end = Math.min(0.95, x + 0.6);
   const steps = 12;
   for (let i = 1; i <= steps; i++) {
     await sleep(16);
-    canvas.dispatchEvent(new PointerEvent("pointermove", { ...base, ...at(0.2 + 0.6 * (i / steps)), buttons: 1 }));
+    canvas.dispatchEvent(new PointerEvent("pointermove", { ...base, ...at(x + (end - x) * (i / steps)), buttons: 1 }));
   }
   await sleep(16);
-  canvas.dispatchEvent(new PointerEvent("pointerup", { ...base, ...at(0.8), buttons: 0 }));
+  canvas.dispatchEvent(new PointerEvent("pointerup", { ...base, ...at(end), buttons: 0 }));
 }

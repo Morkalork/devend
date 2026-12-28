@@ -312,6 +312,11 @@ do not compare with those after it**, map 1 excepted; "map 9" above is the
 archive's Regression Suite, below this date it is Merge Window. The pass mark is
 unchanged. The A13's spike on the archive's map 9 was never explained.
 
+The first push of this failed in CI: the check's three fixed places to start its
+fence all landed on a brick, a wall or captured ground on some of map 9's random
+quarter turns. It now tries up to fifteen (`FENCE_STARTS`), lifting at once where
+the board refuses the finger; taken on all 16 deals tried, 11 of them map 9.
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a

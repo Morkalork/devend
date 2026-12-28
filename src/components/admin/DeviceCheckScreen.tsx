@@ -26,7 +26,7 @@ import { gpuRenderer } from '@/lib/rendering/canvasCompat';
 import { getActiveRoster, setActiveRoster } from '@/lib/roster';
 import { isTouchTraceEnabled, resetTouchTrace, setTouchTraceEnabled, touchTraceLines } from '@/lib/touchTrace';
 import {
-  DEVICE_CHECK_LEVELS, DEVICE_CHECK_ROSTER, FENCE_AT_MS, MEASURE_MS, WARMUP_MS, frameStats, framesPerSecond, verdict,
+  DEVICE_CHECK_LEVELS, DEVICE_CHECK_ROSTER, FENCE_AT_MS, FENCE_STARTS, MEASURE_MS, WARMUP_MS, frameStats, framesPerSecond, verdict,
   type DeviceCheckResult, type MapCheck,
 } from '@/lib/deviceCheck/model';
 import { boardCanvas, drawFence, readAfterDraw, sampleFrames } from '@/lib/deviceCheck/probes';
@@ -35,8 +35,6 @@ import type { LevelConfig, LevelData } from '@/types/level';
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms));
 
-/** Where the fence is drawn, as a share of the board's height: the middle first. */
-const FENCE_ROWS = [0.5, 0.3, 0.7];
 
 /** How long a map may take to put its board on the page. */
 const LOAD_LIMIT_MS = 10000;
@@ -203,15 +201,15 @@ export function DeviceCheckScreen({ run, onExit }: { run: DeviceCheckRun; onExit
           }
         }, 100);
         await sleep(FENCE_AT_MS);
-        // Across the middle, or above or below it where an interface widget
-        // covers the middle (a map's banner). Taken means the board turned the
+        // Across the middle, or from the next place where a brick, a wall or an
+        // interface widget is in the way. Taken means the board turned the
         // touch into a fence: its own trace says so the moment it lifts, where
         // the fence counter waits for the simulation, which a slow device may
         // not reach before the map ends.
         resetTouchTrace();
         let fenceTaken = false;
-        for (const y of FENCE_ROWS) {
-          await drawFence(boardCanvas() ?? canvas, y);
+        for (const [x, y] of FENCE_STARTS) {
+          await drawFence(boardCanvas() ?? canvas, y, x);
           fenceTaken = cutsRef.current > 0 || touchTraceLines().some(l => / up: fence\b/.test(l));
           if (fenceTaken) {
             break;

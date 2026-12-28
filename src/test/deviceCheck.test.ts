@@ -8,8 +8,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
 import { rosterForMap } from "@/lib/roster";
+import { drawFence } from "@/lib/deviceCheck/probes";
+import { resetTouchTrace, setTouchTraceEnabled, traceTouch } from "@/lib/touchTrace";
 import {
-  DEVICE_CHECK_LEVELS, DEVICE_CHECK_ROSTER, MEASURE_MS, PLAYABLE_MEDIAN_MS, WARMUP_MS, SLOW_FRAME_MS, frameStats, framesPerSecond, verdict, type MapCheck,
+  DEVICE_CHECK_LEVELS, DEVICE_CHECK_ROSTER, FENCE_STARTS, MEASURE_MS, PLAYABLE_MEDIAN_MS, WARMUP_MS, SLOW_FRAME_MS, frameStats, framesPerSecond, verdict, type MapCheck,
 } from "@/lib/deviceCheck/model";
 import { onNextBoardFrame, runBoardFrameHooks } from "@/lib/rendering/boardFrameHook";
 import { getLearnedLimit, isSlowSimulated, setLearnedLimit, setSlowSimulated } from "@/lib/rendering/render3dSettings";
@@ -221,6 +223,35 @@ describe("the maps it plays", () => {
     const screen = read("src/components/admin/DeviceCheckScreen.tsx");
     expect(screen).toMatch(/live = false;\s*handBack\(\);/);
     expect(screen).toContain("setActiveRoster(rosterWas);");
+  });
+});
+
+describe("the fence it draws", () => {
+  it("is tried from many places, the middle first, all on the board", () => {
+    expect(FENCE_STARTS[0]).toEqual([0.2, 0.5]);
+    expect(FENCE_STARTS.length).toBeGreaterThanOrEqual(12);
+    expect(new Set(FENCE_STARTS.map(s => s.join())).size).toBe(FENCE_STARTS.length);
+  });
+
+  it("lifts at once where the board refuses the finger, instead of finishing the swipe", async () => {
+    // jsdom has no PointerEvent; the mouse one carries all this reads.
+    vi.stubGlobal("PointerEvent", MouseEvent);
+    setTouchTraceEnabled(true);
+    const canvas = document.createElement("canvas");
+    const seen: string[] = [];
+    for (const type of ["pointerdown", "pointermove", "pointerup"]) {
+      canvas.addEventListener(type, () => {
+        seen.push(type);
+        if (type === "pointerdown") {
+          traceTouch(() => "#4242 down: refused, wall in the way");
+        }
+      });
+    }
+    await drawFence(canvas, 0.5, 0.2);
+    expect(seen).toEqual(["pointerdown", "pointerup"]);
+    resetTouchTrace();
+    setTouchTraceEnabled(false);
+    vi.unstubAllGlobals();
   });
 });
 

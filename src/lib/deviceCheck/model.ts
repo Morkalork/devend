@@ -35,6 +35,14 @@ export const WARMUP_MS = 3000;
 export const MEASURE_MS = 12000;
 /** When, into the measuring, it draws a fence across the board. */
 export const FENCE_AT_MS = 2000;
+/**
+ * Where the finger is set down for it, as shares of the canvas [across, down],
+ * tried in turn until the board takes one. Many, because the maps are dealt
+ * turned by a random quarter and three starts could all land on a brick, a wall
+ * or captured ground (map 9, Merge Window, in CI): a player starts beside it.
+ */
+export const FENCE_STARTS: ReadonlyArray<readonly [number, number]> =
+  [0.2, 0.1, 0.35].flatMap(x => [0.5, 0.3, 0.7, 0.4, 0.6].map(y => [x, y] as const));
 
 /** Where a frame stops being smooth: two 60 Hz refreshes. */
 export const SLOW_FRAME_MS = 1000 / 30;
