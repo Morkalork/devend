@@ -317,6 +317,22 @@ fence all landed on a brick, a wall or captured ground on some of map 9's random
 quarter turns. It now tries up to fifteen (`FENCE_STARTS`), lifting at once where
 the board refuses the finger; taken on all 16 deals tried, 11 of them map 9.
 
+**The first night on the ladder's maps: all four phones passed (2026-12-29,
+e94722e).** Median frame rates, the baseline for these maps:
+
+| Phone | Map 1 | Map 9 | Map 11 | Map 16 | Board |
+|---|---|---|---|---|---|
+| Galaxy A53 | 29.9 | 40 | 40 | 59.5 | lean 2D |
+| Galaxy A13 | 30 | 29.9 | 29.9 | 20 | lean 2D |
+| Pixel 6a | 59.9 | 59.9 | 59.9 | 59.9 | 3D low |
+| Galaxy S22 | 119 | 119 | 119 | 119 | 3D low |
+
+The A13's map 1, the one map that compares, drew 260 frames, against 205 to 226
+on the nights before the still heart and 229 in the run after it. Its thin spot
+is map 16, at the limit: the render took 32 ms a frame there against 16 to 22 on
+its other maps. The Pixel 6a and the S22 also spend most on map 16's render, so
+it is the map's cost, not that phone's. Why is not looked into yet.
+
 **A steady 20 fps failed on jitter (2026-12-22).** A screen shows a frame only
 on a refresh, so on a 60 Hz phone the rates are 60, 30, 20, 15 fps: 20 fps is
 every third refresh, a median of 50 ms give or take a fraction. The bar was a
